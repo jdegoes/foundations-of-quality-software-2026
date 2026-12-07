@@ -53,10 +53,10 @@ const k = (n: number) => n.toLocaleString("en-US")
 
     <Beat id="the-ladder" title="The whole ladder, with costs" kicker="Summary" wide>
       <p slot="lead">The day as one picture. Each rung is a check, in the order you met them, labelled with the kind of defect it is built for, what one run costs, and what it takes to write. Where the authors also timed an AI review on the same bugs, the rung shows what each found and how long each took. Click a rung to go back to its section.</p>
-      <TableGate client:visible>
+      <TableGate client:load>
         <LadderPicture />
         <h3 class="bp-title">Build a pipeline under a budget</h3>
-        <p>Your team allows 10 seconds of checks on every commit, with no model tokens, plus a nightly run with time to spare. Schedule each check: on every commit, nightly, or off. Checks that run during an investigation can only be “when needed”. Then see which of the table's cases your pipeline covers.</p>
+        <p>Your team allows 10 seconds of checks on every commit and 30 seconds for the nightly run, with no model tokens. Measured on this page's code, all the timed checks together take more than both budgets combined, so something has to give. Schedule each check: on every commit, nightly, or off. A commit check catches its cases before the change is merged; a nightly check catches them the next morning, after the change is in. Checks that run during an investigation can only be “when needed”. Then see when each of the table's cases is caught.</p>
         <BuildPipeline client:load />
       </TableGate>
       <PredictReveal client:visible mode="discuss" prompt="Pick one rung your team does not have. What would it cost to write, and how many AI or human reviews would it replace in a month?" />

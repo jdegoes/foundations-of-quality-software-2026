@@ -59,7 +59,7 @@ export function verdictText(v: Verdict, claim: Claim, attack: Attack): string {
   }
 }
 
-function VerdictLine({ attack, claim }: { attack: Attack; claim: Claim }) {
+function VerdictLine({ attack, claim, who = "You" }: { attack: Attack; claim: Claim; who?: string }) {
   const v = judge(attack, claim.exercises)
   const good = v.kind === "demonstrated"
   const mixed = v.kind === "expectation-wrong" || v.kind === "off-target"
@@ -67,7 +67,7 @@ function VerdictLine({ attack, claim }: { attack: Attack; claim: Claim }) {
     <div class={`cta-verdict ${good ? "is-fails" : mixed ? "is-wrong" : "is-passes"}`}>
       <Icon name={good ? "check" : "cross"} />
       <div>
-        <p><code>{show(attack)}</code> returns <code>{v.got}</code>. You expected <code>{attack.expected}</code>; the written rules give <code>{v.rules}</code>.</p>
+        <p><code>{show(attack)}</code> returns <code>{v.got}</code>. {who} expected <code>{attack.expected}</code>; the written rules give <code>{v.rules}</code>.</p>
         <p>{verdictText(v, claim, attack)}</p>
       </div>
     </div>
@@ -109,7 +109,7 @@ function ClaimCard({ claim }: { claim: Claim }) {
       {showOurs && (
         <div class="cta-ours">
           <p class="cta-sub">Our attack:</p>
-          <VerdictLine attack={claim.ours} claim={claim} />
+          <VerdictLine attack={claim.ours} claim={claim} who="We" />
         </div>
       )}
     </div>

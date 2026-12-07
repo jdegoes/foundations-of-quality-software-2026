@@ -91,13 +91,10 @@ const quote: Effect.Effect<Quote> = shipping("c-7").pipe(
 // #endregion
 }
 
-declare const guest: Customer
-
-{
 // #region h-extra
 // findCustomer can fail only with NotFound. This handler names Timeout.
+declare const guest: Customer
 const customer = findCustomer("c-7").pipe(
   Effect.catchTag("Timeout", () => Effect.succeed(guest)),
 )
 // #endregion
-}

@@ -139,7 +139,7 @@ const rows: ReadonlyArray<[string, string, Setting["kind"], string, string, stri
   ["switch-exhaustive", "switch-exhaustiveness-check", "lint", "A `switch` on a union must handle every member.", "A member added to a union and forgotten in a switch."],
   ["no-non-null", "no-non-null-assertion", "lint", "Refuses the `!` operator.", "Values assumed to exist.", "!"],
   ["assertion-never", "consistent-type-assertions: never", "lint", "Refuses type assertions: `as`, except `as const`.", "Data claimed to have a type without being checked.", "as"],
-  ["ban-ts-comment", "ban-ts-comment", "lint", "Refuses `// @ts-ignore` and the other comments that silence the compiler.", "A compiler error hidden instead of fixed.", "@ts-ignore"],
+  ["ban-ts-comment", "ban-ts-comment", "lint", "Refuses `// @ts-ignore` and `// @ts-nocheck`. Its message suggests `// @ts-expect-error` instead: that comment still silences the compiler, but it fails once the error it hides is gone, so it cannot outlive its reason. The default setting allows it only with a written description, and the rule can be set to refuse it too.", "A compiler error hidden instead of fixed.", "@ts-ignore"],
 ]
 const settings: Setting[] = []
 for (const [id, name, kind, does, catches, closes] of rows) {

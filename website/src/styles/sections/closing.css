@@ -153,8 +153,15 @@ html.present .lp-axis {
   font-weight: 700;
   text-align: center;
 }
-.bp-cases .is-covered .bp-tag {
+.bp-tag {
+  min-width: 8.5rem;
+}
+.bp-cases .is-merge .bp-tag {
   background: var(--good-soft);
+}
+.bp-cases .is-morning .bp-tag,
+.bp-cases .is-looks .bp-tag {
+  background: var(--warn-soft, var(--surface-2));
 }
 .bp-cases .is-open .bp-tag {
   background: var(--bad-soft);

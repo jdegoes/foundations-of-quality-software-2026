@@ -7,6 +7,20 @@ export type StrategyId = "lock" | "perSeat" | "optimistic" | "queue"
 /** The window event "Check the server" sends for each handler it checks, so the strategy cards can show the verdict. */
 export const CHECKED = "workshop-08-server-checked"
 
+export interface CheckedVerdict { readonly id: string; readonly histories: number; readonly unexplained: number }
+
+/** Every verdict sent so far, kept on the window so an island that hydrates later still sees them. */
+export function checkedSoFar(): Array<CheckedVerdict> {
+  const w = window as unknown as Record<string, Array<CheckedVerdict> | undefined>
+  return (w[CHECKED] ??= [])
+}
+
+/** Record a verdict and announce it. */
+export function announceChecked(v: CheckedVerdict): void {
+  checkedSoFar().push(v)
+  window.dispatchEvent(new CustomEvent(CHECKED, { detail: v }))
+}
+
 export interface Workload {
   /** How many requests arrive. */
   readonly requests: number

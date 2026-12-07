@@ -161,7 +161,6 @@ function makeTrace(rand: () => number, n: number): Trace {
     "user.id": user,
     "cart.items": items,
     "cart.total_cents": total,
-    "cart.coupon": coupon,
     "payment.method": method,
     "shipping.country": country,
   }
@@ -178,7 +177,9 @@ function makeTrace(rand: () => number, n: number): Trace {
     attributes: rootAttrs,
     events: [],
   }
-  const fields: Record<string, Value> = { ...rootAttrs, "failed.step": failedType ?? "none" }
+  // cart.coupon is recorded on coupon.apply, as checkout.ts does; the comparison table still lists
+  // it per checkout, with "none" when no coupon span ran.
+  const fields: Record<string, Value> = { ...rootAttrs, "cart.coupon": coupon, "failed.step": failedType ?? "none" }
   return { id: traceId, time: clock(minute), minute, spans: [root, ...spans], fields }
 }
 
@@ -193,10 +194,11 @@ export function traces(): ReadonlyArray<Trace> {
   return cache
 }
 
-/** A plain successful checkout with a coupon, for the anatomy beats. */
+/** A plain successful checkout with a coupon, on the release telemetry.ts names, for the anatomy beats. */
 export function exampleTrace(): Trace {
   const all = traces()
-  return all.find((t) => t.fields["http.response.status_code"] === 200 && t.fields["cart.coupon"] === "SPRING10" && t.fields["payment.method"] === "card") ?? all[0]!
+  const plain = (t: Trace) => t.fields["http.response.status_code"] === 200 && t.fields["cart.coupon"] === "SPRING10" && t.fields["payment.method"] === "card"
+  return all.find((t) => plain(t) && t.fields["service.version"] === "2.4.1") ?? all.find(plain) ?? all[0]!
 }
 
 /** Every failed step's error.type, with whether the shop meant to refuse. */

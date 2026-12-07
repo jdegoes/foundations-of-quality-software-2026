@@ -69,7 +69,7 @@ export default function RoomTally({ id, title, checkName, rows, note, reference 
         <span class="prov prov-illustrative">The room</span>
         <span class="tally-title">{title}</span>
       </figcaption>
-      <p class="tally-lead">Each table of attendees reports what its agent claimed and what its own check run found; the instructor types, for each row, how many tables it applies to.</p>
+      <p class="tally-lead">Each table of attendees reports what its agent claimed and what its own check run found; the instructor types the room's answer in each row: how many tables, or, where the row asks for a time, a count or an example, the value the room reports.</p>
       <div class="tally-wrap">
         <table class="tally-table">
           <thead>

@@ -57,7 +57,11 @@ export default function PickYourRungs() {
   const shownOwner = cls && isLit(cls.id) ? own : -1
   const guess = cls ? guesses[cls.id] : undefined
   useEffect(() => {
-    if (lit.length === classes.length) window.dispatchEvent(new Event(TABLE_DONE))
+    if (lit.length === classes.length) {
+      // Also kept on the window, so a gate that hydrates after this still sees it.
+      ;(window as unknown as Record<string, boolean>)[TABLE_DONE] = true
+      window.dispatchEvent(new Event(TABLE_DONE))
+    }
   }, [lit])
 
   return (

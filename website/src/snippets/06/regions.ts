@@ -25,7 +25,7 @@ const used = new Set<string>()
 async function redeem(code: string): Promise<boolean> {
   if (used.has(code)) return false
   await new Promise((resolve) => setTimeout(resolve, 10)) // look the coupon up in the database
-  used.add(code) // wrong on purpose: the check and the update are not one step
+  used.add(code)
   return true
 }
 

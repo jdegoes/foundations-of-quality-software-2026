@@ -43,10 +43,10 @@ if (!regionsOut.includes("2 succeeded") || !regionsOut.includes("status is cance
 
 
 const options = [
-  { id: "a", html: inline("That the code has a bug: the attack found it.") },
-  { id: "b", html: inline("That the code handles the rule correctly for every loan.") },
-  { id: "c", html: inline("Nothing about a bug, on this input or any other. If its expectation matches the rule, it can stay as a test that guards this one case.") },
-  { id: "d", html: inline("That the written rule is ambiguous.") },
+  { id: "a", html: inline("The renewal rule is right for every loan the library has.") },
+  { id: "b", html: inline("The colleague's expectation must be wrong, so fix the test.") },
+  { id: "c", html: inline("The code is right on this one loan; other loans are untested.") },
+  { id: "d", html: inline("The attack is worthless, so delete it from the test suite.") },
 ]
 ---
 <SectionLayout num="06" page="teach" description="Adversarial testing: accept a bug claim only as a test that fails, aim attacks where bugs live, and judge a repair with attacks it has not seen.">
@@ -80,13 +80,13 @@ const options = [
   </Beat>
 
   <Beat id="claim-to-attack" title="From a claim to an attack" kicker="Try it" wide>
-    <p slot="lead">A new part of the shop: its coupon code, <code>discountCents(subtotal, codes)</code>. The rules: SAVE10 takes 10% off an order of $20.00 or more; a code counts once per order, however often it is entered; any other code gives nothing. A code review came back with three sentences about it, and a sentence is not yet evidence. For each one, write the attack: a subtotal, the codes entered, and the discount the rules require. Then run it on the code, in your browser. If it fails, the claim is demonstrated; if it passes, the test proves nothing. (The code breaks some of these rules on purpose; that is this example's own doing.)</p>
+    <p slot="lead">A new part of the shop: its coupon code, <code>discountCents(subtotal, codes)</code>. The rules: SAVE10 takes 10% off an order of $20.00 or more; a code counts once per order, however often it is entered; any other code gives nothing. A code review came back with three sentences about it, and a sentence is not yet evidence. For each one, write the attack: a subtotal, the codes entered, and the discount the rules require. Then run it on the code, in your browser. The widget checks your expected value against the rules first. A test with the right expectation that fails, on an input that tries the claim, demonstrates it; one that fails on an input that misses the claim is off target; one that passes shows no bug. (The code breaks some of these rules on purpose; that is this example's own doing.)</p>
     <ClaimToAttack client:visible />
     <p class="caption">Not every claim survives being written down: an attack that passes on the code means the claim is a false alarm, or the input misses the bug, and the rule decides which. That is the small-scale version of the note in "What a list of findings costs", where {100 - agenticPbt.validPct}% of the checked reports were not real bugs: a claim, even with a test attached, is worth only what the test shows when it runs.</p>
   </Beat>
 
   <Beat id="review-list" title="A review list, written as attacks" kicker="Try it" wide>
-    <p slot="lead">The exercise asks which works better: a reviewer's list of bugs, or the same claims as failing tests. Here is that comparison on the coupon code. A reviewer handed in five sentences. Each is written below as an attack, with the discount the written rules give as its expectation, so only the code decides.</p>
+    <p slot="lead">The exercise asks which works better: a reviewer's list of bugs, or the same claims as failing tests. Here is that comparison on the coupon code. A second reviewer handed in five new sentences, none of them the three above. Each is written below as an attack, with the discount the written rules give as its expectation, so only the code decides.</p>
     <ReviewList client:visible />
   </Beat>
 
@@ -124,11 +124,11 @@ const options = [
   <Beat id="concept-question" title="An attack that passes" kicker="Vote">
     <ConceptQuestion
       client:visible
-      id="06-passes-original"
+      id="06-passes-one-loan"
       question="A colleague writes an attack on section 04's library rule: a loan with one renewal, 3 days overdue and no holds should renew. It passes on the code as it is, and they say it proves the renewal rule works. An attack passes on the original code: what has it proved?"
       options={options}
       answer="c"
-      why="C. A test demonstrates a bug only by failing on the code for a reason the rule supports; this one passed, so it shows no fault. B is the tempting reading: one passing input says nothing about the other loans, such as the one exactly 7 days overdue or the one with two renewals. A has it backwards: a passing attack found nothing. D does not follow: the rule is clear about this loan. A test like this is still worth keeping as a regression test, if its expectation matches the rule."
+      why="C. The rule says this loan renews, the code renews it, so the code is right on this input, and on no other input the test tried. A is the colleague's reading, and the tempting one: one passing loan says nothing about the loan exactly 7 days overdue, or the one with two renewals, where a bug would live. B gets it backwards: the expectation matches the rule, so the test is right, not wrong. D throws away a correct test: it found no bug, but it guards this case from now on, as a regression test."
     />
   </Beat>
 

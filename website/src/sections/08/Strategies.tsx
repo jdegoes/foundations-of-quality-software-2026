@@ -4,7 +4,7 @@
 import { useEffect, useState } from "preact/hooks"
 import BarChart from "../../components/charts/BarChart.tsx"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
-import { CHECKED, simulate, type StrategyId, type Workload } from "./strategies.ts"
+import { CHECKED, checkedSoFar, simulate, type CheckedVerdict, type StrategyId, type Workload } from "./strategies.ts"
 
 export interface StrategyCard {
   readonly id: StrategyId
@@ -27,10 +27,10 @@ export default function Strategies({ cards }: { cards: ReadonlyArray<StrategyCar
   // Verdicts from "Check the server" below, so correctness sits on the same card as the price.
   const [checked, setChecked] = useState<Partial<Record<StrategyId, { histories: number; unexplained: number }>>>({})
   useEffect(() => {
-    const onChecked = (e: Event) => {
-      const d = (e as CustomEvent<{ id: StrategyId; histories: number; unexplained: number }>).detail
-      setChecked((all) => ({ ...all, [d.id]: { histories: d.histories, unexplained: d.unexplained } }))
-    }
+    const take = (d: CheckedVerdict) => setChecked((all) => ({ ...all, [d.id]: { histories: d.histories, unexplained: d.unexplained } }))
+    // Verdicts sent before this island hydrated, then every later one.
+    for (const d of checkedSoFar()) take(d)
+    const onChecked = (e: Event) => take((e as CustomEvent<CheckedVerdict>).detail)
     window.addEventListener(CHECKED, onChecked)
     return () => window.removeEventListener(CHECKED, onChecked)
   }, [])

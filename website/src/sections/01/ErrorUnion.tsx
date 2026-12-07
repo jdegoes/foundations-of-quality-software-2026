@@ -44,7 +44,8 @@ export default function ErrorUnion({ setupHtml, views }: { setupHtml: string; vi
               role="switch"
               aria-checked={on.includes(c.key)}
               aria-label={`Handler for ${c.tag}`}
-              disabled={!unlocked}
+              disabled={!unlocked || extra}
+              title={extra ? "Turn off the other-direction switch to use these" : undefined}
               onClick={() => toggle(c.key)}
             >
               <span class={`switch ${on.includes(c.key) ? "is-on" : ""}`} aria-hidden="true"><i /></span>

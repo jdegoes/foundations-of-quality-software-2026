@@ -13,10 +13,11 @@ interface Item {
 }
 
 const LIST: ReadonlyArray<Item> = [
-  { said: "Entering SAVE10 twice doubles the discount.", attack: { subtotal: 10000, codes: ["SAVE10", "SAVE10"] } },
-  { said: "A made-up code still gets a discount.", attack: { subtotal: 10000, codes: ["FREE"] } },
-  { said: "Orders under $20 still get the discount.", attack: { subtotal: 1500, codes: ["SAVE10"] } },
+// None of these inputs is one of the three "Our attack" reveals in the widget above.
+  { said: "Lowercase save10 still gets the discount.", attack: { subtotal: 5000, codes: ["save10"] } },
+  { said: "A $5.00 order with SAVE10 still gets money off.", attack: { subtotal: 500, codes: ["SAVE10"] } },
   { said: "An order of exactly $20.00 gets no discount.", attack: { subtotal: 2000, codes: ["SAVE10"] } },
+  { said: "SAVE10 entered three times takes 30% off.", attack: { subtotal: 5000, codes: ["SAVE10", "SAVE10", "SAVE10"] } },
   { said: "SAVE10 next to a made-up code loses its discount.", attack: { subtotal: 3000, codes: ["SAVE10", "FREE"] } },
 ]
 

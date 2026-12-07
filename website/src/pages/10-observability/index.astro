@@ -187,7 +187,7 @@ const options = [
     <ConceptQuestion
       client:visible
       id="10-three-suspects"
-      question="Another shop, another bad afternoon, three suspects. One: on release 3.1, gift-card payments crash with a 500. Two: on both releases, a bank declines more cards with a 402. Three: on release 3.1, orders with a coupon are dropped silently and still reply 200. All three take the usual time. You may group the failing orders by one attribute. Which single attribute puts each suspect's orders in a group of its own?"
+      question="Another shop, another bad afternoon, three suspects. One: on release 3.1, gift-card payments crash with a 500. Two: on both releases, a bank declines more cards with a 402. Three: on release 3.1, orders with a coupon are dropped silently: they reply 200, but no order is saved. All three take the usual time. Take the failing checkouts, meaning every checkout that did not end with a saved order, and group them by one attribute. Which single attribute puts each suspect's orders in a group of its own?"
       options={options}
       answer="b"
       why="B. The three suspects reply 500, 402 and 200, so the status code alone splits them. C splits suspect two from the others, but one and three share release 3.1. D splits gift cards from cards, but coupon orders can be paid either way. A is the same for all three. Domain attributes are often the answer, but not always: choose the attribute in which the suspects actually differ."

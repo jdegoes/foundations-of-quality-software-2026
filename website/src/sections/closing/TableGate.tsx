@@ -10,6 +10,7 @@ export default function TableGate({ children }: { children?: ComponentChildren }
   const [open, setOpen] = useState(false)
   useEffect(() => {
     const finish = () => setDone(true)
+    if ((window as unknown as Record<string, boolean | undefined>)[TABLE_DONE]) finish()
     window.addEventListener(TABLE_DONE, finish)
     return () => window.removeEventListener(TABLE_DONE, finish)
   }, [])

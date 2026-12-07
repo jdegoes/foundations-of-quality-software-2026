@@ -32,7 +32,7 @@ function Timeline({ steps, upTo, label }: { steps: ReadonlyArray<Step>; upTo: nu
     <div class="gd-lane card">
       <div class="gd-lane-head">
         <h3>{label}</h3>
-        <span class="gd-count">{deploys} {deploys === 1 ? "deploy" : "deploys"} to find it</span>
+        <span class="gd-count">{upTo === 0 ? "not started" : `${deploys} ${deploys === 1 ? "deploy" : "deploys"} so far`}</span>
       </div>
       <ol class="gd-steps">
         {steps.slice(0, upTo).map((s, i) => (
