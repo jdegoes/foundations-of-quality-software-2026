@@ -15,6 +15,7 @@ import { handle as queue } from "../../snippets/08/safe-queue.ts"
 import { mulberry32 } from "./strategies.ts"
 
 export type HandlerId = "unsafe" | "lock" | "perSeat" | "optimistic" | "queue"
+
 type Handler = (store: Store, id: string, command: Command) => Promise<ReadonlyArray<unknown>>
 const handlers: Record<HandlerId, Handler> = { unsafe, lock, perSeat, optimistic, queue }
 let seatCounter = 0

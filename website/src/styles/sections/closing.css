@@ -44,6 +44,12 @@ html.present .lp-rung {
 html.present .lp-rungs {
   gap: var(--space-1);
 }
+/* With the review bars, a rung's cost lines wrapped to three lines in a 16rem column and pushed the
+   ladder off the screen; on a projector the defect column has room to give. */
+html.present .lp-rung,
+html.present .lp-axis {
+  grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr) minmax(22rem, 1.4fr) minmax(0, 1fr);
+}
 .lp-name {
   display: flex;
   gap: var(--space-2);
@@ -83,6 +89,75 @@ html.present .lp-rungs {
   inset: 0 auto 0 0;
   border-radius: 999px;
   background: var(--check);
+}
+/* Build a pipeline under a budget */
+.bp-title {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--step-1);
+}
+.bp {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+.bp-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-checks li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+.bp-name {
+  font-weight: 700;
+}
+.bp-cost {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.bp-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.bp-result {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-left: 4px solid var(--good);
+}
+.bp-result.is-over {
+  border-left-color: var(--bad);
+}
+.bp-cases {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.bp-tag {
+  display: inline-block;
+  min-width: 5.5rem;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: var(--step--2);
+  font-weight: 700;
+  text-align: center;
+}
+.bp-cases .is-covered .bp-tag {
+  background: var(--good-soft);
+}
+.bp-cases .is-open .bp-tag {
+  background: var(--bad-soft);
 }
 .lp-bar-review {
   background: var(--reader);

@@ -97,6 +97,10 @@
   list-style: none;
   font-size: var(--step--1);
 }
+.lr-edges {
+  display: block;
+  color: var(--ink-2);
+}
 .lr-contrast .card {
   padding: var(--space-4);
 }
@@ -1122,4 +1126,28 @@
   padding-left: 1.2rem;
   font-size: var(--step--1);
   line-height: 1.5;
+}
+
+/* The recording run as a regression test, in "After the fix". */
+.rt {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.rt-result {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--good);
+}
+.rt-result.is-bad {
+  border-left-color: var(--bad);
+}
+.rt-result svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.2em;
 }

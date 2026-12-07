@@ -15,7 +15,7 @@ interface Config { readonly port: number }
 // #region domain
 const loadConfig = (path: string): Effect.Effect<Config, ConfigMissing> =>
   readFile(path).pipe(
-    Effect.map(parse),
+    Effect.map(parse), // parse turns the file's text into a Config
     Effect.catchTag("FileNotFound", (e) =>
       Effect.fail(new ConfigMissing({ path: e.path })),
     ),
@@ -27,7 +27,7 @@ const loadConfig = (path: string): Effect.Effect<Config, ConfigMissing> =>
 // #region defect
 const loadConfig = (path: string): Effect.Effect<Config> =>
   readFile(path).pipe(
-    Effect.map(parse),
+    Effect.map(parse), // parse turns the file's text into a Config
     Effect.orDie,
   )
 // #endregion

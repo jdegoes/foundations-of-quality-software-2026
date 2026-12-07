@@ -26,7 +26,7 @@ import "../../styles/sections/07.css"
       ]}
       note="The gap between the first two rows is the attempts your grader never saw. The last row is the prompt above: a grader right for the wrong reason will be wrong on the next attempt."
     />
-    <p class="debrief-lead">Your grader is a code-based grader. In a separate experiment on the polling server's results-cache ticket, we put a model-based grader beside one: {evalJudges.read.who} (Haiku is Anthropic's smaller, faster Claude model), each judging {evalJudges.attempts} agent-written attempts by reading them, against the hidden tests for the cache. {evalJudges.slips} attempts had one mistake we had inserted; the other {evalJudges.real} passed the hidden tests, and one of those was the version we had kept as our reference solution.</p>
+    <p class="debrief-lead">Your grader is a code-based grader. In a separate experiment on the polling server's results-cache ticket, we put a model-based grader beside one: {evalJudges.read.who} (Haiku is Anthropic's smaller, faster Claude model), each judging {evalJudges.attempts} agent-written attempts by reading them, against the hidden tests for the cache. All {evalJudges.attempts} were written by agents. Into {evalJudges.slips} of them we inserted one mistake each, so we knew which were wrong; the other {evalJudges.real} passed the hidden tests, and one of those was the version we had kept as our reference solution.</p>
     <div class="dj">
       <div class="tile tile-reader">
         <div class="tile-who">Model-based grader: AI reviewers</div>

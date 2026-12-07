@@ -52,7 +52,7 @@ export const effectRules: ReadonlyArray<LintRule> = [
   { id: "effecttsgo/flat-map-provide-service-to-provide-service-effect", summary: "Suggests Effect.provideServiceEffect when a flatMap or andThen callback only forwards its parameter to Effect.provideService", kind: "style", group: "style", typeAware: true },
   { id: "effecttsgo/flat-map-to-map", summary: "Suggests using Effect.map instead of Effect.flatMap when the callback only wraps its result with Effect.succeed", kind: "style", group: "style", typeAware: true },
   { id: "effecttsgo/flat-map-to-tap", summary: "Suggests Effect.tap when a flatMap or andThen callback runs an effect and returns its unchanged parameter", kind: "style", group: "style", typeAware: true },
-  { id: "effecttsgo/floating-effect", summary: "Detects Effect values that are neither yielded nor assigned", kind: "bug", group: "correctness", typeAware: true },
+  { id: "effecttsgo/floating-effect", summary: "Detects Effect values that are neither yielded nor assigned", kind: "bug", group: "correctness", typeAware: true, breaks: "An Effect created and never run: the work is described, then dropped, and nothing reports it." },
   { id: "effecttsgo/floating-effect-in-vitest", summary: "Detects Effects returned from non-Effect-aware Vitest callbacks", kind: "bug", group: "correctness", typeAware: true },
   { id: "effecttsgo/generic-effect-services", summary: "Prevents services with type parameters that cannot be discriminated at runtime", kind: "bug", group: "correctness", typeAware: true },
   { id: "effecttsgo/global-error-in-effect-catch", summary: "Warns when catch callbacks return global Error type instead of typed errors", kind: "bug", group: "antipattern", typeAware: true },

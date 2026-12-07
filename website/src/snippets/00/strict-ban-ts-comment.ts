@@ -2,8 +2,11 @@
 // @variant on: lint typescript/ban-ts-comment
 // @expect off 0
 // @expect on 1
-type User = { name: string; address?: { city: string } }
-declare const user: User
+// The `cityOf` from "Four ways to make it compile".
+type Address = { city: string }
+type User = { name: string; address?: Address }
 
-// @ts-ignore
-const city: string = user.address.city
+export function cityOf(user: User): string {
+  // @ts-ignore
+  return user.address.city
+}

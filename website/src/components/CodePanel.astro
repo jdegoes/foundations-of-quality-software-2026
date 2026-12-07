@@ -65,7 +65,7 @@ for (const [index, spec] of specs.entries()) {
     const emitted = snippet(spec.snippet).emit
     if (emitted === undefined) throw new Error(`Snippet "${spec.snippet}" has no emitted JavaScript. Add "// @emit" to its header.`)
     // The emit keeps comments, so strip the snippet's own build directives (`// @emit`, `// @expect …`).
-    const js = emitted.split("\n").filter((line) => !/^\s*\/\/ @(variant|expect|run|emit|mark)\b/.test(line)).join("\n").replace(/^\n+/, "")
+    const js = emitted.split("\n").filter((line) => !/^\s*\/\/ (@(variant|expect|run|emit|mark)\b|#(region|endregion)\b)/.test(line)).join("\n").replace(/^\n+/, "")
     views.push({ id: `v${index}`, label: spec.label ?? "JavaScript", html: await highlight(js, { lang: "js" }), diagnostics: [], marks: 0 })
     continue
   }

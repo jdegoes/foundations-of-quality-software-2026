@@ -11,6 +11,8 @@ export interface PrecisionStep {
   readonly typeHtml: string
   /** For each wrong program, the compiler's message, or null if it compiles. */
   readonly verdicts: ReadonlyArray<{ readonly code: string; readonly message: string } | null>
+  /** Optional HTML shown under this step's result: the habit the step names. */
+  readonly habitHtml?: string
 }
 
 export interface PrecisionLadderProps {
@@ -75,6 +77,7 @@ export default function PrecisionLadder({ steps, programs, meanings }: Precision
         ) : index < steps.length - 1 ? (
           <>
             <p class="pl-status reveal-answer">{admitted === programs.length ? `All ${programs.length} still compile: this type lets every one of the invalid examples through.` : `${admitted} of ${programs.length} still compile: ${stillIn.join("; ").toLowerCase()}. tsc now refuses ${refusedNow.join("; ").toLowerCase()}.`} A tick means tsc accepted an invalid example.</p>
+            {steps[index]?.habitHtml && <div class="pl-habit" dangerouslySetInnerHTML={{ __html: steps[index]!.habitHtml! }} />}
             <button type="button" class="btn btn-primary" onClick={() => setIndex(index + 1)}>
               Next: a more precise type <Icon name="arrow" />
             </button>

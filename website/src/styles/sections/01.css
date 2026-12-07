@@ -726,6 +726,14 @@
   color: var(--ink-2);
   font-size: var(--step--1);
 }
+
+/* The fourth switch: a handler for an error that is not in E. */
+.union-extra .union-toggle {
+  height: auto;
+  min-height: 2rem;
+  white-space: normal;
+  text-align: left;
+}
 .sort-hint {
   color: var(--ink-3);
   font-size: var(--step--1);

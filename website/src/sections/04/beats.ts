@@ -86,13 +86,8 @@ export const literature = {
   },
   agents: [
     {
-      claim: "ACH (Automated Compliance Hardening) at Meta: mutants from a concern, then tests that kill them",
-      detail: `Mutants written from a plain-text description of a concern, such as privacy. On ${n(L.ach.classes)} Android Kotlin classes across seven Meta platforms: ${n(L.ach.mutants)} mutants and ${L.ach.tests} tests. Engineers accepted ${L.ach.acceptedPct}% of the ${L.ach.reviewed} tests they reviewed.`,
-      ...cite(P.ach),
-    },
-    {
-      claim: `Without survivors, ${L.mutgen.scorePct}%. With them fed back, ${L.mutgen.humanEvalPct}%`,
-      detail: `Without feedback, tests a language model wrote for one HumanEval-Java problem (HumanEval-Java is a published set of small Java programming exercises used to measure code-writing models) reached ${L.mutgen.coveragePct}% coverage and a ${L.mutgen.scorePct}% mutation score: every line ran, and almost no mutant was noticed. That is one problem, not an average. MutGen shows the model the mutants its tests missed or never reached, and asks again; it averages ${L.mutgen.humanEvalPct}% on HumanEval-Java and ${L.mutgen.leetCodePct}% on LeetCode-Java, a second such set. An earlier system, MuTAP (Dakhel et al., 2023), used the same loop.`,
+      claim: `${L.mutgen.coveragePct}% coverage, ${L.mutgen.scorePct}% score; with survivors fed back, ${L.mutgen.humanEvalPct}%`,
+      detail: `This page's misconception, measured: tests a language model wrote for one HumanEval-Java problem (a published set of small Java programming exercises used to measure code-writing models) ran every line and noticed almost no mutant. That is one problem, not an average. MutGen shows the model the mutants its tests missed or never reached, and asks again; it averages ${L.mutgen.humanEvalPct}% on HumanEval-Java and ${L.mutgen.leetCodePct}% on LeetCode-Java. At Meta, ACH (Automated Compliance Hardening) works the same way from a plain-text concern such as privacy; engineers accepted ${L.ach.acceptedPct}% of the ${L.ach.reviewed} tests they reviewed (Foster et al., 2025).`,
       ...cite(P.mutgen),
     },
   ],

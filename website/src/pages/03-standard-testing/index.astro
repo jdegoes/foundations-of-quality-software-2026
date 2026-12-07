@@ -107,9 +107,11 @@ const kinds: GalleryKind[] = [
   await g("regression", "Regression", "One test for each bug that shipped, so it cannot ship twice."),
   await g("characterization", "Characterization", "Pins what old code does today, right or wrong, so a change shows you exactly what moved."),
   await g("contract", "Contract", "Two programs agree on one schema, and a test holds each side to it. It catches the change the other side never heard about."),
-  await g("golden", "Golden file (more)", "Large output, such as a notice or a report, compared with an approved copy. You review the diff and approve it or reject it."),
-  await g("table", "Table-driven (more)", "Many inputs through the same check. Adding a case is adding a row."),
-  await g("example", "Example (more)", "One input, one expected answer. The default, and the easiest to read when it fails."),
+]
+const familiar = [
+  { name: "Example", what: "One input, one expected answer. The default, and the easiest to read when it fails." },
+  { name: "Table-driven", what: "Many inputs through the same check. Adding a case is adding a row." },
+  { name: "Golden file", what: "Large output, such as a notice or a report, compared with an approved copy. You review the diff and approve it or reject it." },
 ]
 
 // Mutation testing
@@ -216,7 +218,7 @@ const s = section("03")
   </Beat>
 
   <Beat id="cadence" title="When to run what" kicker="Try it" wide>
-    <p slot="lead">Place each check on a cadence, within a budget: the checks you run after every edit should take a small share of the time between edits. The list now includes slower checks from later sections: property tests, and mutation testing on one module and on the whole server, where the whole-server time is an estimate: {serverMutationFormula}. The times here are from a cold start, including starting the test runner, which alone takes {coldLow.toFixed(2)}–{coldHigh.toFixed(2)} s, or the tool, because an agent that runs a check after an edit starts it fresh each time. The tsc and lint times include making a copy of the server before the check runs, so they are upper bounds. "Opus reviews the server for regressions" is the standard-testing row of the opening page's scoreboard: one fresh Opus session reading the full server, with its tests removed, into which we had inserted {t.testing.planted} regressions (the review was not told how many). Each review took {range(t.testing.read.seconds, "s")} and found {t.testing.read.found.join(" or ")} of {t.testing.planted}. Drag a check, or click it and then click a row. There is no single right answer: watch the bar for the checks you run on every edit. The slider sets how often an agent edits.</p>
+    <p slot="lead">Place each check on a cadence, within a budget: the checks you run after every edit should take a small share of the time between edits. The list now includes slower checks from later sections: property tests, and mutation testing on one module and on the whole server, where the whole-server time is an estimate: {serverMutationFormula}. (A mutant is a copy of the code with one small change; "Mutation testing", below, shows them. The estimate is the model section 04 uses.) The times here are from a cold start, including starting the test runner, which alone takes {coldLow.toFixed(2)}–{coldHigh.toFixed(2)} s, or the tool, because an agent that runs a check after an edit starts it fresh each time. The tsc and lint times include making a copy of the server before the check runs, so they are upper bounds. "Opus reviews the server for regressions" is the standard-testing row of the opening page's scoreboard: one fresh Opus session reading the full server, with its tests removed, into which we had inserted {t.testing.planted} regressions (the review was not told how many). Each review took {range(t.testing.read.seconds, "s")} and found {t.testing.read.found.join(" or ")} of {t.testing.planted}. Drag a check, or click it and then click a row. There is no single right answer: watch the bar for the checks you run on every edit. The slider sets how often an agent edits.</p>
     <Cadence client:visible items={cadenceItems} sources={cadenceSources} />
     <p class="caption">Try putting whole-server mutation testing, or the Opus review, after every edit, and compare its duration with the time between edits. Then find a schedule where every check runs somewhere: on every edit, before "done", on push or nightly.</p>
   </Beat>
@@ -231,7 +233,7 @@ const s = section("03")
     <p slot="lead">Back to the mock test from "The same case, with a mock and with a fake", unchanged. This time it runs against a different, broken <code>lend</code>: one that never records a loan, and tells everyone the book is out.</p>
     <div class="t3-pair">
       <div class="code"><div class="code-head"><span class="code-file">lend.ts, broken</span></div><div class="code-body" set:html={brokenHtml} /></div>
-      <RunPanel client:visible title="lend-broken.test.ts" lines={brokenLines} prompt="Does the mock test pass on this broken lend?" answer="Yes, it passes. The mock only checks the answer it was told to expect, and this lend gives that answer to everyone, without ever calling save." note="Output captured from Node when the site was built." />
+      <RunPanel client:visible title="lend-broken.test.ts" lines={brokenLines} prompt="Does the mock test pass on this broken lend?" answer="Yes, it passes. The mock's check on the save call runs only if save is called, and this lend never calls it. The test's one assertion, that Bo is told Dune is out, is what this lend tells everyone. Some mocking libraries can also fail a test when an expected call never happens; this hand-written mock does not." note="Output captured from Node when the site was built." />
     </div>
     <PredictReveal client:visible mode="discuss" prompt="The mock test passes on the lend from earlier and on this broken one. With your neighbour: what has the test tested?">
       <p>Only what the two versions do the same way: they both answer "Dune is out" for this one case. The test is blind to everything that separates them, including whether a loan is ever recorded. That is why a test should be seen to fail on a broken version before you trust it, which is what mutation testing, above, does on purpose and at scale.</p>
@@ -239,8 +241,14 @@ const s = section("03")
   </Beat>
 
   <Beat id="kinds" title="Kinds of tests" kicker="Reference" wide>
-    <p slot="lead">Six kinds of tests, each with a small demo that runs in this page, using examples from a lending library's app. The first three tabs, regression, characterization and contract tests, matter most with agents; the last three, marked "more", are the familiar kinds.</p>
+    <p slot="lead">Three kinds of tests, each with a small demo that runs in this page, using examples from a lending library's app. Regression, characterization and contract tests matter most with agents; each has a tab below. The familiar kinds are listed after it.</p>
     <Gallery client:visible kinds={kinds} />
+    <div class="t3-familiar">
+      <p class="t3-familiar-title">Familiar kinds</p>
+      <dl>
+        {familiar.map((f) => <div><dt>{f.name}</dt><dd>{f.what}</dd></div>)}
+      </dl>
+    </div>
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise">

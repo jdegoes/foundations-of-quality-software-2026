@@ -1,4 +1,4 @@
-// The room's own results, on a debrief. The instructor types what the room's agents reported
+// The room's own results, on a debrief. The instructor types what the room's tables reported
 // (how many tables' agents found the mistakes, how long their reviews took, what they cost), and the
 // table shows it beside the exercise's check. Nothing is measured or sent anywhere: the room's
 // numbers stay in this browser only (localStorage, always in try/catch), so a refresh keeps them.
@@ -69,13 +69,13 @@ export default function RoomTally({ id, title, checkName, rows, note, reference 
         <span class="prov prov-illustrative">The room</span>
         <span class="tally-title">{title}</span>
       </figcaption>
-      <p class="tally-lead">Each table of attendees reports what its own agent found; the instructor types the counts here.</p>
+      <p class="tally-lead">Each table of attendees reports what its agent claimed and what its own check run found; the instructor types, for each row, how many tables it applies to.</p>
       <div class="tally-wrap">
         <table class="tally-table">
           <thead>
             <tr>
               <th scope="col">What to compare</th>
-              <th scope="col" class="tally-room"><i class="key key-reader" />The room's agents</th>
+              <th scope="col" class="tally-room"><i class="key key-reader" />The room's tables</th>
               <th scope="col" class="tally-check"><i class="key key-check" /><code>{checkName}</code></th>
               {reference && <th scope="col" class="tally-ref">{reference.href ? <a href={reference.href}>{reference.heading}</a> : reference.heading}</th>}
             </tr>
@@ -84,12 +84,12 @@ export default function RoomTally({ id, title, checkName, rows, note, reference 
             {rows.map((r) => (
               <tr key={r.id}>
                 <th scope="row">{r.label}</th>
-                <td data-label="The room's agents">
+                <td data-label="The room's tables">
                   <input
                     class="tally-input"
                     type="text"
                     inputMode="text"
-                    aria-label={`${r.label}: the room's agents`}
+                    aria-label={`${r.label}: the room's tables`}
                     placeholder={r.placeholder ?? "type the room's answer"}
                     value={values[r.id] ?? ""}
                     onInput={(e) => set(r.id, e.currentTarget.value)}

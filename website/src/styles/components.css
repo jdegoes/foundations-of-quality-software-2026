@@ -829,12 +829,16 @@ button.code-problem:hover,
 /* A guess reveal that opens with a plain paragraph led by a bold phrase ("Two of the four. …")
    is opening with its answer: give it the answer's look, so every reveal on the site answers the
    same way, whoever wrote the page. Slot content sits inside <astro-slot>. */
-.predict-reveal:not(:has(.predict-discuss)) > .predict-content > astro-slot > p:first-child:not([class]):has(> strong:first-child) {
+.predict-reveal:not(:has(.predict-discuss)) > .predict-content > astro-slot > p:first-child:is(:not([class]), .caption):has(> strong:first-child) {
   max-width: 72ch;
+  margin-top: 0;
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-1);
   background: var(--surface-2);
+  color: var(--ink);
+  font-size: inherit;
+  line-height: inherit;
 }
 
 /* Inside a reveal, and in other gap-spaced stacks, the gap already spaces it. */
@@ -3920,6 +3924,42 @@ a.section-link:hover {
   flex-basis: 100%;
   color: var(--ink-2);
   font-size: var(--step--1);
+}
+
+/* The habit a ladder step names, under its result. */
+.pl-habit {
+  flex-basis: 100%;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.pl-habit .pl-habit-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.pl-habit .code {
+  overflow-x: auto;
+}
+@media (max-width: 760px) {
+  .pl-habit .pl-habit-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* "unknown, then narrow", beside decode.ts. */
+.t0-unknown {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.t0-unknown > * {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .t0-unknown {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- Exercise screens: "The Effect words you need" (shared; 01.css has the same rules) ---------- */

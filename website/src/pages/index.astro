@@ -28,7 +28,9 @@ const ratioHigh = Math.max(...tiedRows.map((t) => Math.round(t.read.seconds[1] /
 const tiedTokens = thousands([Math.min(...tiedRows.map((t) => t.read.tokens[0])), Math.max(...tiedRows.map((t) => t.read.tokens[1]))])
 const reviewMin = Math.min(...scoreRows.map((t) => t.read.seconds[0]))
 const reviewMax = Math.max(...scoreRows.map((t) => t.read.seconds[1]))
-const tiedNames = tiedRows.map((t) => t.technique.toLowerCase()).join(", ")
+const tiedList = tiedRows.map((t) => t.technique.toLowerCase())
+const tiedNames = tiedList.length > 1 ? tiedList.slice(0, -1).join(", ") + " and " + tiedList.at(-1) : tiedList.join("")
+const originalFound = trials.testing.baseline?.found
 const missedNames = scoreRows.filter((t) => !tiedRows.includes(t)).map((t) => t.technique.toLowerCase()).join(" and ")
 const tiedCheck = `${Math.min(...tiedRows.map((t) => t.check.seconds[0])).toFixed(1)} to ${Math.max(...tiedRows.map((t) => t.check.seconds[1])).toFixed(1)} seconds`
 const tiedRead = `${Math.min(...tiedRows.map((t) => t.read.seconds[0]))} to ${Math.max(...tiedRows.map((t) => t.read.seconds[1]))} seconds`
@@ -70,7 +72,7 @@ const tiedRead = `${Math.min(...tiedRows.map((t) => t.read.seconds[0]))} to ${Ma
         >
           <ReviewGrid who={e.who} planted={e.planted} reviews={errorsNoFullRead.byReview} checkName={e.check.name} checkFound={e.check.found} />
         </ChartFrame>
-        <p class="caption">Each row is one fresh {e.who} review; a tick means it found that bug. The bugs are numbered only, not described, because you can run this experiment yourself: {words(e.withKit)} of the reviews were made with <code>pnpm trial errors</code>, a command in the workshop folder that makes a copy of the full polling server with the same five bugs, for you to give to your own agent; the first came from an earlier run of the same experiment. The last row is <code>{e.check.name}</code>, which gives the same answer on every run.</p>
+        <p class="caption">Each row is one fresh {e.who} review; a tick means it found that bug. The bugs are numbered only, not described, because you can run this experiment yourself: {words(e.withKit)} of the reviews were made with <code>pnpm trial errors</code>, a command in the workshop folder (the folder you download or clone; see <a href="#before-you-start">Before you start</a>, below) that makes a copy of the full polling server with the same five bugs, for you to give to your own agent; the first came from an earlier run of the same experiment. The last row is <code>{e.check.name}</code>, which gives the same answer on every run.</p>
         <p>A second, larger experiment showed the same variation. It used {r.planted} regressions, small changes that each break something that used to work, written by an agent that had never seen the server's tests. Each set of reviews split the {r.planted} among {words(r.reviewsPerDot)} fresh {r.who} reviews, {words(r.regressionsPerReview)} each; we ran three sets, and a dot is the number one set found together. The check was the server's improved test suite: its original tests, plus tests that mutation testing added (section 04 explains how), run once on each regression. A suite catches a regression when at least one of its tests fails on it.</p>
         <ChartFrame
           kind="measured"
@@ -84,14 +86,14 @@ const tiedRead = `${Math.min(...tiedRows.map((t) => t.read.seconds[0]))} to ${Ma
             ]}
           />
         </ChartFrame>
-        <p class="caption">Each orange dot is one set of reviews; the blue ring is the improved test suite. It did not catch all {r.planted}, but it gives the same {r.check.found} on every run. Two tests added after it was measured are explained on the sources page.</p>
+        <p class="caption">Each orange dot is one set of reviews; the blue ring is the improved test suite. It did not catch all {r.planted}, but it gives the same {r.check.found} on every run. Afterwards, one test was added for each of the two regressions it missed; the chart shows the suite as it was measured, before those two tests.</p>
       </PredictReveal>
     </Beat>
 
     <Beat id="scoreboard" title="AI review compared with automated checks" kicker="Measured" wide>
-      <p slot="lead">The same comparison, for five of the techniques in this workshop. For each technique, we inserted bugs of the kind it targets into the full polling server, so we knew how many there were. Then fresh {trials.errors.read.who} sessions reviewed the code without running it, and we ran the technique's automated check on the same code: the TypeScript compiler, the linter, the test suite or two property tests. A review is a model reading about 4,500 lines and writing up what it found; a check is a program that runs the same rules over the code. Every check found all of its bugs.</p>
-      <PredictReveal client:visible prompt={`On the rows where ${trials.errors.read.who} also found every bug in at least one review, how much longer did a review take than the automated check: about 2 times, 10 times, or over 50 times?`} label="Show the scoreboard">
-        <p class="reveal-answer"><strong>{ratioLow} to {ratioHigh} times as long.</strong> On those rows ({tiedNames}), a review took {tiedRead} against {tiedCheck}. Each review also used {tiedTokens} model tokens, and the check none. Finding the same bugs is not the same as costing the same, and the cost comes back on every change.</p>
+      <p slot="lead">The same comparison, for five of the techniques in this workshop. For each technique, we inserted bugs of the kind it targets into the full polling server, so we knew how many there were. Then fresh {trials.errors.read.who} sessions reviewed the code without running it, and we ran the technique's automated check on the same code: the TypeScript compiler, the linter, the test suite or two property tests. A review is a model reading about 4,500 lines and writing up what it found; a check is a program that runs the same rules over the code. Every technique's own check found all of the bugs inserted for it. One extra row, the server's original test suite, is shown for comparison, and it found {originalFound} of {trials.testing.planted}.</p>
+      <PredictReveal client:visible prompt={`On the ${tiedNames} rows, where ${trials.errors.read.who} also found every bug in at least one review, how much longer did a review take than the automated check: about 2 times, 10 times, or over 50 times?`} label="Show the scoreboard">
+        <p class="reveal-answer"><strong>{ratioLow} to {ratioHigh} times as long.</strong> On those rows ({tiedNames}), a review took {tiedRead} against {tiedCheck}. Each review also used {tiedTokens} model tokens (the units a model reads and writes, and is billed by), and the check none. Finding the same bugs is not the same as costing the same, and the cost comes back on every change.</p>
         <ScoreTable />
         <p class="caption">Read the rows where {trials.errors.read.who} missed bugs too: on {missedNames}, the review was both slower and less complete. Each row's technique has its own section later this morning.</p>
       </PredictReveal>

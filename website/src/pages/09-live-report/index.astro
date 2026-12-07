@@ -9,6 +9,7 @@ import SentenceVsReport from "../../sections/09/SentenceVsReport.astro"
 import DeterminismDial from "../../sections/09/DeterminismDial.tsx"
 import Tape from "../../sections/09/Tape.tsx"
 import WhatTravels from "../../sections/09/WhatTravels.tsx"
+import ReplayTest from "../../sections/09/ReplayTest.tsx"
 import { inline } from "../../lib/inline.ts"
 import { section, sectionHref } from "../../data/sections.ts"
 import "../../styles/sections/09.css"
@@ -18,13 +19,13 @@ const machines = section("08")
 const properties = section("05")
 const sentence = "I was told the book would be held for me, and then it wasn't."
 
-const priorArt: ReadonlyArray<{ name: string; href: string; what: string; kind: "watch" | "rerun" }> = [
-  { name: "Session replay", href: "https://docs.sentry.io/product/explore/session-replay/", what: "error trackers record what the user saw and clicked before an error. You can watch it, but it does not rerun your code.", kind: "watch" },
-  { name: "Logs", href: "https://opentelemetry.io/docs/concepts/signals/logs/", what: "lines the program wrote as it ran. They say what was replied, not the state behind it.", kind: "watch" },
-  { name: "rr", href: "https://rr-project.org/", what: "records a Linux program once, then replays it exactly in a debugger, forwards and backwards.", kind: "rerun" },
-  { name: "Replay.io", href: "https://www.replay.io/", what: "records a browser session so a developer can step through the code as it ran.", kind: "rerun" },
-  { name: "FoundationDB", href: "https://apple.github.io/foundationdb/testing.html", what: "runs a whole database cluster in one deterministic simulation, so any run can be repeated exactly.", kind: "rerun" },
-  { name: "Antithesis", href: "https://antithesis.com/", what: "runs your software in a deterministic hypervisor, so any bug it finds replays the same way.", kind: "rerun" },
+const priorArt: ReadonlyArray<{ name: string; href: string; what: string; edges: string; kind: "watch" | "rerun" }> = [
+  { name: "Session replay", href: "https://docs.sentry.io/product/explore/session-replay/", what: "error trackers record what the user saw and clicked before an error. You can watch it, but it does not rerun your code.", edges: "what reached the screen and the clicks, not the program's own inputs", kind: "watch" },
+  { name: "Logs", href: "https://opentelemetry.io/docs/concepts/signals/logs/", what: "lines the program wrote as it ran. They say what was replied, not the state behind it.", edges: "only what someone chose to write", kind: "watch" },
+  { name: "rr", href: "https://rr-project.org/", what: "records a Linux program once, then replays it exactly in a debugger, forwards and backwards.", edges: "the result of every system call: the clock, files, network reads", kind: "rerun" },
+  { name: "Replay.io", href: "https://www.replay.io/", what: "records a browser session so a developer can step through the code as it ran.", edges: "the browser's inputs to the page: network replies, timers, user events", kind: "rerun" },
+  { name: "FoundationDB", href: "https://apple.github.io/foundationdb/testing.html", what: "runs a whole database cluster in one deterministic simulation, so any run can be repeated exactly.", edges: "nothing: network, disks and clock are simulated from a seed, so the seed is the recording", kind: "rerun" },
+  { name: "Antithesis", href: "https://antithesis.com/", what: "runs your software in a deterministic hypervisor, so any bug it finds replays the same way.", edges: "nothing extra: the hypervisor makes every outside input come from a seed", kind: "rerun" },
 ]
 
 const conceptOptions = [
@@ -96,7 +97,7 @@ const conceptOptions = [
     <ol class="lr-check card">
       <li><span class="lr-n" aria-hidden="true">1</span><div><strong>Tell the person who reported it</strong> what happened and what changed. They took the time to press “Something went wrong” and describe the problem.</div></li>
       <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> That is a decision about people, not code; talk it over below.</div></li>
-      <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed. The “Replay 1–14 on the fixed desk” button above is that test: it reruns the recording and checks that request 14 now gives the rules' reply.</div></li>
+      <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed: every recorded request must give the rules' reply.<ReplayTest client:visible /></div></li>
     </ol>
     <PredictReveal client:visible mode="discuss" prompt="At request 14, the returned copy of Dune was held for ben, but cy had reserved it first, at 13:15. Ben may already have collected it. Whose hold counts now, and who tells the other person?">
       <div class="lr-recall card">
@@ -106,18 +107,18 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="prior-art" title="Others who record and replay" kicker="Reference" wide>
-    <p slot="lead">Tools that record a run split into two kinds. Some let you watch what happened; others rerun the code, which needs the external inputs this section is about.</p>
+    <p slot="lead">Tools that record a run split into two kinds. Some let you watch what happened; others rerun the code, which needs the external inputs this section is about. For each, note what it records at the program's edges: that decides whether it can rerun anything.</p>
     <div class="lr-contrast">
       <div class="card">
         <h3>Watch what happened</h3>
         <ul>
-          {priorArt.filter((p) => p.kind === "watch").map((p) => <li><a href={p.href}><strong>{p.name}</strong></a>: {p.what}</li>)}
+          {priorArt.filter((p) => p.kind === "watch").map((p) => <li><a href={p.href}><strong>{p.name}</strong></a>: {p.what} <span class="lr-edges">Records at the edges: {p.edges}.</span></li>)}
         </ul>
       </div>
       <div class="card">
         <h3>Rerun the code</h3>
         <ul>
-          {priorArt.filter((p) => p.kind === "rerun").map((p) => <li><a href={p.href}><strong>{p.name}</strong></a>: {p.what}</li>)}
+          {priorArt.filter((p) => p.kind === "rerun").map((p) => <li><a href={p.href}><strong>{p.name}</strong></a>: {p.what} <span class="lr-edges">Records at the edges: {p.edges}.</span></li>)}
         </ul>
       </div>
     </div>

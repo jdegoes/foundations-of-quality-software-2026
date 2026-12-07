@@ -52,17 +52,6 @@ export default function CheatGallery({ cheats }: { cheats: ReadonlyArray<Cheat> 
             <div class="code-body" dangerouslySetInnerHTML={{ __html: cheat.html }} />
           </div>
         </div>
-        <div class={`cg-back ${isTurned ? "is-turned" : ""}`} aria-live="polite">
-          <p class="eyebrow">Our notes</p>
-          {isTurned ? (
-            <>
-              {cheat.ladder !== undefined && <p class="cg-check"><strong>The five graders:</strong> {cheat.ladder}</p>}
-              <p class="cg-check"><strong>One check that would refuse it:</strong> {cheat.check}</p>
-            </>
-          ) : (
-            <p>Talk about it first, then press "Show our notes" below. There is more than one good answer.</p>
-          )}
-        </div>
       </div>
       <div class="code-controls">
         <PredictButton
@@ -80,6 +69,13 @@ export default function CheatGallery({ cheats }: { cheats: ReadonlyArray<Cheat> 
           isTurned && <p class="gl-done">Each check in our notes moves something out of the agent's reach: the answer, the clock, the comparison, the grader itself.</p>
         )}
       </div>
+      {isTurned && (
+        <div class="cg-back is-turned card" aria-live="polite">
+          <p class="eyebrow">Our notes</p>
+          {cheat.ladder !== undefined && <p class="cg-check"><strong>The five graders:</strong> {cheat.ladder}</p>}
+          <p class="cg-check"><strong>One check that would refuse it:</strong> {cheat.check}</p>
+        </div>
+      )}
     </div>
   )
 }

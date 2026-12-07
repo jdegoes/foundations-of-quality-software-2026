@@ -48,23 +48,26 @@ function build(names: Names, mask: boolean, expiry: boolean): Bundle {
     recordedAt: "2026-12-06T13:00:00+01:00",
     ...(expiry ? { expires: "2026-12-20" } : {}),
     ...(members ? { members } : {}),
-    snapshot: { at: "13:00", books: {} },
+    snapshot: { at: "13:00", books: { Dune: "on the shelf", Emma: "on the shelf", Kindred: "on the shelf" } },
     requests: tape.map((e) => request(e.at, e.request)),
     replies: tape.map((e) => reply(e.reply)),
   }
 }
 
-/** Run the bundle's requests through the desk it names, and compare every reply. */
-function replays(b: Bundle): boolean {
+/** Run the bundle's requests through the desk it names, and compare every reply. Returns the
+ *  number of the first request the replay cannot rerun or whose reply differs, or null if every
+ *  reply matches. */
+function firstBreak(b: Bundle): number | null {
   const list: Array<readonly [string, Request]> = []
-  for (const r of b.requests) {
+  for (const [i, r] of b.requests.entries()) {
     const at = r["at"] ?? ""
     const book = r["book"] ?? ""
     if (r["_tag"] === "Return") list.push([at, { _tag: "Return", book }])
-    else if (r["who"] === undefined) return false
+    else if (r["who"] === undefined) return i + 1
     else list.push([at, { _tag: r["_tag"] === "Borrow" ? "Borrow" : "Reserve", book, who: r["who"] }])
   }
-  return play(deployed, list).every((e, i) => sameReply(e.reply, b.replies[i] as Reply))
+  const bad = play(deployed, list).findIndex((e, i) => !sameReply(e.reply, b.replies[i] as Reply))
+  return bad === -1 ? null : bad + 1
 }
 
 /** Names or contact details left in the bundle: "yes"; only aliases that could be joined back: "aliased"; neither: "none". */
@@ -79,7 +82,8 @@ export default function WhatTravels() {
   const json = JSON.stringify(bundle, null, 2)
   const bytes = new TextEncoder().encode(JSON.stringify(bundle)).length
   const who = identifying(bundle, names)
-  const ok = replays(bundle)
+  const breaks = firstBreak(bundle)
+  const ok = breaks === null
 
   return (
     <div class="wt">
@@ -118,7 +122,7 @@ export default function WhatTravels() {
           </div>
           <div class={`wt-light card ${ok ? "is-good" : "is-bad"}`}>
             <span class="wt-k">Still replays</span>
-            <span class="wt-v"><Icon name={ok ? "check" : "cross"} />{ok ? "every reply" : "no"}</span>
+            <span class="wt-v"><Icon name={ok ? "check" : "cross"} />{ok ? "every reply" : `no: it breaks at request ${breaks}, the first one that needs a name`}</span>
           </div>
           <div class={`wt-light card ${expiry ? "is-good" : "is-warn"}`}>
             <span class="wt-k">Expiry</span>

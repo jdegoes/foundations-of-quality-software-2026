@@ -1,4 +1,4 @@
-// @expect default 7
+// @expect default 8
 import { Data, Effect } from "effect"
 
 // #region setup
@@ -87,6 +87,17 @@ const quote: Effect.Effect<Quote> = shipping("c-7").pipe(
   Effect.catchTag("NotFound", () => Effect.succeed(guestRate)),
   Effect.catchTag("Invalid", () => Effect.succeed(pickupRate)),
   Effect.catchTag("Timeout", () => Effect.succeed(flatRate)),
+)
+// #endregion
+}
+
+declare const guest: Customer
+
+{
+// #region h-extra
+// findCustomer can fail only with NotFound. This handler names Timeout.
+const customer = findCustomer("c-7").pipe(
+  Effect.catchTag("Timeout", () => Effect.succeed(guest)),
 )
 // #endregion
 }

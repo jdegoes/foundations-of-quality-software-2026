@@ -2,6 +2,10 @@
 // @variant on: lint typescript/no-non-null-assertion
 // @expect off 0
 // @expect on 1
-const prices = new Map<string, number>([["tea", 300]])
+// The `cityOf` from "Four ways to make it compile".
+type Address = { city: string }
+type User = { name: string; address?: Address }
 
-const coffee: number = prices.get("coffee")!
+export function cityOf(user: User): string {
+  return user.address!.city
+}

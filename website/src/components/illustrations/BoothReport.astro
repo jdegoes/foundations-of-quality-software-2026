@@ -3,7 +3,7 @@
 // Two things can travel to the agent: a single sentence, or a recorded report with the sentence
 // inside it. The exercise is about the difference.
 ---
-<svg class="illo" viewBox="0 0 360 270" role="img" aria-label="Forty phones at a booth. One presses the Something went wrong button. Two things can travel to the agent: one sentence, or a recorded report whose request log has one highlighted line, the first bad reply">
+<svg class="illo" viewBox="0 0 360 270" role="img" aria-label="Forty phones at a booth. One presses the Something went wrong button. Two things can travel to the agent: one sentence, or a recorded report that starts with a snapshot of the state, followed by a request log with one highlighted line, the first bad reply">
   <!-- forty phones, eight by five -->
   {Array.from({ length: 40 }, (_, i) => {
     const x = 16 + (i % 8) * 22
@@ -25,9 +25,11 @@
   <!-- or a report: the sentence plus the recorded requests -->
   <path d="M292 188v14" class="illo-line" />
   <path d="M286 196l6 8 6-8" class="illo-line" />
-  <rect x="246" y="208" width="92" height="52" rx="6" class="illo-line illo-report" />
-  <path d="M258 220h66M258 230h54M258 250h60" class="illo-thin" />
-  <rect x="254" y="235" width="76" height="10" rx="2" class="illo-fill" />
-  <text x="236" y="230" text-anchor="end" class="illo-word">request log:</text>
-  <text x="236" y="246" text-anchor="end" class="illo-word">first bad reply</text>
+  <rect x="246" y="208" width="92" height="60" rx="6" class="illo-line illo-report" />
+  <rect x="254" y="214" width="76" height="10" rx="2" class="illo-thin" />
+  <path d="M258 234h54M258 262h60" class="illo-thin" />
+  <rect x="254" y="244" width="76" height="10" rx="2" class="illo-fill" />
+  <text x="236" y="223" text-anchor="end" class="illo-word">snapshot</text>
+  <text x="236" y="240" text-anchor="end" class="illo-word">request log:</text>
+  <text x="236" y="256" text-anchor="end" class="illo-word">first bad reply</text>
 </svg>

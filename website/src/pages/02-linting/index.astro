@@ -33,7 +33,7 @@ const cwTsc = variant("02/compiles", "compiler").diagnostics.length
 // The cost of noise: one file linted with every rule, and with only the rule that catches a bug.
 const noiseEvery = variant("02/noise", "every").diagnostics
 const noiseBug = variant("02/noise", "bugs").diagnostics[0]!
-const noiseAnswer = `Line ${noiseBug.line}: save(order) returns a promise that nothing awaits, so saveCheap reports it is done before any order is saved, and a failed save is never seen. It is 1 of the ${noiseEvery.length} messages; the other ${noiseEvery.length - 1} are style. With only the bug-catching rule on, it is the only message.`
+const noiseAnswer = `Line ${noiseBug.line}: save(order) returns a promise that nothing awaits, so saveCheap reports it is done before any order is saved, and a failed save is never seen. It is 1 of the ${noiseEvery.length} messages; the other ${noiseEvery.length - 1} come from the style rules and the text rule eqeqeq, and none of them points at a line that does the wrong thing here. With only the bug-catching rule on, it is the only message.`
 // What each of the four rules checks, shown beside its messages in the reveal.
 const ruleNotes: Record<string, string> = {
   "no-misused-promises": "An async function may not be passed where nothing waits for its promise, such as to forEach.",
@@ -77,8 +77,8 @@ const options = [
   </Beat>
 
   <Beat id="compiles-and-wrong" title="It compiles, and it is wrong" kicker="Try it" wide>
-    <p slot="lead">This checkout example contains four mistakes, and it compiles. The last block of code is what runs: it saves two orders for Ada, A1 (paid) and A2 (refunded), prints an invoice and a receipt, and sends each order a notification. <code>Effect.runSync(e)</code>, new here, runs the Effect <code>e</code> (Effect values were introduced in section 01) right away and returns its result; it does not wait for promises.</p>
-    <p>Beside the compiler, we run a type-aware linter. A linter checks code against rules about how it should be written; a type-aware one asks the type checker what each value is, not only what the text says (the next part shows the difference). Here it runs four rules about promises, Effects, template strings and <code>switch</code> statements; what each one checks is shown beside its messages after you run it.</p>
+    <p slot="lead">This checkout example compiles, and it has mistakes in it. The last block of code is what runs: it saves two orders for Ada, A1 (paid) and A2 (refunded), prints an invoice and a receipt, and sends each order a notification. <code>Effect.runSync(e)</code>, new here, runs the Effect <code>e</code> (Effect values were introduced in section 01) right away and returns its result; it does not wait for promises.</p>
+    <p>Beside the compiler, we run a type-aware linter. A linter checks code against rules about how it should be written; a type-aware one asks the type checker what each value is, not only what the text says (the next part shows the difference). Here it runs rules about promises, Effects, template strings and <code>switch</code> statements; what each one checks is shown beside its messages after you run it.</p>
     <p>Predict from the code what the compiler, the linter and the program will report, then compare all three results.</p>
     <CompilesWrong client:visible fileName="checkout.ts" parts={cwParts} tscCount={cwTsc} output={cwOutput} notes={ruleNotes} />
     <p class="caption">Match each lint message to a line of the output.</p>
@@ -100,7 +100,7 @@ const options = [
   </Beat>
 
   <Beat id="rules" title="Keep the rules that catch bugs" kicker="Reference" wide>
-    <p slot="lead">In the last example, the two templates differ only in the type of what goes in them, so only a rule that knows the types could tell <code>name</code> from <code>customer</code>. Most of the rules that catch bugs are like that. Below is the short list: the rules that catch the mistakes on this page, and a few like them, each with what breaks without it, followed by three style rules for contrast.</p>
+    <p slot="lead">In the last example, the two templates differ only in the type of what goes in them, so only a rule that knows the types could tell <code>name</code> from <code>customer</code>. Most of the rules that catch bugs are like that. Below is the short list: the rules that catch the mistakes on this page, including the one in "Turn a lesson into a rule" below, and a few like them, each with what breaks without it, followed by three style rules for contrast.</p>
     <LintRules rules={rules} />
     <p class="caption">Turn on the rules that catch bugs, and make them errors. The next part shows why the style rules cost something.</p>
   </Beat>

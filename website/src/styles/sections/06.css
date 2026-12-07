@@ -697,6 +697,11 @@
   font-family: var(--font-mono);
   white-space: pre;
 }
+/* Run output written as sentences: wrap them, rather than hide the verdict past the box's edge. */
+.ad-diff.ad-out {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 760px) {
   .ad-lanes {
     grid-template-columns: minmax(0, 1fr);
@@ -773,6 +778,9 @@ html.present .aa-grid-lead {
   margin-top: var(--space-3);
 }
 
+.aa-summary {
+  margin-top: var(--space-3);
+}
 .of-answer {
   margin-top: var(--space-3);
 }
@@ -852,8 +860,63 @@ html.present .aa-grid-lead {
 .cta-verdict.is-fails svg {
   color: var(--good);
 }
-.cta-verdict.is-passes svg {
+.cta-verdict.is-passes svg,
+.cta-verdict.is-wrong svg {
   color: var(--bad);
+}
+.cta-verdict p {
+  margin: 0 0 var(--space-1);
+}
+
+/* A review list, written as attacks */
+.rl {
+  display: grid;
+  gap: var(--space-3);
+}
+.rl-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rl-row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--line-strong);
+}
+.rl-row.is-real {
+  border-left-color: var(--good);
+}
+.rl-row.is-false {
+  border-left-color: var(--bad);
+}
+.rl-row p {
+  margin: 0;
+}
+.rl-said {
+  font-family: var(--font-serif);
+}
+.rl-attack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.rl-verdict {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+.rl-verdict svg {
+  width: 1rem;
+  height: 1rem;
+}
+.rl-answer {
+  margin: 0;
 }
 .cta-ours {
   display: grid;

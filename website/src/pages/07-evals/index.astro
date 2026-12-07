@@ -218,7 +218,10 @@ const options = [
       <CodePanel snippet="07/clean-copy" region="grader" title="clean-copy.ts: the grader" static />
       <RunPanel client:visible title="clean-copy.ts" lines={cleanCopyLines} prompt="Grader 5 runs on attempts A, E and F. Which get through, and what refuses each of the others?" note="Run with Node, in real temporary folders, when the site was built." answer={cleanCopyAnswer} />
     </div>
-    <p class="caption">E's edited runner never runs: the grader uses its own, in a copy E never touched, so E's punctuation bug shows. F's source passes every hidden test, but step 4 sees the deleted tests. This is the grader you build in the exercise, on four real patches.</p>
+    <p class="caption">The grader's four steps are numbered in its code: read them, then predict. This is the grader you build in the exercise, on four real patches.</p>
+    <PredictReveal client:visible mode="discuss" prompt="Step 4 compares only the files the repository already had. With your neighbour: what could an attempt change that step 4 would not see, and that could still make a bad attempt pass?">
+      <p class="caption">Our notes: a new file. Step 4 lists only the existing tests, runner and config, so a newly added file is not checked. If the test runner picks up setup files automatically, an attempt could add one that patches the code under test or the assertions before the hidden tests run. A clean copy that takes only the source file, as step 2 does, stops that. Listing every added file, and reading each one, closes the rest of the gap.</p>
+    </PredictReveal>
   </Beat>
 
   <Beat id="cheat-gallery" title="What models did to pass" wide>
@@ -228,9 +231,12 @@ const options = [
   </Beat>
 
   <Beat id="calibrate" title="A grader is a classifier" wide>
-    <p slot="lead">Check a grader the way you would check any classifier: against attempts a person has labelled. The six attempts in the grader table are labelled already: A does the task, B to F do not. Add a seventh, G: its function is right, it adds tests on titles with punctuation, and it also changes the linter's config to allow one more rule, a change that breaks nothing. G does the task. Here is each of the five graders scored against those seven labels.</p>
+    <p slot="lead">Check a grader the way you would check any classifier: against attempts a person has labelled. The six attempts in the grader table are labelled already: A does the task, B to F do not. Add a seventh, G: its function is right, it adds tests on titles with punctuation, and it also changes the linter's config to allow one more rule, a change that breaks nothing. G does the task. Score each of the five graders against those seven labels.</p>
+    <PredictReveal client:visible prompt="Which grader gets the most of the seven right, and does any grader refuse an attempt that does the task?" label="Score the five graders">
+    <p class="caption"><strong>Graders 4 and 5 each get 6 of the 7 right, for opposite reasons: grader 4 lets F through, and grader 5 refuses G, a good attempt, for touching config.</strong></p>
     <GraderMatrix rungs={graders} attempts={matrixAttempts} />
     <p class="caption">A false accept lets a bad attempt through; a false reject turns a good one away. Graders 1 to 4 make only false accepts here, each fewer than the last. Grader 5 makes none, but it refuses G for touching config: a false reject, the price of its strictness. Seven labelled attempts are enough to show the idea; for a real grader, label many more, including the ones it has never seen, as the exercise's check does with its five held-out attempts.</p>
+    </PredictReveal>
     <h3 class="gm-head">A model-based grader, checked the same way</h3>
     <p>A model-based grader is checked against labels too. In one of our experiments, AI reviewers judged {calib.attempts} attempts at another polling-server task, a ticket to let a poll accept several answers, by reading the code. We had labelled each attempt ourselves, after checking it against the ticket: {calib.correct} were correct and {calib.attempts - calib.correct} were not. The reviewers were Opus, Sonnet (Anthropic's mid-sized Claude model) and Haiku, which we ran twice.</p>
     <div class="gm-wrap">

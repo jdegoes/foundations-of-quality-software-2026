@@ -915,6 +915,39 @@
   background: var(--surface-2);
 }
 
+/* Kinds of tests: the familiar kinds, one line each, under the tabs */
+.t3-familiar {
+  margin-top: var(--space-4);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.t3-familiar-title {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+.t3-familiar dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.t3-familiar dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+.t3-familiar dt {
+  font-weight: 650;
+}
+.t3-familiar dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .t3-familiar dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
 /* Test doubles: the two sides */
 .dbl-split {
   display: grid;

@@ -12,8 +12,7 @@ export const shouldBeOpen = (minute: number): boolean =>
 // #endregion
 
 // #region shop
-// This example's deliberate mistake:
-// it stays open through the whole 23:00 hour.
+// The shop's code.
 export const isOpenAt = (minute: number): boolean => {
   const hour = Math.floor(minute / 60)
   return hour >= 9 && hour <= 23

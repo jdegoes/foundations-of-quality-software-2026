@@ -30,6 +30,9 @@ const CHOICES: ReadonlyArray<Seat> = [
 ]
 const same = (a: Seat, b: Seat) => seatText(a) === seatText(b)
 
+/** Sent on each Step, with the seat before the row and its command; "The rules as a picture" plays it. */
+export const SEAT_STEP = "workshop-08-seat-step"
+
 interface Row {
   readonly command: Command
   readonly events: ReadonlyArray<Event>
@@ -55,6 +58,8 @@ export default function DeciderFold() {
   const reveal = () => {
     setGuesses((g) => [...g, guess])
     setGuess(null)
+    // The state picture above plays the same command, so its arrow lights up for this row.
+    if (next) window.dispatchEvent(new CustomEvent(SEAT_STEP, { detail: { before, command: next.command } }))
     setDone((d) => d + 1)
   }
 

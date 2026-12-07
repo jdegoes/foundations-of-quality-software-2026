@@ -5,6 +5,7 @@ import { useState } from "preact/hooks"
 import { PredictButton } from "../../components/PredictReveal.tsx"
 import { Icon } from "../../components/Icon.tsx"
 import { checkServer, type CheckResult, type HandlerId, type Recorded } from "./checkServer.ts"
+import { CHECKED } from "./strategies.ts"
 
 const PER_SIZE = 50
 const names: Record<HandlerId, string> = { unsafe: "No lock", lock: "One lock for everything", perSeat: "A lock per seat", optimistic: "Optimistic, with a retry", queue: "One writer, one queue" }
@@ -58,6 +59,7 @@ export default function CheckServer() {
     const seed = Math.floor(Math.random() * 1_000_000)
     const r = await checkServer(id, PER_SIZE, seed)
     setResults((all) => ({ ...all, [id]: r }))
+    window.dispatchEvent(new CustomEvent(CHECKED, { detail: { id, histories: r.histories, unexplained: r.unexplained } }))
     setRunning(null)
   }
   const runSafe = async () => {

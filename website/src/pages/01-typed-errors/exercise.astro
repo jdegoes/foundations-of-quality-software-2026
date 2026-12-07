@@ -36,7 +36,10 @@ const s = section("01")
       "This file is small, so a careful reader may well catch everything in it. That is a fair result. `pnpm trial errors`, run from the workshop folder, asks the same question at the size of a real server: it copies the full polling server (about 4,500 lines) into your system's temporary folder, with error-handling bugs inserted on purpose, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial errors --check`, which runs `tsc` on the same bugs in seconds, and compare.",
     ]}
   >
-    <FivePhones slot="scene" />
+    <figure slot="scene" class="ex-scene-fig">
+      <FivePhones />
+      <figcaption>The five voters, and what happened to each vote. Run <code>pnpm start</code> to see what each phone says.</figcaption>
+    </figure>
     <div slot="side" class="card ex-words">
       <h3>The Effect words you need</h3>
       <ul>

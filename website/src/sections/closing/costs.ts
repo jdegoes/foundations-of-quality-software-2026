@@ -191,7 +191,10 @@ export type Cell = "owns" | "sometimes"
 
 export interface DefectClass {
   readonly id: string
+  /** The class of defect, as the ladder names it. */
   readonly name: string
+  /** A concrete case of the class that the site has not shown, for the table's row. */
+  readonly example: string
   /** Rung index to how well it catches this class. Missing means it does not. */
   readonly cells: Readonly<Record<number, Cell>>
   /** What the answer does and does not promise, where "built for it" needs a qualifier. */
@@ -200,18 +203,18 @@ export interface DefectClass {
 
 /** Rows of the matrix. Each class has one cheapest check built for it ("owns"). */
 export const classes: ReadonlyArray<DefectClass> = [
-  { id: "kind", name: "The wrong kind of value in the wrong place", cells: { 1: "owns", 4: "sometimes", 0: "sometimes" } },
-  { id: "unhandled", name: "A failure nobody handles", cells: { 2: "owns", 4: "sometimes", 0: "sometimes" } },
-  { id: "misuse", name: "Code that type-checks but misuses the language or a library", cells: { 3: "owns", 0: "sometimes" } },
-  { id: "pinned", name: "Behaviour someone chose, broken by a later change", cells: { 4: "owns", 6: "sometimes", 0: "sometimes" } },
-  { id: "weak-test", name: "A test that passes on both the original code and a faulty mutation", cells: { 5: "owns", 0: "sometimes" }, note: "Surviving mutants identify changes the tests did not detect. Killing all generated mutants does not guarantee detection of faults those mutations do not represent." },
-  { id: "unthought", name: "A stated rule that fails for some input nobody wrote down", cells: { 6: "owns", 7: "sometimes", 0: "sometimes" } },
-  { id: "edge", name: "A deliberately chosen edge case that violates the intended behaviour", cells: { 7: "owns", 6: "sometimes", 0: "sometimes" }, note: "An adversarial test checks the input and rule it targets. Additional tests hidden from the repairer help evaluate behaviour beyond the demonstrated cases." },
-  { id: "looks-done", name: "An agent's attempt that looks done and is not", cells: { 8: "owns", 4: "sometimes", 0: "sometimes" } },
-  { id: "order", name: "A rule that breaks only when overlapping requests interleave in a certain order", cells: { 9: "owns", 6: "sometimes", 0: "sometimes" }, note: "Property tests over generated sequences of steps catch order-dependent bugs within one sequence, as in section 05. The state-machine check adds overlapping requests and asks whether some one-at-a-time order explains them, as in section 08." },
-  { id: "one-user", name: "One user's failure, after they report it", cells: { 10: "owns", 11: "sometimes", 0: "sometimes" }, note: "Replay requires the relevant initial state, requests, and external inputs to have been recorded." },
-  { id: "which-cause", name: "Which of several causes happened in production", cells: { 11: "owns" } },
-  { id: "intent", name: "Whether it is the right thing to build", cells: { 0: "owns" }, note: "No check can judge this. Only a person can, by reading and asking." },
+  { id: "kind", name: "The wrong kind of value in the wrong place", example: "A function that closes a poll is handed a participant's id instead, and the wrong poll closes.", cells: { 1: "owns", 4: "sometimes", 0: "sometimes" } },
+  { id: "unhandled", name: "A failure nobody handles", example: "The payment service can time out, and no code says what to tell the shopper, so the page spins forever.", cells: { 2: "owns", 4: "sometimes", 0: "sometimes" } },
+  { id: "misuse", name: "Code that type-checks but misuses the language or a library", example: "The welcome email is started as a promise that nobody awaits, so sometimes it is never sent. The code compiles.", cells: { 3: "owns", 0: "sometimes" } },
+  { id: "pinned", name: "Behaviour someone chose, broken by a later change", example: "Last month the team chose to sort tied scores by name. Today's refactor sorts them by id, and nobody notices.", cells: { 4: "owns", 6: "sometimes", 0: "sometimes" } },
+  { id: "weak-test", name: "A test that passes on both the original code and a faulty mutation", example: "Every line of the discount code runs in the tests, yet changing its “>=” to “>” breaks no test.", cells: { 5: "owns", 0: "sometimes" }, note: "Surviving mutants identify changes the tests did not detect. Killing all generated mutants does not guarantee detection of faults those mutations do not represent." },
+  { id: "unthought", name: "A stated rule that fails for some input nobody wrote down", example: "“Every user gets a reminder email” holds, except that the email crashes for names containing an emoji.", cells: { 6: "owns", 7: "sometimes", 0: "sometimes" } },
+  { id: "edge", name: "A deliberately chosen edge case that violates the intended behaviour", example: "A reviewer suspects an empty basket can get a negative total, and the fix should not start until that is shown.", cells: { 7: "owns", 6: "sometimes", 0: "sometimes" }, note: "An adversarial test checks the input and rule it targets. Additional tests hidden from the repairer help evaluate behaviour beyond the demonstrated cases." },
+  { id: "looks-done", name: "An agent's attempt that looks done and is not", example: "An agent reports “retry logic added, all tests green”; it had edited the failing test to expect the old behaviour.", cells: { 8: "owns", 4: "sometimes", 0: "sometimes" } },
+  { id: "order", name: "A rule that breaks only when overlapping requests interleave in a certain order", example: "A refund is issued twice when a double-click sends two requests 3 ms apart.", cells: { 9: "owns", 6: "sometimes", 0: "sometimes" }, note: "Property tests over generated sequences of steps catch order-dependent bugs within one sequence, as in section 05. The state-machine check adds overlapping requests and asks whether some one-at-a-time order explains them, as in section 08." },
+  { id: "one-user", name: "One user's failure, after they report it", example: "One customer writes “my order vanished after I changed my address”; nobody else has seen it.", cells: { 10: "owns", 11: "sometimes", 0: "sometimes" }, note: "Replay requires the relevant initial state, requests, and external inputs to have been recorded." },
+  { id: "which-cause", name: "Which of several causes happened in production", example: "Sign-ups fell by a fifth overnight. It could be the new form, a slow email provider or a browser update.", cells: { 11: "owns" } },
+  { id: "intent", name: "Whether it is the right thing to build", example: "The new export button works exactly as specified, and no customer wanted it.", cells: { 0: "owns" }, note: "No check can judge this. Only a person can, by reading and asking." },
 ]
 
 /** The matrix's row order: fixed, and deliberately not the ladder's, so the answers do not run

@@ -82,7 +82,7 @@ export default function PickYourRungs() {
                 <tr key={c.id} class={c.id === picked ? "is-picked" : ""}>
                   <th scope="row">
                     <button type="button" class="pick-row" aria-pressed={c.id === picked} onClick={() => setPicked(c.id)}>
-                      {c.name}
+                      {c.example}
                     </button>
                   </th>
                   {rungs.map((r, i) => {
@@ -112,7 +112,7 @@ export default function PickYourRungs() {
                   <td colSpan={rungs.length + 1}>
                     <PredictButton
                       key={c.id}
-                      prompt={g === undefined ? "Which check is built for this kind of defect? Click its column, or say it aloud." : `Your guess: ${rungs[g]!.label}.`}
+                      prompt={g === undefined ? "Which check is built for this kind of defect? Decide which kind it is, then click that check's column, or say it aloud." : `Your guess: ${rungs[g]!.label}.`}
                       label="Show it"
                       onReveal={() => setLit([...lit, c.id])}
                     />
@@ -129,10 +129,11 @@ export default function PickYourRungs() {
         {!cls ? (
           <p class="pick-empty">Pick a defect in the table.</p>
         ) : !isLit(cls.id) ? (
-          <p class="pick-empty">Guess in the row under “{cls.name}”, then press Show it.</p>
+          <p class="pick-empty">Guess in the row under “{cls.example}”, then press Show it.</p>
         ) : (
           <>
-            <p class="pick-class">{cls.name}</p>
+            <p class="pick-class">{cls.example}</p>
+            <p class="pick-note">The kind of defect: {cls.name.charAt(0).toLowerCase() + cls.name.slice(1)}.</p>
             <p class="pick-answer"><span class="pick-own" aria-hidden="true">●</span> {own === 0 ? "A person reading" : rungs[own]!.label}</p>
             {guess !== undefined && <p class="pick-verdict">{verdict(cls, guess)}</p>}
             {cls.note && <p class="pick-note">{cls.note}</p>}

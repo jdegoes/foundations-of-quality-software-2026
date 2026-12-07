@@ -20,8 +20,8 @@ export interface SameErrorProps {
 }
 
 const result: Record<Choice, { lane: string; tag: string; note: string }> = {
-  domain: { lane: "Expected", tag: "ConfigMissing", note: "Still in E, in words startServer understands. The caller can tell the person which file to create. This settles the sort's \"File not found\" card: expected, at the layer that knows what the file is." },
-  defect: { lane: "Defect", tag: "die", note: "Out of E. Nothing above can do better than stop, so the edge reports it." },
+  domain: { lane: "Expected, in E", tag: "ConfigMissing", note: "Still in E, in words startServer understands. The caller can tell the person which file to create. This settles the sort's \"File not found\" card: expected, at the layer that knows what the file is." },
+  defect: { lane: "Defect, outside E", tag: "die", note: "Out of E. Nothing above can do better than stop, so the edge reports it." },
 }
 
 export default function SameError({ layers, readHtml, domainHtml, defectHtml }: SameErrorProps) {
@@ -58,7 +58,7 @@ export default function SameError({ layers, readHtml, domainHtml, defectHtml }: 
                   <span class="same-tag tag-file">FileNotFound</span>
                   <span aria-hidden="true">→</span>
                   <span class={`same-tag ${choice === "domain" ? "tag-domain" : "tag-defect"}`}>{result[choice].tag}</span>
-                  <span class="same-lane-name">{result[choice].lane} lane</span>
+                  <span class="same-lane-name">{result[choice].lane}</span>
                 </p>
                 <p class="same-note">{result[choice].note}</p>
                 <div class="code"><div class="code-body" dangerouslySetInnerHTML={{ __html: choice === "domain" ? domainHtml : defectHtml }} /></div>

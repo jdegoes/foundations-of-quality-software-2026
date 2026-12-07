@@ -4,6 +4,9 @@
 
 export type StrategyId = "lock" | "perSeat" | "optimistic" | "queue"
 
+/** The window event "Check the server" sends for each handler it checks, so the strategy cards can show the verdict. */
+export const CHECKED = "workshop-08-server-checked"
+
 export interface Workload {
   /** How many requests arrive. */
   readonly requests: number

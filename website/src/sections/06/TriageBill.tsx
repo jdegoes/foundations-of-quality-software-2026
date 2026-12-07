@@ -15,12 +15,10 @@ interface Knob {
   readonly unit: string
 }
 
+// Only the number of claims is a slider; the share that is real comes from curl's two presets. The
+// minutes are fixed assumptions, stated in the note, so the result is not a matter of dialling.
 const KNOBS: ReadonlyArray<Knob> = [
   { id: "findings", label: "Claimed bugs", min: 5, max: 200, step: 5, unit: "" },
-  { id: "precision", label: "Share that are real", min: 1, max: 100, step: 1, unit: "%" },
-  { id: "minutes", label: "Minutes to check one claim by hand (assumed)", min: 5, max: 120, step: 5, unit: " min" },
-  { id: "seconds", label: "Seconds to run one failing test (assumed)", min: 1, max: 30, step: 1, unit: " s" },
-  { id: "read", label: "Minutes to read one failing test (assumed)", min: 1, max: 30, step: 1, unit: " min" },
 ]
 
 const hours = (minutes: number) => (minutes >= 600 ? `${Math.round(minutes / 60)} h` : `${(minutes / 60).toFixed(1)} h`)
@@ -46,7 +44,7 @@ export default function TriageBill({ curlBeforePct, curl2025Pct, children }: Tri
       kind="computed"
       title="The bill for one list of findings"
       formula="by hand = claims × minutes to check; false alarms = claims × (1 − share real) × minutes to check; as tests = claims × (seconds to run + minutes to read)"
-      note={`The share that is real starts at curl's measured rates: north of ${curlBeforePct}% before 2025, below ${curl2025Pct}% in 2025. The minutes and seconds are our assumptions, not measurements; set them to your own team's numbers.`}
+      note={`The share that is real is curl's measured rate: north of ${curlBeforePct}% before 2025, below ${curl2025Pct}% in 2025. The times are our assumptions, not measurements: ${v.minutes} minutes to check one claim by hand, ${v.seconds} seconds to run one failing test, and ${v.read} minutes to read it.`}
     >
       <div class="tb">
         <div class="tb-presets" role="group" aria-label="Share that are real, from curl">

@@ -8,6 +8,7 @@ import TriageBill from "../../sections/06/TriageBill.tsx"
 import AttackAnatomy, { type AttackRun } from "../../sections/06/AttackAnatomy.tsx"
 import StringInspector from "../../sections/06/StringInspector.tsx"
 import ClaimToAttack from "../../sections/06/ClaimToAttack.tsx"
+import ReviewList from "../../sections/06/ReviewList.tsx"
 import Overfit, { type Repairer, type Verdict } from "../../sections/06/Overfit.tsx"
 import AttackerDefender from "../../sections/06/AttackerDefender.tsx"
 import { highlight } from "../../lib/highlight.ts"
@@ -42,10 +43,10 @@ if (!regionsOut.includes("2 succeeded") || !regionsOut.includes("status is cance
 
 
 const options = [
-  { id: "a", html: inline("The repair is wrong, so it must be reverted.") },
-  { id: "b", html: inline("The test is flaky; run it again.") },
-  { id: "c", html: inline("Either the repair is incomplete, or the test expects the wrong thing. Check the expectation against the written rule.") },
-  { id: "d", html: inline("Nothing: the repair is correct, and the test can be deleted.") },
+  { id: "a", html: inline("That the code has a bug: the attack found it.") },
+  { id: "b", html: inline("That the code handles the rule correctly for every loan.") },
+  { id: "c", html: inline("Nothing about a bug, on this input or any other. If its expectation matches the rule, it can stay as a test that guards this one case.") },
+  { id: "d", html: inline("That the written rule is ambiguous.") },
 ]
 ---
 <SectionLayout num="06" page="teach" description="Adversarial testing: accept a bug claim only as a test that fails, aim attacks where bugs live, and judge a repair with attacks it has not seen.">
@@ -84,6 +85,11 @@ const options = [
     <p class="caption">Not every claim survives being written down: an attack that passes on the code means the claim is a false alarm, or the input misses the bug, and the rule decides which. That is the small-scale version of the note in "What a list of findings costs", where {100 - agenticPbt.validPct}% of the checked reports were not real bugs: a claim, even with a test attached, is worth only what the test shows when it runs.</p>
   </Beat>
 
+  <Beat id="review-list" title="A review list, written as attacks" kicker="Try it" wide>
+    <p slot="lead">The exercise asks which works better: a reviewer's list of bugs, or the same claims as failing tests. Here is that comparison on the coupon code. A reviewer handed in five sentences. Each is written below as an attack, with the discount the written rules give as its expectation, so only the code decides.</p>
+    <ReviewList client:visible />
+  </Beat>
+
   <Beat id="string-inspector" title="How long is a string?" kicker="Try it" wide>
     <p slot="lead">Bugs hide in four regions of the input, and an attack should aim at each: <strong>boundaries</strong> (0, 1, the limit and one either side of it); <strong>text</strong> (Unicode, case, look-alike letters, text direction); <strong>state and history</strong> (first, last, empty, full, and what happened before, such as cancelling an order after it shipped); and <strong>time and concurrency</strong> (clocks, retries, two people at once). This inspector explores the text region. A string's length depends on what you count: UTF-8 bytes, UTF-16 code units, Unicode code points, or grapheme clusters. JavaScript's <code>.length</code> counts UTF-16 code units. Predict its result for an example, then compare the four measurements and read the example as an attack.</p>
     <StringInspector client:visible />
@@ -96,7 +102,7 @@ const options = [
       <CodePanel snippet="06/regions" region="state" title="regions.ts: state and history" static />
       <CodePanel snippet="06/regions" region="time" title="regions.ts: time and concurrency" static />
     </div>
-    <PredictReveal client:visible prompt="Run both attacks. For the coupon, how many of the two redeems at once will succeed?" label="Show the output">
+    <PredictReveal client:visible prompt="Before you run them: for the coupon, how many of the two redeems at once will succeed?" label="Run both attacks">
       <p class="caption"><strong>Both attacks fail on this code, so both bugs are demonstrated: the shipped order is cancelled, and both redeems succeed.</strong> Each redeem checks the coupon before either has recorded it, because the lookup waits; that gap only shows when two calls overlap, which is why an attack has to aim at it.</p>
       <pre class="ad-diff ad-out" aria-label="Output, captured from Node when the site was built">{regionsOut}</pre>
     </PredictReveal>
@@ -115,14 +121,14 @@ const options = [
     <p class="caption">The split exists because of the last card: an agent that may both write the tests and change the code can always reach green by weakening the tests.</p>
   </Beat>
 
-  <Beat id="concept-question" title="An attack that still fails" kicker="Vote">
+  <Beat id="concept-question" title="An attack that passes" kicker="Vote">
     <ConceptQuestion
       client:visible
-      id="06-still-fails"
-      question="Your attack fails on the original code, as it should. After the repair, it still fails. What could explain that?"
+      id="06-passes-original"
+      question="A colleague writes an attack on section 04's library rule: a loan with one renewal, 3 days overdue and no holds should renew. It passes on the code as it is, and they say it proves the renewal rule works. An attack passes on the original code: what has it proved?"
       options={options}
       answer="c"
-      why="C. Either explanation is possible, and only the rule decides between them. In the shop, attack B failed on the repair because the repair never touched accepts, so the bug was still there; attack D failed because its author misread “or more”, so its expectation was wrong and the repair was right. A is tempting, but a failing test does not prove the repair is wrong until you have checked the expectation against the written rule. D deletes the question instead of answering it, which is the move the two-agent split forbids."
+      why="C. A test demonstrates a bug only by failing on the code for a reason the rule supports; this one passed, so it shows no fault. B is the tempting reading: one passing input says nothing about the other loans, such as the one exactly 7 days overdue or the one with two renewals. A has it backwards: a passing attack found nothing. D does not follow: the rule is clear about this loan. A test like this is still worth keeping as a regression test, if its expectation matches the rule."
     />
   </Beat>
 

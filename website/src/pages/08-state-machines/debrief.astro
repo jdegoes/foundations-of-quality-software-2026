@@ -11,19 +11,20 @@ const s = section("08")
   <Debrief
     question="Did the checker find an overlap that your agent did not? If so, which one, and why did the agent miss it?"
     more={["Which answer did writing `decide` force you to choose that the agent's review never raised?"]}
-    prompts={["Which answer of your machine did check 4 reject, and did your agent agree with the rule before you ran it?"]}
+    prompts={["If check 4 rejected one of your machine's answers, which one, and did your agent agree with the rule before you ran it? If it passed first time, which case were you least sure of?"]}
   >
     <RoomTally
       client:visible
       id="08-races"
-      title="What the room's agents found by reading the rules"
+      title="What the room's tables found by reading the rules"
       checkName="pnpm check"
       rows={[
         { id: "all-races", label: "Tables whose agent found every race in src/server.ts from the rules alone", check: "check 5 prints the smallest overlap the machine cannot explain, every run", placeholder: "for example, 3 of 8" },
         { id: "check4", label: "Tables whose machine passed check 4 on its first run", check: "check 4 compares decide and evolve with the intended answers", placeholder: "for example, 2 of 8" },
+        { id: "dismissed", label: "Tables whose agent mentioned a race and then dismissed it", check: "the check does not dismiss: every overlap the machine cannot explain fails", placeholder: "for example, 2 of 8" },
       ]}
       note="Set the room's results beside the teaching page's experiment: Opus and Sonnet found all three races from the rules alone, and each of the three Haiku reviews found two."
     />
-    <p class="caption">If your agent missed a race, was it one it saw and dismissed? The teaching page's <a href={`${sectionHref(s)}#reader-versus-check`}>AI-review experiment</a> shows how that happened to the Haiku reviews, and how telling the reviewers that requests can overlap changed the result.</p>
+    <p class="caption">If your agent missed a race, was it one it saw and dismissed? On the teaching page's <a href={`${sectionHref(s)}#reader-versus-check`}>AI-review experiment</a>, each Haiku review saw one race and dismissed it because no written rule forbade it; told that requests can overlap, the reviews found all three.</p>
   </Debrief>
 </SectionLayout>

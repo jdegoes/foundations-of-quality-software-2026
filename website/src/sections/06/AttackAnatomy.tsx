@@ -42,7 +42,7 @@ export default function AttackAnatomy({ attacks, after }: { attacks: ReadonlyArr
                 <dd>
                   {stage >= 1 ? (
                     <>
-                      <code>{a.before}</code>
+                      returned <code>{a.before}</code>
                       <span class={`stamp ${failsBefore(a) ? "stamp-good" : "stamp-bad"}`}>
                         <Icon name={failsBefore(a) ? "check" : "cross"} />
                         {failsBefore(a) ? "fails on the original" : "passes on the original"}
@@ -56,7 +56,7 @@ export default function AttackAnatomy({ attacks, after }: { attacks: ReadonlyArr
                 <dd>
                   {stage >= 2 ? (
                     <>
-                      <code>{a.after}</code>
+                      returned <code>{a.after}</code>
                       <span class="aa-verdict">{passesAfter(a) ? "passes" : "fails"}</span>
                     </>
                   ) : <span class="aa-wait">not run</span>}
@@ -66,6 +66,18 @@ export default function AttackAnatomy({ attacks, after }: { attacks: ReadonlyArr
           </li>
         ))}
       </ol>
+
+      {stage >= 1 && (
+        <p class="aa-summary">
+          <strong>
+            {attacks.map((a, i) => (failsBefore(a) ? LETTERS[i] : null)).filter(Boolean).join(" and ")} fail on the original;{" "}
+            {attacks.map((a, i) => (failsBefore(a) ? null : LETTERS[i])).filter(Boolean).join(" and ")} pass on it.
+          </strong>
+          {stage >= 2 && (
+            <> On the repair, {attacks.map((a, i) => (passesAfter(a) ? LETTERS[i] : null)).filter(Boolean).join(" and ")} pass and {attacks.map((a, i) => (passesAfter(a) ? null : LETTERS[i])).filter(Boolean).join(" and ")} fail.</>
+          )}
+        </p>
+      )}
 
       <div class="code-controls">
         {stage === 0 && <PredictButton key="0" prompt="Which of the four fail on the original?" label="Run on the original" onReveal={() => setStage(1)} />}

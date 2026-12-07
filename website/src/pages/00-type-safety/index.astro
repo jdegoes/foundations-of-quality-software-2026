@@ -10,7 +10,6 @@ import SignatureDeck, { type SignatureCard } from "../../sections/00/SignatureDe
 import ForgedProofs, { type Hatch } from "../../sections/00/ForgedProofs.tsx"
 import PrecisionLadder, { type PrecisionStep } from "../../sections/00/PrecisionLadder.tsx"
 import StrictSettings, { type Setting } from "../../sections/00/StrictSettings.tsx"
-import FavorAvoid, { type Habit } from "../../sections/00/FavorAvoid.tsx"
 import TypesErased from "../../sections/00/TypesErased.astro"
 import { highlight } from "../../lib/highlight.ts"
 import { inline } from "../../lib/inline.ts"
@@ -80,6 +79,12 @@ for (const [id, label] of hatchSpecs) {
 }
 
 // 5. Precision ladder
+// The habit step 3 names: states written as flags or optional fields, against a union.
+const habitCode = async (id: string) => highlight(slice("00/favor-avoid", id).code)
+const habitBox = (title: string, html: string) => `<div class="code"><div class="code-head"><span class="code-file">${title}</span></div><div class="code-body">${html}</div></div>`
+const stepHabits: Record<number, string> = {
+  2: `<p><strong>The habit this step names:</strong> do not encode states as boolean flags or optional fields. Steps 1 and 2 let "assigned, but to nobody" and "open, with a closing date" compile because nothing tied a field to a state; a union with one member per state does. The same habit, on two small types:</p><div class="pl-habit-pair">${habitBox("Avoid: flags and optional fields", `${await habitCode("flags-before")}${await habitCode("optional-before")}`)}${habitBox("Favour: one member per state", `${await habitCode("flags-after")}${await habitCode("optional-after")}`)}</div>`,
+}
 const stepLabels = ["A string", "A union of literals", "A union that carries its data", "Branded ids", "Ids that name their owner"]
 const steps: PrecisionStep[] = []
 for (const [i, label] of stepLabels.entries()) {
@@ -92,6 +97,7 @@ for (const [i, label] of stepLabels.entries()) {
   const typeCode = `${ids.code}\n\n${typeRegion.code}\n\n${api.code}`
   steps.push({
     label,
+    ...(stepHabits[i] ? { habitHtml: stepHabits[i] } : {}),
     typeHtml: await highlight(typeCode),
     verdicts: s.marks.map((m) => {
       const hit = d.find((x) => x.line === m.line)
@@ -152,22 +158,9 @@ for (const [id, name, kind, does, catches, closes] of rows) {
   })
 }
 
-// 9. Favour and avoid
-const fa = async (id: string, title: string, pair = id): Promise<Habit> => ({
-  id,
-  title: inline(title),
-  before: await highlight(slice("00/favor-avoid", `${pair}-before`).code),
-  after: await highlight(slice("00/favor-avoid", `${pair}-after`).code),
-})
-// Only the habits this page has not already demonstrated (brands, unions, decoding, the escape
-// hatches are all shown above, so they are not repeated here).
-const favor = [
-  await fa("unknown", "`unknown`, then narrow: an untyped value is checked before it is used"),
-]
-const avoid = [
-  await fa("flags", "Boolean flags that encode states"),
-  await fa("optional", "Optional fields that encode states"),
-]
+// 9. unknown, then narrow: shown beside decode.ts
+const unknownBefore = await highlight(slice("00/favor-avoid", "unknown-before").code)
+const unknownAfter = await highlight(slice("00/favor-avoid", "unknown-after").code)
 const s = section("00")
 ---
 <SectionLayout num="00" page="teach" description="Type safety: what the compiler proves, the escape hatches that forge a proof, and where types stop.">
@@ -219,6 +212,11 @@ const s = section("00")
   <Beat id="types-are-erased" title="Types are gone at run time" wide>
     <p slot="lead">tsc removes type annotations when it emits JavaScript. Below, the same JSON arrives from the network twice: once into code that casts it, once into code that decodes it.</p>
     <TypesErased />
+    <p>The same habit without a schema: give an untyped value the type <code>unknown</code>, not <code>any</code>. tsc then refuses every use until the code has checked the value's shape.</p>
+    <div class="t0-unknown">
+      <div class="code"><div class="code-head"><span class="code-file">Avoid: any</span></div><div class="code-body" set:html={unknownBefore} /></div>
+      <div class="code"><div class="code-head"><span class="code-file">Favour: unknown, then narrow</span></div><div class="code-body" set:html={unknownAfter} /></div>
+    </div>
   </Beat>
 
   <Beat id="concept-question" title="The first price" kicker="Vote">
@@ -235,7 +233,7 @@ const s = section("00")
   </Beat>
 
   <Beat id="type-or-test" title="Can the type say it?" kicker="Try it" wide>
-    <p slot="lead">Types stop somewhere, and not only at run-time data. Three rules from this page's examples. For each, decide whether a TypeScript type can state it, so that tsc refuses code that breaks it.</p>
+    <p slot="lead">Types stop somewhere, and not only at run-time data. Two rules from this page's examples, and a new one from a lending library's app, where a book returned late costs 25 cents a day. For each, decide whether a TypeScript type can state it, so that tsc refuses code that breaks it.</p>
     <ol class="type-or-test">
       <li>A ticket id is never used where a user id belongs.</li>
       <li>A ticket's status is one of <code>open</code>, <code>assigned</code> or <code>closed</code>.</li>
@@ -250,11 +248,6 @@ const s = section("00")
     <p slot="lead">TypeScript 7 turns <code>strict</code> on by default. The rest are off until you ask. Rows tagged <em>tsconfig</em> are compiler settings. Rows tagged <em>lint</em> are rules of a linter, a separate tool that checks code against rules about how it should be written; section 02 introduces it. The list opens on the settings this page used: the ones that close each escape hatch from "Four ways to make it compile", and <code>noUncheckedIndexedAccess</code> from the signature cards. Pick a row and switch it on; more settings are behind the button at the end.</p>
     <StrictSettings client:visible settings={settings} />
     <p class="caption">Every message is the real one, from tsc 7.0.2 or from the type-aware linter the exercises use.</p>
-  </Beat>
-
-  <Beat id="favor-avoid" title="Three more habits" kicker="Reference" wide>
-    <p slot="lead">This page has already shown brands, unions that carry their data, decoding at the edge, and the escape hatches to avoid. Here are three habits it has not named: one to favour and two to avoid. Click a card to turn it over and see the code it means. The two to avoid are the habits that let "assigned, but to nobody" and "open, with a closing date" compile in "Say more in the type".</p>
-    <FavorAvoid client:visible favor={favor} avoid={avoid} />
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise">

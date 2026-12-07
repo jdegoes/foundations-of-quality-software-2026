@@ -139,6 +139,18 @@
   gap: var(--space-3);
   margin-top: var(--space-3);
 }
+.voc-trials.voc-one {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.6fr);
+  align-items: center;
+}
+.voc-one .voc-grader {
+  margin-top: 0;
+}
+.voc-arrow {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--step-2);
+}
 .voc-trial {
   padding: var(--space-3);
   border: 1px dashed var(--line-strong);
@@ -193,8 +205,13 @@
 }
 @media (max-width: 760px) {
   .voc-trials,
+  .voc-trials.voc-one,
   .voc-kinds {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .voc-arrow {
+    transform: rotate(90deg);
+    justify-self: center;
   }
   .voc-term span {
     display: block;
@@ -428,7 +445,7 @@
 }
 .cg-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
 }
 .cg-front {
@@ -450,8 +467,8 @@
   display: grid;
   align-content: center;
   gap: var(--space-2);
+  margin-top: var(--space-3);
   padding: var(--space-5);
-  border-left: 1px solid var(--line);
   background: var(--surface-2);
 }
 .cg-back.is-turned {
@@ -881,6 +898,17 @@
 .gm-table td span {
   color: var(--ink-3);
   font-weight: 400;
+}
+/* Phones: the model-based grader table missed fitting by about 20px, which hid "False rejects"
+   behind a sideways scroll. Let row names wrap and tighten the cells. */
+@media (max-width: 560px) {
+  .gm-table th,
+  .gm-table td {
+    padding: var(--space-2);
+  }
+  .gm-table tbody th {
+    white-space: normal;
+  }
 }
 
 /* The clean-copy grader, run */

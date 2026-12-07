@@ -14,7 +14,7 @@ export default function TableGate({ children }: { children?: ComponentChildren }
     return () => window.removeEventListener(TABLE_DONE, finish)
   }, [])
   return (
-    <div class="gate">
+    <div class="table-gate">
       {!open && (
         <div class="gate-lock card">
           <p>{done ? "Every row of the table is answered." : "Answer every row of “Which check catches it?” first: this ladder labels each rung with the defect it is built for, so it is the table's answer key."}</p>

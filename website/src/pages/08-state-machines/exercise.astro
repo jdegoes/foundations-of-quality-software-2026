@@ -26,7 +26,7 @@ import "../../styles/sections/08.css"
       "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Event`s (commands, in the words of the teaching page, this section's main page) through `step`. This is check 4 under “What must pass”.",
       "Then it overlaps `Event`s on the server, and asks whether your machine, running the same `Event`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check, check 5 under “What must pass”. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
       "Rebuild the server around `step`, and keep the trips to the database. `makeServer` receives `io`, an `Effect` value (section 01) that stands for one trip to the database or the network; keep running it where the server needs that trip. How you make it safe is up to you. Each way has a cost.",
-      "Compare two of the times the check prints: the time per whole sequence from check 4, and the time per overlap from check 5. These are the two times in “Same rules, two costs” on the teaching page.",
+      "Compare two of the times the check prints: the time per whole sequence from check 4 (one history of commands, on the teaching page) and the time per overlap from check 5 (one set of overlapping requests). These are the two times in “Same rules, two costs” on the teaching page.",
     ]}
     rules={[
       "`src/machine.ts`: no Effect, no waiting, no mutation.",

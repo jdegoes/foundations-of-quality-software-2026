@@ -2,6 +2,10 @@
 // @variant on: lint typescript/consistent-type-assertions={"assertionStyle":"never"}
 // @expect off 0
 // @expect on 1
-type User = { name: string; email: string }
+// The `cityOf` from "Four ways to make it compile".
+type Address = { city: string }
+type User = { name: string; address?: Address }
 
-const user = JSON.parse('{ "name": "Ada" }') as User
+export function cityOf(user: User): string {
+  return (user.address as Address).city
+}

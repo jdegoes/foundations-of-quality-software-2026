@@ -1,6 +1,7 @@
 // The seat's rules as a state diagram. Each button sends a command through the real `step`
 // function; the arrow it takes lights up, and a refused command leaves the seat where it was.
-import { useState } from "preact/hooks"
+import { useEffect, useState } from "preact/hooks"
+import { SEAT_STEP } from "./DeciderFold.tsx"
 import { Icon } from "../../components/Icon.tsx"
 import { initial, step, type Command, type Seat, type Who } from "../../snippets/08/seat.ts"
 
@@ -29,14 +30,25 @@ export default function SeatDiagram() {
   const [log, setLog] = useState<ReadonlyArray<Entry>>([])
   const last = log.at(-1)
 
-  const send = (command: Command) => {
-    const { seat: after, events } = step(seat, command)
+  const play = (from: Seat, command: Command) => {
+    const { seat: after, events } = step(from, command)
     const event = events[0]
     const arrow: Arrow | null =
-      event === undefined ? null : event._tag === "SeatHeld" ? "hold" : event._tag === "SeatBooked" ? "pay" : seat._tag === "Held" ? "release" : "cancel"
-    setLog((l) => [...l.slice(-4), { command, before: seat, after, arrow }])
+      event === undefined ? null : event._tag === "SeatHeld" ? "hold" : event._tag === "SeatBooked" ? "pay" : from._tag === "Held" ? "release" : "cancel"
+    setLog((l) => [...l.slice(-4), { command, before: from, after, arrow }])
     setSeat(after)
   }
+  const send = (command: Command) => play(seat, command)
+
+  // Each Step in the Decider stepper below plays its row here, so its arrow lights up too.
+  useEffect(() => {
+    const onStep = (e: Event) => {
+      const d = (e as CustomEvent<{ before: Seat; command: Command }>).detail
+      play(d.before, d.command)
+    }
+    window.addEventListener(SEAT_STEP, onStep)
+    return () => window.removeEventListener(SEAT_STEP, onStep)
+  }, [])
 
   const node = (tag: Seat["_tag"], x: number, label: string) => {
     const here = seat._tag === tag

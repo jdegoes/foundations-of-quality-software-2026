@@ -84,7 +84,7 @@ export default function Shrink() {
       </div>
       {unlocked && at >= last && (
         <p class="shr-done">
-          No smaller candidate fails. The default sort compares numbers as text, so <code>{show(value)}</code> comes back as <code>{show(value.toSorted())}</code>. Seed {SEED} gives the same list and the same {last} steps every time.
+          <strong>From {original.length} numbers to {value.length}: <code>{show(value)}</code>, after {last} steps and {tried} candidates.</strong> No smaller candidate fails. The default sort compares numbers as text, so <code>{show(value)}</code> comes back as <code>{show(value.toSorted())}</code>. Seed {SEED} gives the same list and the same {last} steps every time.
         </p>
       )}
     </div>

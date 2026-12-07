@@ -132,7 +132,7 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
     <h2 class="sources-group" id="language-documentation">Language documentation</h2>
     <section class="source card">
       <p class="source-doc">Section 01, how languages split expected errors from defects. Each row was checked against these pages on 2026-12-06.</p>
-      <ul>{errorModels.map((m) => <li><strong>{m.language}:</strong> {m.docs.map((d, i) => <>{i > 0 && "; "}<a href={d.href}>{d.label}</a></>)}</li>)}</ul>
+      <ul>{errorModels.map((m) => <li><strong>{m.language}</strong> (does the compiler force you to handle expected errors? {m.forced === "yes" ? "yes" : m.forced === "warns" ? "it warns" : "no"}): {m.docs.map((d, i) => <>{i > 0 && "; "}<a href={d.href}>{d.label}</a></>)}</li>)}</ul>
     </section>
   </main>
 </BaseLayout>

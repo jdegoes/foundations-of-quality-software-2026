@@ -1,10 +1,10 @@
 // Four ways to make the seat server safe, and what each costs. The timings come from a small
 // simulation of the four handlers shown (strategies.ts), with made-up trip times, so the chart is
 // illustrative. The line counts are counted from the real snippets.
-import { useState } from "preact/hooks"
+import { useEffect, useState } from "preact/hooks"
 import BarChart from "../../components/charts/BarChart.tsx"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
-import { simulate, type StrategyId, type Workload } from "./strategies.ts"
+import { CHECKED, simulate, type StrategyId, type Workload } from "./strategies.ts"
 
 export interface StrategyCard {
   readonly id: StrategyId
@@ -24,6 +24,16 @@ export default function Strategies({ cards }: { cards: ReadonlyArray<StrategyCar
   const [open, setOpen] = useState<StrategyId | null>(null)
   const seats = SEATS[index] ?? 20
   const results = cards.map((c) => ({ card: c, out: simulate(c.id, { ...BASE, seats }) }))
+  // Verdicts from "Check the server" below, so correctness sits on the same card as the price.
+  const [checked, setChecked] = useState<Partial<Record<StrategyId, { histories: number; unexplained: number }>>>({})
+  useEffect(() => {
+    const onChecked = (e: Event) => {
+      const d = (e as CustomEvent<{ id: StrategyId; histories: number; unexplained: number }>).detail
+      setChecked((all) => ({ ...all, [d.id]: { histories: d.histories, unexplained: d.unexplained } }))
+    }
+    window.addEventListener(CHECKED, onChecked)
+    return () => window.removeEventListener(CHECKED, onChecked)
+  }, [])
 
   return (
     <div class="st">
@@ -58,6 +68,7 @@ export default function Strategies({ cards }: { cards: ReadonlyArray<StrategyCar
               <div><dt>Database trips</dt><dd>{out.trips.toLocaleString("en-US")}</dd></div>
               <div><dt>Discarded database trips</dt><dd class={out.wasted > 0 ? "is-warn" : ""}>{out.wasted.toLocaleString("en-US")}</dd></div>
               <div><dt>Lines of code</dt><dd>{card.lines}</dd></div>
+              <div><dt>Linearizability check</dt><dd class={checked[card.id] && checked[card.id]!.unexplained > 0 ? "is-warn" : ""}>{checked[card.id] ? (checked[card.id]!.unexplained === 0 ? `passes ${checked[card.id]!.histories} of ${checked[card.id]!.histories}` : `fails ${checked[card.id]!.unexplained} of ${checked[card.id]!.histories}`) : "run “Check the server” below"}</dd></div>
             </dl>
             <p class="st-cost">{card.cost}</p>
             <button type="button" class="btn btn-quiet" aria-expanded={open === card.id} onClick={() => setOpen(open === card.id ? null : card.id)}>

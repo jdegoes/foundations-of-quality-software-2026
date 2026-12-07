@@ -10,13 +10,15 @@ export interface TraceWaterfallProps {
   domainSwitch?: boolean
 }
 
+/** Three questions. A `key` of "timing" is answered by the spans' timings alone; the others need
+ *  that attribute on some span. */
 const questions = [
+  { text: "Which step took the longest?", key: "timing" },
   { text: "Which coupon was used?", key: "cart.coupon" },
-  { text: "How many items were in the cart?", key: "cart.items" },
   { text: "How did they pay?", key: "payment.method" },
 ] as const
 
-const key = (s: Span, name: string) => name in s.attributes
+const key = (s: Span, name: string) => name === "timing" || name in s.attributes
 
 const show = (v: Value) => (typeof v === "string" ? `"${v}"` : String(v))
 
@@ -28,10 +30,11 @@ export default function TraceWaterfall({ domainSwitch = false }: TraceWaterfallP
   const total = trace.spans[0]!.duration
   const span = trace.spans.find((s) => s.id === selected) ?? trace.spans[0]!
   const visible = (s: Span) => Object.entries(s.attributes).filter(([k]) => domain || !isDomain(k))
-  const answered = (key: string) => domain && trace.spans.some((s) => key in s.attributes)
+  const answered = (name: string) => predicted && trace.spans.some((s) => key(s, name) && (domain || name === "timing" || !isDomain(name)))
   // The result for the guess, computed from the trace: how many of the questions each view answers.
   const answeredBy = (withDomain: boolean) =>
-    questions.filter((q) => trace.spans.some((s) => key(s, q.key) && (withDomain || !isDomain(q.key)))).length
+    questions.filter((q) => trace.spans.some((s) => key(s, q.key) && (withDomain || q.key === "timing" || !isDomain(q.key)))).length
+  const slowest = trace.spans.slice(1).reduce((a, b) => (b.duration > a.duration ? b : a), trace.spans[1] ?? trace.spans[0]!)
   const httpOnly = answeredBy(false)
   const withShop = answeredBy(true)
   const ticks = [0, 50, 100, 150].filter((t) => t <= total)
@@ -67,7 +70,7 @@ export default function TraceWaterfall({ domainSwitch = false }: TraceWaterfallP
               <strong>
                 {httpOnly === 0 ? "None of the three questions can be answered" : `${httpOnly} of the three questions can be answered`} with only timings and HTTP fields.
               </strong>{" "}
-              {httpOnly === 0 && "The timings and HTTP fields say how long each step took and what status it returned, but no span records the coupon, the number of items or the payment method. "}With the shop's own attributes on, the same trace answers {withShop === questions.length ? "all three" : `${withShop} of the three`}. Switch them off again to compare.
+              The timings alone say which step took longest ({slowest.name}, {slowest.duration} ms), but no timing or HTTP field records the coupon or the payment method. With the shop's own attributes on, the same trace answers {withShop === questions.length ? "all three" : `${withShop} of the three`}. Switch them off again to compare.
             </p>
           )}
         </div>

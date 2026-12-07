@@ -31,30 +31,39 @@ const signals = [
   { name: "Span", is: "One timed step, in a tree of steps, with attributes.", answers: "Which requests, which step, and with what data.", example: "In the shop: coupon.apply on one checkout, with cart.coupon SPRING10. It says which checkout, and what it carried." },
 ]
 
-const names: ReadonlyArray<[string, string, string]> = [
-  ["http.request.method", "OpenTelemetry", "`POST`"],
-  ["http.route", "OpenTelemetry", "`/checkout`, the route template, never the raw path"],
-  ["http.response.status_code", "OpenTelemetry", "`402`, `500`"],
-  ["error.type", "OpenTelemetry", "A short class of error: `500`, `TypeError`, `card_declined`"],
-  ["service.version", "OpenTelemetry", "`2.4.1`, a resource attribute: your code sets it once, when the tracer starts. Backends then show it on every span, as the inspector above does"],
-  ["exception.type, exception.message", "OpenTelemetry", "On the `exception` event of a span"],
-  ["payment.method", "The shop's own", "`card`, `wallet`, `gift_card`"],
-  ["cart.coupon", "The shop's own", "`SPRING10`, or `none`"],
-  ["cart.items", "The shop's own", "`3`"],
+// Each row: the name, who names it, an example, and the beat where it appeared on this page.
+const seenIn: Record<string, string> = {
+  anatomy: "What a trace is",
+  attributes: "checkout.ts",
+  resource: "telemetry.ts",
+  "ask-the-traces": "Ask the traces",
+  "which-was-new": "Which cause was new today?",
+}
+const names: ReadonlyArray<[string, string, string, keyof typeof seenIn]> = [
+  ["http.request.method", "OpenTelemetry", "`POST`", "anatomy"],
+  ["http.route", "OpenTelemetry", "`/checkout`, the route template, never the raw path", "attributes"],
+  ["http.response.status_code", "OpenTelemetry", "`402`, `500`", "ask-the-traces"],
+  ["error.type", "OpenTelemetry", "A short class of error: `500`, `TypeError`, `card_declined`", "which-was-new"],
+  ["service.version", "OpenTelemetry", "`2.4.1`, a resource attribute: your code sets it once, when the tracer starts. Backends then show it on every span, as the inspector above does", "resource"],
+  ["exception.type, exception.message", "OpenTelemetry", "On the `exception` event of a span", "anatomy"],
+  ["payment.method", "The shop's own", "`card`, `wallet`, `gift_card`", "which-was-new"],
+  ["cart.coupon", "The shop's own", "`SPRING10`, or `none`", "attributes"],
+  ["cart.items", "The shop's own", "`3`", "attributes"],
 ]
 
 const options = [
   { id: "a", html: inline("The span's duration") },
   { id: "b", html: inline("`http.response.status_code`") },
   { id: "c", html: inline("`service.version`") },
-  { id: "d", html: inline("The order's own facts on the span: `payment.method`, `cart.coupon`, `shipping.country`") },
+  { id: "d", html: inline("`payment.method`") },
 ]
 ---
 <SectionLayout num="10" page="teach" description="Observability: one symptom with several causes, how to read a trace, which attributes to record, and how to slice traces until the cause stands out.">
   <Beat id="recall" title="What did the replay record?" kicker="From last time">
-    <p slot="lead">Thirty seconds. In section 09, which inputs did the report need to reproduce a failure, and how would you investigate failures across many requests?</p>
-    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: what did the report have to carry to replay one failure, and what would you want when the same failure hits many requests?">
+    <p slot="lead">Thirty seconds. In section 09, one person pressed “Something went wrong” and the report carried what you needed to replay it. Now picture forty failures, and nobody pressed the button.</p>
+    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: forty failures, nobody pressed the button. What do you have?">
       <div class="recall card">
+        <p>Without a report, you have only what the program recorded on its own while it ran. If that is one number on a dashboard, you know something went wrong, but not which requests or why.</p>
         <p>The report recorded enough shared activity and external inputs to reproduce a reported failure. It could include several people's requests, even though one person reported the problem.</p>
         <p>Observability adds a way to investigate patterns across recorded requests. Logs, metrics, and traces can provide evidence collected before anyone reports a problem.</p>
         <p>In 09, someone had to press a button. Today nobody reports anything: orders just drop.</p>
@@ -112,6 +121,8 @@ const options = [
     <TraceWaterfall client:visible domainSwitch />
     <p>This is all it takes to record an attribute. Below is the code that records two of those spans, in Effect. <code>Effect.fn("name")</code> wraps a function so that each call runs inside a new span with that name, nested inside whatever span is open when it is called. <code>Effect.annotateCurrentSpan</code> adds attributes to the span that is open at that moment, the innermost one. Press the focus button to pick out the two lines that record the attributes you just switched on: <code>cart.coupon</code> on <code>coupon.apply</code>, and <code>payment.method</code> on <code>POST /checkout</code>.</p>
     <CodePanel snippet="10/attributes" region="fn" title="checkout.ts" focus={[[2, 11]]} />
+    <p>One attribute is not set on a span at all: <code>service.version</code>, the release, is a <em>resource</em> attribute. You give it once, where the tracer is set up, and every exported span carries it. In Effect it is one line of the exporter's layer:</p>
+    <CodePanel snippet="10/resource" region="layer" title="telemetry.ts" />
     <p class="caption">Compare the trace with and without attributes such as payment method and coupon. These fields let you distinguish requests whose timings and HTTP status look alike. The trace's other spans, such as <code>cart.load</code> and <code>payment.authorize</code>, are recorded the same way elsewhere in the shop's code.</p>
   </Beat>
 
@@ -150,13 +161,14 @@ const options = [
     <details class="ob-fold">
       <summary>Show the table of names: OpenTelemetry's, and the shop's own</summary>
       <table class="names card">
-        <thead><tr><th scope="col">Attribute</th><th scope="col">Named by</th><th scope="col">Example</th></tr></thead>
+        <thead><tr><th scope="col">Attribute</th><th scope="col">Named by</th><th scope="col">Example</th><th scope="col">Seen in</th></tr></thead>
         <tbody>
-          {names.map(([n, by, ex]) => (
+          {names.map(([n, by, ex, at]) => (
             <tr class={by === "OpenTelemetry" ? "is-std" : "is-own"}>
               <th scope="row"><code>{n}</code></th>
               <td>{by}</td>
               <td set:html={inline(ex)} />
+              <td><a href={`#${at === "resource" ? "attributes" : at}`}>{seenIn[at]}</a></td>
             </tr>
           ))}
         </tbody>
@@ -166,7 +178,7 @@ const options = [
   </Beat>
 
   <Beat id="going-dark" title="Adding a log after the fact" wide>
-    <p slot="lead">Return to the shop's incident: checkouts fail with status 500 and a <code>TypeError</code>. As you found above, the cause comes down to three facts: which step fails (payment), which way to pay (gift cards), and which release (2.4.1). Compare two scripted investigations. One team starts with no spans, only a log of 500s that records none of those three facts. It adds a field to its log line only once the previous line has told it what to ask next, deploys the change, and must wait for the failure to happen again before it learns anything. The other team has spans recorded with those attributes from the start.</p>
+    <p slot="lead">Return to the shop's incident: checkouts fail with status 500 and a <code>TypeError</code>. As the answer to “Which cause was new today?” shows, once you reveal it, the cause comes down to three facts: which step fails, which way to pay, and which release. Compare two scripted investigations. One team starts with no spans, only a log of 500s that records none of those three facts. It adds a field to its log line only once the previous line has told it what to ask next, deploys the change, and must wait for the failure to happen again before it learns anything. The other team has spans recorded with those attributes from the start.</p>
     <GoingDark client:visible />
     <p class="caption">Step through both investigations and compare the evidence available at each point. This is a scripted example, not a measured cost comparison.</p>
   </Beat>
@@ -174,11 +186,11 @@ const options = [
   <Beat id="concept-question" title="Which attribute tells them apart?" kicker="Vote">
     <ConceptQuestion
       client:visible
-      id="10-three-causes"
-      question="Since this morning's release, some orders go missing. The release drops either orders paid by gift card, orders with a coupon, or orders shipped abroad. Every missing order returned 200 in the usual time. What tells the three apart?"
+      id="10-three-suspects"
+      question="Another shop, another bad afternoon, three suspects. One: on release 3.1, gift-card payments crash with a 500. Two: on both releases, a bank declines more cards with a 402. Three: on release 3.1, orders with a coupon are dropped silently and still reply 200. All three take the usual time. You may group the failing orders by one attribute. Which single attribute puts each suspect's orders in a group of its own?"
       options={options}
-      answer="d"
-      why="D. All three suspects share the release, the status code and the timing, so A, B and C read the same whichever cause it is. Only the order's own facts differ, and only domain attributes record them. C is the tempting one, but it only tells you it was the release, which you already knew."
+      answer="b"
+      why="B. The three suspects reply 500, 402 and 200, so the status code alone splits them. C splits suspect two from the others, but one and three share release 3.1. D splits gift cards from cards, but coupon orders can be paid either way. A is the same for all three. Domain attributes are often the answer, but not always: choose the attribute in which the suspects actually differ."
     />
   </Beat>
 

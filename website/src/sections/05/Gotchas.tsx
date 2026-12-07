@@ -187,13 +187,14 @@ const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2,
 function TimeDemo({ timeHtml }: GotchasProps) {
   const [now, setNow] = useState(10 * 60)
   const [ranSteady, setRanSteady] = useState(false)
+  const [guessed, setGuessed] = useState(false)
   // The clock-reading check, run "at" the slider's time: minutesNow reads a Date set to that time.
   const at = new Date(2026, 0, 1, Math.floor(now / 60), now % 60)
   const flakyHolds = isOpenAt(minutesNow(at)) === shouldBeOpen(minutesNow(at))
   const steady = check(intIn(0, 24 * 60 - 1), takesTheTime, { seed: 3, runs: 200 })
   return (
     <div class="got-demo">
-      <p class="got-text">The rule comes first; the shop's code below it has a mistake on purpose, which is this example's own. Then the same check, written two ways.</p>
+      <p class="got-text">A shop's opening rule, the shop's code, and the same check written two ways. Compare the shop's code with the rule before you run anything.</p>
       <div class="got-two">
         <div class="code got-code"><div class="code-head"><span class="code-file">time.ts: the rule</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.rule }} /></div>
         <div class="code got-code"><div class="code-head"><span class="code-file">time.ts: the shop</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.shop }} /></div>
@@ -202,6 +203,12 @@ function TimeDemo({ timeHtml }: GotchasProps) {
         <div class="code got-code"><div class="code-head"><span class="code-file">Check 1: reads the clock</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.clock }} /></div>
         <div class="code got-code"><div class="code-head"><span class="code-file">Check 2: takes the time as input</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.input }} /></div>
       </div>
+      {!guessed && (
+        <PredictButton prompt="Check 1 passes when run at 10:00. At which times of day would it fail, and what will check 2 find?" label="Run them" onReveal={() => setGuessed(true)} />
+      )}
+      {guessed && (
+        <>
+      <p class="got-text"><strong>Check 1 fails only when it happens to run between 23:00 and midnight; check 2 finds that hour whenever it runs.</strong> The shop's code is wrong on purpose, this example's own mistake: it stays open through the whole 23:00 hour, while the rule closes at 23:00. Move the slider to see check 1 change with the time of day.</p>
       <div class="slider">
         <label class="slider-label" for="got-now">The time you run the test</label>
         <input id="got-now" type="range" min={0} max={24 * 60 - 15} step={15} value={now} onInput={(e) => setNow(Number(e.currentTarget.value))} />
@@ -210,20 +217,24 @@ function TimeDemo({ timeHtml }: GotchasProps) {
       <p class={flakyHolds ? "got-ok" : "got-bad"}>
         Check 1, run at {clock(now)}: {flakyHolds ? "passes. It checks only the time it was run at, and at this time the shop's code agrees with the rule." : "fails. The same test passed earlier in the day."}
       </p>
-      {!ranSteady ? (
+        </>
+      )}
+      {!guessed ? null : !ranSteady ? (
         <button type="button" class="btn btn-primary" onClick={() => setRanSteady(true)}>Run check 2 on 200 generated times, seed 3</button>
       ) : (
         <p class={steady.ok ? "got-ok" : "got-bad"}>
           {steady.ok ? `Held for ${steady.runs} generated times.` : `Check 2 fails, at whatever time you run it: on run ${steady.run}, at ${clock(steady.original)}, shrunk to ${clock(steady.shrunk)}, the first minute where the shop's code says open and the rule says closed. Its seed brings that failure back every time.`}
         </p>
       )}
-      <p class="got-text">Move the slider to 23:30 and back. A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code>, a clock a test controls and moves forward by hand, does this for code that waits.</p>
+      <p class="got-text">A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code>, a clock a test controls and moves forward by hand, does this for code that waits.</p>
     </div>
   )
 }
 
 export default function Gotchas(props: GotchasProps) {
-  const [tab, setTab] = useState<Tab>("filter")
+  // Opens on "Restating the code": the Filtering tab runs the vote's property, so it stays closed
+  // until someone chooses it, and the vote's answer is not on screen before the vote.
+  const [tab, setTab] = useState<Tab>("restate")
   return (
     <div class="got">
       <div class="tabs p4-tabs" role="tablist" aria-label="Gotchas" onKeyDown={onTabListKey}>

@@ -33,7 +33,7 @@ const evals = section("07")
 const strategySpecs: ReadonlyArray<[StrategyCard["id"], string, string, string]> = [
   ["lock", "safe-lock", "One lock for everything", "Every request waits for every other one, even on different seats."],
   ["perSeat", "safe-lock-per-seat", "A lock per seat", "Fast when seats differ. A map of locks to clean up, and a request that needs two seats can deadlock."],
-  ["optimistic", "safe-optimistic", "Optimistic, with a retry", "Reads the seat with its version number, and writes only if the version has not changed since; otherwise it starts again. No waiting, but every collision throws work away, and every row needs a version."],
+  ["optimistic", "safe-optimistic", "Optimistic, with a retry", "Reads the seat with its version number, and writes only if the version has not changed since; otherwise it starts again. No lock to wait on, but every collision throws work away and starts again, so under heavy contention replies still come late (move the slider to one seat). Every row needs a version."],
   ["queue", "safe-queue", "One writer, one queue", "No reads and no retries. One process owns the seats, and the queue must survive a crash."],
 ]
 const strategyCards: StrategyCard[] = []
@@ -70,10 +70,10 @@ const conceptOptions = [
       <RunPanel client:visible title="steps-recall.ts" lines={stepsRun} prompt="After viewing lamp, desk, then lamp again, do the real list and the model agree? If not, after which step do they differ?" note="Output captured from Node when this site was built." />
     </div>
     <p>Today each step becomes a command to a seat, and two of them can overlap.</p>
-    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: once each call to the list was a value, what could the test do with those values that it could not do with plain calls? And if two of those steps ran at the same moment, which list would the test play?">
+    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: if two of those steps ran at the same moment, which list would the test play?">
       <div class="sm-recall card">
         <p>The run above shows the payoff: with the steps as values, the harness can point at the exact step where the real list and the model part ways. <code>View(item)</code> and <code>Clear</code> became a list of steps. The test generated lists, played each one into the real list and into a simple model, and shrank any list where the two disagreed.</p>
-        <p>That second question has no answer yet: a list of steps assumes one step at a time. This section adds what happens when requests overlap.</p>
+        <p>The question has no answer yet: a list of steps assumes one step at a time. This section adds what happens when requests overlap.</p>
         <p>Now use pure functions to define the allowed state transitions: below, the rules for booking a seat. The tests can then check both those rules on their own and whether a server handling overlapping requests obeys them.</p>
       </div>
     </PredictReveal>
@@ -99,7 +99,7 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="decide-and-evolve" title="Decide, then evolve" wide>
-    <p slot="lead">The same rules as two pure functions. <code>decide</code> takes the state and a command and says what happened, as events. <code>evolve</code> takes the state and one event and returns the next state. This is the Decider pattern.</p>
+    <p slot="lead">The same rules as two pure functions. <code>decide</code> takes the state and a command and says what happened, as events. <code>evolve</code> takes the state and one event and returns the next state. This is the Decider pattern. The stepper beside the code works through seven commands; each Step also plays its command on the state picture above, so the arrow it takes lights up there, the picture and the code telling the same story.</p>
     <div class="sm-two sm-two-wide">
       <CodePanel views={[{ snippet: "08/seat", region: "decide", label: "decide" }, { snippet: "08/seat", region: "evolve", label: "evolve" }, { snippet: "08/seat", region: "types", label: "types" }, { snippet: "08/seat", region: "step", label: "step" }]} />
       <DeciderFold client:visible />
@@ -125,7 +125,7 @@ const conceptOptions = [
     <p>The checker below works the same way, by trying every order. With n operations it tries n! orders, the same explosion as in “The orders multiply”, which is why real checkers such as Porcupine prune the search. In it, an <code>Op</code> is one operation: its <code>input</code>, its <code>output</code> (the recorded reply), and <code>call</code> and <code>ret</code>, the times it was called and replied. A <code>Model</code> is the account run one operation at a time: <code>init</code> is its starting state, and <code>step</code> returns the next state and the reply. Both types are in the “types” tab.</p>
     <details class="sm-fold">
       <summary>Show the checker's code, <code>linearizable.ts</code></summary>
-      <p>This is the code that listed the 6 orders above, and that “Check the server” below runs on real requests.</p>
+      <p>This is the code that listed the 6 orders above, and that “Check the server” below runs on real requests. It works in three steps: list every order of the operations (<code>permutations</code>), keep the orders that respect real time (<code>respectsRealTime</code>), and look for one whose replies the model explains (<code>explains</code>).</p>
       <CodePanel views={[{ snippet: "08/linearizable", region: "check", label: "check" }, { snippet: "08/linearizable", region: "types", label: "types" }]} title="linearizable.ts" />
     </details>
     <p class="caption">Herlihy and Wing defined linearizability in <a href="https://doi.org/10.1145/78969.78972">“Linearizability: A Correctness Condition for Concurrent Objects”</a> (ACM TOPLAS, 1990). The drawing follows two real checkers: <a href="https://pkg.go.dev/github.com/anishathalye/porcupine">Porcupine</a>, a linearizability checker written in Go, and <a href="https://github.com/jepsen-io/knossos">Knossos</a>, the one Jepsen uses to test databases.</p>
@@ -143,7 +143,7 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="two-costs" title="Same rules, two costs" kicker="Measured" wide>
-    <p slot="lead">In this section's exercise you will write the same kind of machine for a polling session, and its check has two halves, each built from something on this page. One runs the pure machine on random sequences of commands, as in the seat demo's 20,000 histories. The other generates sets of overlapping requests, sends them to the server, and checks each recorded set the way you checked the bank-account histories: by looking for one dot order that explains every reply. Run on a finished solution, the check times the two halves separately. The chart shows the two times it printed, scaled to 20,000 histories, the size of the seat demo's run.</p>
+    <p slot="lead">In this section's exercise you will write the same kind of machine for a polling session, and its check has two halves, each built from something on this page. One runs the pure machine on random sequences of commands, as in the seat demo's 20,000 histories. The other generates sets of overlapping requests, sends them to the server, and checks each recorded set the way you checked the bank-account histories: by looking for one dot order that explains every reply. Run on a finished solution, the check times the two halves separately. The chart shows the two times it printed, scaled to 20,000 histories, the size of the seat demo's run. The machine here is the exercise's polling session, larger than the seat, checked by the exercise's checker in Node, so one history takes longer than in the seat demo in your browser. What matters is the ratio between the two halves.</p>
     <ChartFrame
       kind="measured"
       title={`20,000 histories: about ${range(machineFor, "s", 1)} on the pure machine, ${range(serverFor, "s", 1)} on the server`}
@@ -167,7 +167,7 @@ const conceptOptions = [
 
   <Beat id="reader-versus-check" title="AI review compared with the concurrency check" kicker="Measured" wide>
     <p slot="lead">A separate experiment used this section's exercise: the polling-session server you will open at the end of this page. It is 76 lines of TypeScript, and it contains three race conditions. Each race is a way for overlapping requests to produce replies, tallies or screens that no one-at-a-time order of the same requests could produce, which is exactly what the linearizability check above looks for.</p>
-    <p>Five AI reviews each got the same two things and nothing else: the server's source, and the session's six written rules, which you can open below as the exercise states them. In these rules, the <em>room</em> is the polling session everyone has joined, and its <em>revision</em> is a number that goes up by one with each change, so every phone can tell whether its screen is current. No reviewer ran the code, and none was told how many problems to look for or what kind. The reviewers were Anthropic's Claude models: one review by Opus, the largest; one by Sonnet, the mid-sized model, which this site has not used before; and three by Haiku, the smallest and fastest, each a separate review. The linearizability check ran on the same server.</p>
+    <p>Five AI reviews each got the same two things and nothing else: the server's source, and the session's six written rules, which you can open below as the exercise states them. In these rules, the <em>room</em> is the polling session everyone has joined, and its <em>revision</em> is a number that goes up by one with each change, so every phone can tell whether its screen is current. No reviewer ran the code, and none was told how many problems to look for or what kind. The reviewers were Anthropic's Claude models: one review by Opus, the largest; one by Sonnet, the mid-sized model you met in section 07's model-grader experiment; and three by Haiku, the smallest and fastest, each a separate review. The linearizability check ran on the same server.</p>
     <details class="sm-rules card">
       <summary>Show the rules the reviewers saw (the session's six written rules)</summary>
       <ol>
@@ -177,9 +177,9 @@ const conceptOptions = [
     <PredictReveal client:visible prompt={`Each review saw only those rules and the server. Will every one of the five reviews find all ${raceTrial.planted} races? If not, which model do you expect to miss one?`} label="Show the reviews">
       <p class="reveal-answer"><strong>No.</strong> The Opus review and the Sonnet review each found all {raceTrial.planted} races. Each of the three Haiku reviews found 2 of {raceTrial.planted}. The linearizability check found all {raceTrial.planted}.</p>
       <RaceReads group="rulesOnly" />
-      <p class="caption">Each Haiku review saw one race and dismissed it, because no written rule forbade it. This page does not say which race, because finding the races is the exercise. The check does not depend on what the prose spells out: like the seat's second Hold under “Decide, then evolve”, every case is decided in code. The exercise's own tests of <code>decide</code> (check 4, the machine on generated cases) hold the intended answers, and the linearizability check (check 5, the server against the machine) holds the server to that machine.</p>
+      <p class="caption">Each Haiku review found 2 of the 3. A reviewer reading only prose can dismiss a case the prose never settles, as Ana's second Hold under “Decide, then evolve” showed; the check cannot, because every case is decided in code. The exercise's <code>pnpm check</code> runs five checks in turn: type-check, lint, the example tests, check 4 (the machine on generated cases) and check 5 (the server against the machine). Check 4's tests of <code>decide</code> hold the intended answers, and check 5 holds the server to that machine.</p>
       <p class="caption">Framing matters too: in a second group, one Opus review and one Haiku review got the same server and rules plus one more fact, that requests can overlap, and both found all {raceTrial.planted} races.</p>
-      <p class="caption">Time and tokens were not recorded for these reviews, so this comparison cannot include cost. The check's cost was measured on a finished solution: {range(timings.server.ms, "ms", 3)} per overlapping history for the server, and {range(stateMachineCheck.seconds, "s", 1)} for the exercise's whole <code>pnpm check</code>, which runs five checks in turn: type-check, lint, the example tests, the machine on generated cases, and the server against the machine.</p>
+      <p class="caption">Time and tokens were not recorded for these reviews, so this comparison cannot include cost. The check's cost was measured on a finished solution: {range(timings.server.ms, "ms", 3)} per overlapping history for the server, and {range(stateMachineCheck.seconds, "s", 1)} for the exercise's whole <code>pnpm check</code>, all five checks.</p>
     </PredictReveal>
   </Beat>
 

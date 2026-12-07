@@ -102,7 +102,7 @@ const s = section("05")
           <p class="caption">How to read the code: <code>Arbitrary</code> is Effect's module of generators. <code>Arbitrary.schema(Schema.Int)</code> makes random integers, <code>Arbitrary.array</code> makes lists of them, and <code>Arbitrary.checkEffect</code> checks the property on each generated list. <code>Effect.runPromise</code> runs that check, like <code>Effect.runSync</code> from section 02, but it returns a promise, so it can wait for work that finishes later. <code>Arbitrary.formatCheckFailure</code> turns a failure into the text below.</p>
           <CodePanel snippet="05/chunk" region="property" title="chunk.property.ts" static />
           <pre class="p4-out" aria-label="Output of chunk.property.ts, from Effect's property checker, run with Node when the site was built">{propertyLines.map((l) => (l.tone === "cmd" ? `$ ${l.text}` : l.text)).join("\n")}</pre>
-          <p class="caption">A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires the groups, joined back together, to be the input itself: every element, in the same order. Its helper <code>same(a, b)</code> compares two values by their JSON.</p>
+          <p class="caption"><strong>No: chunk drops a last group shorter than 2, so any odd-length list fails; the property found [0].</strong> A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires the groups, joined back together, to be the input itself: every element, in the same order. Its helper <code>same(a, b)</code> compares two values by their JSON.</p>
           <p class="caption">How to read the output: a <strong>run</strong> is one generated input checked against the property, so the eighth input failed. <strong>Shrinking</strong> is the checker's search for a smaller input that still fails; here the first failing input, <code>[0]</code>, was already as small as it could be, so it took 0 shrinks and the shrunk input is that same <code>[0]</code>. The <strong>Replay</strong> line is a token that reruns exactly this case. Both come back, with more detail, in "Shrink and reproduce a failing input" below.</p>
         </PredictReveal>
       </div>
@@ -227,7 +227,7 @@ const s = section("05")
         { id: "d", html: "It runs forever." },
       ]}
       answer="b"
-      why="B. The first tab of the next part, Filtering, runs exactly this property, so you can watch it give up. Most integers it draws are rejected, and each rejection counts against a limit. Effect stops at the limit and reports the run as exhausted, which is not a pass. C is the dangerous belief: a property that never ran proves nothing. Build what you need instead of filtering for it."
+      why="B. The Filtering tab of the next part runs exactly this property, so you can watch it give up. Most integers it draws are rejected, and each rejection counts against a limit. Effect stops at the limit and reports the run as exhausted, which is not a pass. C is the dangerous belief: a property that never ran proves nothing. Build what you need instead of filtering for it."
     />
   </Beat>
 
@@ -245,7 +245,7 @@ const s = section("05")
   <Beat id="steps" title="Steps as data" kicker="Comes back in 08" wide>
     <p slot="lead">Properties also test code with state. Generate a list of operations, such as <code>View(item)</code> and <code>Clear</code> on a "recently viewed" list that should move a viewed item to the front, apply it to the real code and to a <strong>model</strong> (a slow but obviously correct version), and compare the two after every step. When they differ, the list of steps shrinks like any other input.</p>
     <Steps client:visible />
-    <p class="caption">Step through the rows, then predict the last one. Section 08 builds this technique in full, for state machines.</p>
+    <p class="caption">Step through the rows, then predict the last one. Notice what the counterexample is: not one input but a short history of steps, shrunk to the fewest that still go wrong. That is how section 08 reads every failure, when it builds this technique in full for state machines.</p>
   </Beat>
 
 

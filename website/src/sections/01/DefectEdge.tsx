@@ -28,8 +28,8 @@ const runs = {
     good: true,
   },
   edge: {
-    label: "Catch at the edge",
-    prompt: "The services layer has catchTag handlers. Does the defect get past them?",
+    label: "A defect in the domain",
+    prompt: "In the domain, the price table returns null and reading it throws a TypeError, a defect. The services layer has catchTag handlers. Does the defect get past them?",
     steps: [
       { ring: 0, text: "domain: the price table returns null. TypeError.", tone: "err" },
       { ring: 1, text: "services: catchTag(\"OutOfStock\") does not match a defect.", tone: "muted" },
@@ -41,7 +41,7 @@ const runs = {
     good: true,
   },
   sandbox: {
-    label: "Catch-all in the middle",
+    label: "The same defect, with a catch-all in services",
     prompt: "Now services uses catchCause, which catches every failure, expected errors and defects alike (Effect calls the record of a failure its cause), and returns an empty cart. What does the user see?",
     steps: [
       { ring: 0, text: "domain: the price table returns null. TypeError.", tone: "err" },

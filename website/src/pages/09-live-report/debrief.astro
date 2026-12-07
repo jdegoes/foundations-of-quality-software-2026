@@ -22,6 +22,7 @@ import "../../styles/sections/09.css"
       checkName="pnpm check"
       rows={[
         { id: "sentence", label: "Tables whose agent, given only the sentence and the code, named the bug and was sure of it", check: "the check needs a replay, not a guess", placeholder: "for example, 2 of 8" },
+        { id: "sure-wrong", label: "Tables whose agent, given only the sentence, said it was sure and named a cause the replay did not support", check: "the replay shows which request first went wrong, however sure the agent was", placeholder: "for example, 3 of 8" },
         { id: "report", label: "Tables whose agent, given the report, named the first bad reply", check: "replay reproduces the recorded replies from the report", placeholder: "for example, 7 of 8" },
       ]}
       note="Compare how sure each agent said it was with what it cited as evidence: a guess from the code, or a line of the request log."

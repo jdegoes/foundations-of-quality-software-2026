@@ -35,8 +35,8 @@ const cards: ErrorCard[] = [
 ]
 
 // Languages
-// Two rows: plain TypeScript's one channel, and Effect's two. Java is named in the lead.
-const keep = ["typescript", "effect"]
+// Four rows: Java and Rust, which the lead names, then plain TypeScript's one channel and Effect's two.
+const keep = ["java", "rust", "typescript", "effect"]
 const rows: ModelRow[] = keep.map((id) => errorModels.find((m) => m.id === id)!).map((m) => ({
   id: m.id,
   language: m.language,
@@ -61,6 +61,12 @@ for (const key of ["none", "t", "i", "it", "n", "nt", "ni", "nit"]) {
   }
 }
 const setupHtml = await highlight(setup.code)
+// A fourth toggle: a handler for a tag that is not in E, with tsc's real error.
+{
+  const r = slice("01/union", "h-extra")
+  const d = r.variants["default"]?.diagnostics ?? []
+  views["extra"] = { html: await highlight(r.code, { diagnostics: d }), diagnostics: d, left: [] }
+}
 
 // The same error at different layers
 const layers: Layer[] = [
@@ -123,7 +129,7 @@ const readE = await highlight(slice("01/read-e", "signatures").code)
   </Beat>
 
   <Beat id="languages" title="One channel, or two" wide>
-    <p slot="lead">Plain TypeScript has one mechanism for both kinds: anything can throw, and no signature says what. Java's checked exceptions are the familiar alternative, where the compiler makes you handle the declared kind. Effect gives TypeScript the same second channel.</p>
+    <p slot="lead">Plain TypeScript has one mechanism for both kinds: anything can throw, and no signature says what. Java's checked exceptions and Rust's <code>Result</code> are the familiar alternatives, where the declared kind is part of the signature. Effect gives TypeScript the same second channel.</p>
     <ErrorModels rows={rows} sourcesHref={url("/sources/#language-documentation")} />
   </Beat>
 
@@ -135,6 +141,7 @@ const readE = await highlight(slice("01/read-e", "signatures").code)
       <div><dt><code>Effect.sync(() =&gt; …)</code></dt><dd>Runs a plain function. If the function throws, that is a defect, so it stays out of <code>E</code>.</dd></div>
       <div><dt><code>Data.TaggedError("Name")</code></dt><dd>Defines an error class whose tag is <code>Name</code>. <code>catchTag</code> matches on that tag.</dd></div>
       <div><dt><code>x.pipe(f, g)</code></dt><dd>Applies <code>f</code> to <code>x</code>, then <code>g</code> to the result. Handlers are added this way.</dd></div>
+      <div><dt><code>Effect.map(f)</code></dt><dd>Turns the success value with <code>f</code>; failures pass through unchanged.</dd></div>
       <div><dt><code>Effect.catchTag("Name", handler)</code></dt><dd>Handles the expected error whose tag is <code>Name</code>, and removes it from <code>E</code>.</dd></div>
       <div><dt><code>Effect.orDie</code></dt><dd>Turns every expected error left in <code>E</code> into a defect, so <code>E</code> becomes empty.</dd></div>
       <div><dt><code>Effect.gen(function* () {"{ … }"})</code></dt><dd>Runs steps in order. Inside it, <code>yield* x</code> runs the Effect <code>x</code> and gives its result.</dd></div>

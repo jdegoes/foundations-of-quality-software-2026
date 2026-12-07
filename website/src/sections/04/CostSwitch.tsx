@@ -24,13 +24,19 @@ const fmt = (s: number) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60
 
 export default function CostSwitch({ serverMutants, suiteSeconds, startup, perLine, diffLines, workers, sources }: CostSwitchProps) {
   const [scope, setScope] = useState<"server" | "diff">("server")
-  const mutants = scope === "server" ? serverMutants : Math.round(diffLines * perLine)
+  const [lines, setLines] = useState(diffLines)
+  const mutants = scope === "server" ? serverMutants : Math.round(lines * perLine)
   const seconds = startup + (mutants * suiteSeconds) / workers
-  const when = scope === "server" ? "Nightly, or before a release: too slow to wait for on every change." : "Before an agent calls a change done, and in review: fast enough to run every time."
+  const when =
+    seconds < 60
+      ? "Before an agent calls a change done, and in review: fast enough to run every time."
+      : seconds < 600
+        ? "On push, or in review: too slow for every edit, fine once per change."
+        : "Nightly, or before a release: too slow to wait for on every change."
   return (
     <ChartFrame
       kind="computed"
-      title="One StrykerJS run on the polling server: the whole server against one change"
+      title="One StrykerJS run on the polling server: the whole server, or only the lines one change touched"
       formula="time ≈ start-up + mutants × one run of the server's suite ÷ workers"
       note={`The server's ${serverMutants.toLocaleString("en-US")} mutants and its whole-suite time (${suiteSeconds} s) were measured on the polling server; the start-up (${startup} s) and ${perLine} mutants per changed line were measured on this section's exercise module. With the workshop's settings StrykerJS runs the whole suite once per mutant, on ${workers} workers (test runs at once).`}
       sources={sources}
@@ -41,9 +47,16 @@ export default function CostSwitch({ serverMutants, suiteSeconds, startup, perLi
             The whole server
           </button>
           <button type="button" class="btn" role="radio" aria-checked={scope === "diff"} aria-pressed={scope === "diff"} onClick={() => setScope("diff")}>
-            A {diffLines}-line change
+            One change
           </button>
         </div>
+        {scope === "diff" && (
+          <div class="slider">
+            <label class="slider-label" for="csw-lines">Lines the change touched</label>
+            <input id="csw-lines" type="range" min={5} max={1000} step={5} value={lines} onInput={(e) => setLines(Number(e.currentTarget.value))} />
+            <span class="slider-value">{lines}</span>
+          </div>
+        )}
         <p class="csw-result" aria-live="polite">
           <strong>{mutants.toLocaleString("en-US")} mutants: about {fmt(seconds)}</strong>
           <span class="csw-sum"> ({startup} + {mutants.toLocaleString("en-US")} × {suiteSeconds} ÷ {workers} = {Math.round(seconds).toLocaleString("en-US")} s)</span>
