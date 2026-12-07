@@ -9,11 +9,15 @@ import type { Store } from "../../snippets/08/store.ts"
 import { linearize, type Model, type Op } from "../../snippets/08/linearizable.ts"
 import { handle as unsafe } from "../../snippets/08/unsafe.ts"
 import { handle as perSeat } from "../../snippets/08/safe-lock-per-seat.ts"
+import { handle as lock } from "../../snippets/08/safe-lock.ts"
+import { handle as optimistic } from "../../snippets/08/safe-optimistic.ts"
+import { handle as queue } from "../../snippets/08/safe-queue.ts"
 import { mulberry32 } from "./strategies.ts"
 
-export type HandlerId = "unsafe" | "perSeat"
+export type HandlerId = "unsafe" | "lock" | "perSeat" | "optimistic" | "queue"
 type Handler = (store: Store, id: string, command: Command) => Promise<ReadonlyArray<unknown>>
-const handlers: Record<HandlerId, Handler> = { unsafe, perSeat }
+const handlers: Record<HandlerId, Handler> = { unsafe, lock, perSeat, optimistic, queue }
+let seatCounter = 0
 
 /** What the phone is told: did the command change the seat? */
 export type Reply = "ok" | "refused"
@@ -60,6 +64,8 @@ const kinds: ReadonlyArray<Command["_tag"]> = ["Hold", "Hold", "Hold", "Pay", "R
 /** One generated history: `size` commands on seat 12A, most started together, some 1 ms apart. */
 async function runOne(handler: Handler, size: number, random: () => number): Promise<ReadonlyArray<Recorded>> {
   const store = memoryStore(random)
+  // A fresh seat id per history, so handlers that keep seats or locks in memory start clean.
+  const seat = `12A-${++seatCounter}`
   const start = performance.now()
   const started: Array<Promise<Recorded>> = []
   for (let i = 0; i < size; i++) {
@@ -67,7 +73,7 @@ async function runOne(handler: Handler, size: number, random: () => number): Pro
     const _tag = kinds[Math.floor(random() * kinds.length)] ?? "Hold"
     const command: Command = { _tag, who }
     const call = performance.now() - start
-    started.push(handler(store, "12A", command).then((events) => ({
+    started.push(handler(store, seat, command).then((events) => ({
       client: `${i + 1}`,
       input: command,
       output: events.length > 0 ? "ok" : "refused",

@@ -10,7 +10,7 @@ import TelemetryTrial from "../../sections/10/TelemetryTrial.astro"
 import TraceWaterfall from "../../sections/10/TraceWaterfall.tsx"
 import AskTheTraces from "../../sections/10/AskTheTraces.tsx"
 import ErrorKinds from "../../sections/10/ErrorKinds.tsx"
-import Pipeline from "../../sections/10/Pipeline.tsx"
+import SampleTraces from "../../sections/10/SampleTraces.tsx"
 import GoingDark from "../../sections/10/GoingDark.tsx"
 import VoteCause, { VoteAnswer } from "../../sections/10/VoteCause.tsx"
 import PickAttributes from "../../sections/10/PickAttributes.tsx"
@@ -26,9 +26,9 @@ const sum = summary()
 const inc = telemetryTrials.incidents
 
 const signals = [
-  { name: "Log line", is: "A message written at one moment.", answers: "What happened here, if someone thought to write this line before it happened.", example: "In the shop: “TypeError at payment”. It says something crashed, not for whom." },
+  { name: "Log line", is: "A message written at one moment.", answers: "What happened here, if someone thought to write this line before it happened.", example: "In the shop: “checkout failed” at 14:02. It says something failed, not for whom." },
   { name: "Metric", is: "A number over time, split by a few labels.", answers: "How many, how fast, since when. Cheap to keep. It cannot say which request.", example: "In the shop: the dashboard's checkouts 250, orders 201. It says how many failed, not which ones." },
-  { name: "Span", is: "One timed step, in a tree of steps, with attributes.", answers: "Which requests, which step, and with what data.", example: "In the shop: payment.authorize failed, payment.method gift_card, service.version 2.4.1. It says which checkouts, and what they share." },
+  { name: "Span", is: "One timed step, in a tree of steps, with attributes.", answers: "Which requests, which step, and with what data.", example: "In the shop: coupon.apply on one checkout, with cart.coupon SPRING10. It says which checkout, and what it carried." },
 ]
 
 const names: ReadonlyArray<[string, string, string]> = [
@@ -110,7 +110,7 @@ const options = [
   <Beat id="attributes" title="Attributes make a trace answer questions" wide>
     <p slot="lead">The same trace, first with only timings and HTTP fields, then with the shop's own attributes. Read the three questions before you switch.</p>
     <TraceWaterfall client:visible domainSwitch />
-    <p>Below is the code that records two of those spans, in Effect. <code>Effect.fn("name")</code> wraps a function so that each call runs inside a new span with that name, nested inside whatever span is open when it is called. <code>Effect.annotateCurrentSpan</code> adds attributes to the span that is open at that moment, the innermost one. Press the focus button to pick out the two lines that record the attributes you just switched on: <code>cart.coupon</code> on <code>coupon.apply</code>, and <code>payment.method</code> on <code>POST /checkout</code>.</p>
+    <p>This is all it takes to record an attribute. Below is the code that records two of those spans, in Effect. <code>Effect.fn("name")</code> wraps a function so that each call runs inside a new span with that name, nested inside whatever span is open when it is called. <code>Effect.annotateCurrentSpan</code> adds attributes to the span that is open at that moment, the innermost one. Press the focus button to pick out the two lines that record the attributes you just switched on: <code>cart.coupon</code> on <code>coupon.apply</code>, and <code>payment.method</code> on <code>POST /checkout</code>.</p>
     <CodePanel snippet="10/attributes" region="fn" title="checkout.ts" focus={[[2, 11]]} />
     <p class="caption">Compare the trace with and without attributes such as payment method and coupon. These fields let you distinguish requests whose timings and HTTP status look alike. The trace's other spans, such as <code>cart.load</code> and <code>payment.authorize</code>, are recorded the same way elsewhere in the shop's code.</p>
   </Beat>
@@ -126,6 +126,7 @@ const options = [
     <PredictReveal client:visible prompt="Which cause is new today: 1, 2 or 3?" label="Show the answer">
       <div class="cause-answer card">
         <p><strong>Cause 2: the 13:00 release broke one way to pay.</strong> All {sum.serverErrors} checkouts that failed with status 500 or above failed at the payment step, paid by gift card, on release 2.4.1, and all came after 13:00. None of the {sum.total} checkouts failed that way before the release.</p>
+        <p class="cause-span">The evidence, as one failing span carries it: <code>payment.authorize</code>, status <code>error</code>, <code>error.type TypeError</code>, <code>payment.method gift_card</code>, <code>service.version 2.4.1</code>. Every one of the {sum.serverErrors} crashes has the same three facts.</p>
         <p>Causes 1 and 3 are in the data too, but they are not new. Declined cards and sold-out items appear before 13:00 as well as after it, so they were already happening before anything changed. They are the shop following its own rules, as “An error is not always a bug”, just below, shows, so they do not explain why today is worse than usual.</p>
         <VoteAnswer client:load answer={2} />
       </div>
@@ -138,10 +139,10 @@ const options = [
     <p class="caption">OpenTelemetry's HTTP conventions leave a server span's status unset on a 4xx reply (a status from 400 to 499: the client's request was refused) for the same reason: the server did its job. Whether a failure is a bug depends on the rules, not on the status.</p>
   </Beat>
 
-  <Beat id="pipeline" title="Where the spans go" wide>
-    <p slot="lead">You write the instrumentation once. Where the spans end up is a choice made at the end of the pipeline.</p>
-    <Pipeline client:visible />
-    <p class="caption">Only the <em>exporter</em>, the part that sends finished spans somewhere, and what comes after it change; the exercise writes its spans to <code>telemetry.jsonl</code> and reads them with <code>pnpm traces</code>.</p>
+  <Beat id="sampling" title="Will the evidence still be there?" wide>
+    <p slot="lead">Traces only help if they were kept. A busy service rarely stores every trace: its backend keeps a sample, and the choice of how to sample decides whether today's crashes are still there to compare. The sampling below runs for real on the {sum.total} teaching checkouts, of which {sum.serverErrors} crashed.</p>
+    <SampleTraces client:visible />
+    <p class="caption">You write the instrumentation once; where the spans go, and how many are kept, is set at the end of the pipeline by the <em>exporter</em>, the part that sends finished spans somewhere, and the backend after it. The exercise keeps every span in <code>telemetry.jsonl</code> and reads them with <code>pnpm traces</code>.</p>
   </Beat>
 
   <Beat id="names" title="Standard names and your own" kicker="Reference" wide>

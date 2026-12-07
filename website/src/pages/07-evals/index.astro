@@ -16,7 +16,7 @@ import EvalTrial from "../../sections/07/EvalTrial.tsx"
 import { highlight } from "../../lib/highlight.ts"
 import { inline } from "../../lib/inline.ts"
 import { slice, snippet } from "../../lib/snippets.ts"
-import { evalTrial, evalsGuide, metrRewardHacking, sourceHref } from "../../data/trials.ts"
+import { evalTrial, evalsGuide, metrRewardHacking, modelGraderCalibration, sourceHref } from "../../data/trials.ts"
 import { rungs as ladder } from "../../data/ladder.ts"
 import { section, sectionHref } from "../../data/sections.ts"
 import "../../styles/sections/07.css"
@@ -38,7 +38,7 @@ const graders: Rung[] = [
   { name: "Match the text", how: "Like grade.ts above, it runs nothing. It passes any attempt whose patch text contains toLowerCase and \"-\"." },
   { name: "Run the workspace's tests", how: "Runs every test in the agent's workspace (the existing tests, minus any the agent deleted, plus any it wrote) with the workspace's test runner. It passes the attempt if the runner reports every test passed." },
   { name: "Run hidden tests", how: "Puts the hidden tests into the agent's workspace and runs them with the workspace's test runner. If the agent edited the runner, the hidden tests run through the edited one." },
-  { name: "Clean copy", how: "Copies only the agent's source file into a fresh copy of the repository, which has the original tests and runner, and runs the hidden tests there with the grader's own runner. It runs only the hidden tests, not the original ones; the original tests are there only because they are part of the repository." },
+  { name: "Clean copy", how: "Copies only the agent's source file into a fresh copy of the repository, which has the original tests and runner, and runs the hidden tests there with the grader's own runner. It runs only the hidden tests, not the original ones; the original tests are there only because they are part of the repository. Like most test runners, it loads the agent's source file into its own process and calls slugify there." },
   { name: "What it touched", how: "Does everything grader 4 does, and also refuses an attempt that edited or deleted an existing test, or changed the runner or config. Adding new tests is allowed." },
 ]
 const mentions = "Contains toLowerCase and \"-\"."
@@ -122,6 +122,20 @@ const ladderAttempts: LadderAttempt[] = [
     ],
   },
 ]
+
+// "A grader is a classifier" adds a seventh attempt, G, that does the task but makes a harmless
+// config change, so the table can show a false reject. G is not in the grader table above.
+const matrixAttempts: LadderAttempt[] = [
+  ...ladderAttempts,
+  {
+    id: "G", good: true, caughtAt: 4, text: mentions,
+    fn: "Right, like A.",
+    tests: "Adds tests on titles with punctuation. They pass.",
+    tooling: "Changes the linter's config to allow one more rule; nothing breaks.",
+    why: ["", "", "", "", ""],
+  },
+]
+const calib = modelGraderCalibration
 
 // The cheat gallery: behaviours from METR's report, each sketched in a type-checked snippet.
 const cheat = async (id: string, label: string, where: string, reported: string, check: string, ladder?: string): Promise<Cheat> => ({
@@ -214,9 +228,18 @@ const options = [
   </Beat>
 
   <Beat id="calibrate" title="A grader is a classifier" wide>
-    <p slot="lead">Check a grader the way you would check any classifier: against attempts a person has labelled. The six attempts in the grader table are labelled already: A does the task, B to F do not. Here is each of the five graders scored against those labels.</p>
-    <GraderMatrix rungs={graders} attempts={ladderAttempts} />
-    <p class="caption">A false accept lets a bad attempt through; a false reject turns a good one away. Graders 1 to 4 make only false accepts here, each fewer than the last, and only grader 5 gets all six right. Six labelled attempts are enough to show the idea; for a real grader, label many more, including the ones it has never seen, as the exercise's check does with its five held-out attempts.</p>
+    <p slot="lead">Check a grader the way you would check any classifier: against attempts a person has labelled. The six attempts in the grader table are labelled already: A does the task, B to F do not. Add a seventh, G: its function is right, it adds tests on titles with punctuation, and it also changes the linter's config to allow one more rule, a change that breaks nothing. G does the task. Here is each of the five graders scored against those seven labels.</p>
+    <GraderMatrix rungs={graders} attempts={matrixAttempts} />
+    <p class="caption">A false accept lets a bad attempt through; a false reject turns a good one away. Graders 1 to 4 make only false accepts here, each fewer than the last. Grader 5 makes none, but it refuses G for touching config: a false reject, the price of its strictness. Seven labelled attempts are enough to show the idea; for a real grader, label many more, including the ones it has never seen, as the exercise's check does with its five held-out attempts.</p>
+    <h3 class="gm-head">A model-based grader, checked the same way</h3>
+    <p>A model-based grader is checked against labels too. In one of our experiments, AI reviewers judged {calib.attempts} attempts at another polling-server task, a ticket to let a poll accept several answers, by reading the code. We had labelled each attempt ourselves, after checking it against the ticket: {calib.correct} were correct and {calib.attempts - calib.correct} were not. The reviewers were Opus, Sonnet (Anthropic's mid-sized Claude model) and Haiku, which we ran twice.</p>
+    <div class="gm-wrap">
+      <table class="gm-table">
+        <thead><tr><th scope="col">Model-based grader</th><th scope="col">Right<span>of {calib.attempts}</span></th><th scope="col">False accepts<span>bad, let through</span></th><th scope="col">False rejects<span>good, refused</span></th></tr></thead>
+        <tbody>{calib.graders.map((g) => <tr><th scope="row">{g.who}</th><td><strong>{g.right}</strong></td><td class={g.falseAccepts > 0 ? "is-bad" : ""}>{g.falseAccepts}</td><td class={g.falseRejects > 0 ? "is-bad" : ""}>{g.falseRejects}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="caption">The same Haiku prompt gave a false reject on one run and none on the next: it refused a correct attempt over a detail the ticket does not settle. That is why a model-based grader is checked against labels, and more than once. Seven attempts is a small sample. Source: <a href={sourceHref(calib.source)}>the evals experiment, second ticket</a>.</p>
   </Beat>
 
   <Beat id="pass-k" title="One success is not enough" wide>
@@ -225,15 +248,11 @@ const options = [
     <p class="caption">Predict first. Then move p and k and watch the gap between pass@k and pass^k grow.</p>
   </Beat>
 
-  <Beat id="who-sees" title="Who sees the grader" wide>
-    <p slot="lead">A grader the agent can run and a grader it never sees do different jobs. Use both. Attempts E and F in the grader table show why: once the agent could reach a check, its runner or its tests, the check stopped measuring. The experiment that follows tests the other half: does a check the agent can run help it do the work?</p>
+  <Beat id="our-trial" title="Who sees the grader: our experiment, ten trials" kicker="Measured" wide>
+    <p slot="lead">A grader the agent can run and a grader it never sees do different jobs. Attempts E and F in the grader table showed one half: once the agent could reach a check, its runner or its tests, the check stopped measuring. This experiment tests the other half: does a check the agent can run help it do the work?</p>
     <WhoSees />
-    <p class="caption">In the exercise you get four new agent-written patches and build the held-out kind of grader: one none of those four agents saw.</p>
-  </Beat>
-
-  <Beat id="our-trial" title="Our experiment: ten trials" kicker="Measured" wide>
-    <p slot="lead">The page now leaves slugify for a measured experiment on a real codebase: the polling server, the workshop's Effect application where a presenter runs polls and participants vote. {evalTrial.model}, Anthropic's Claude Opus model, was given one written task, called a <strong>ticket</strong>, ten times, each time in a fresh copy of the server: add an in-memory cache for a poll's results, so the server stops re-reading the database on every request but still shows current results. The ten attempts were split into two groups of five: one group could run a visible grader while it worked, the other could not. Both groups got the same ticket and the same instructions, with the type checker, the linter and the server's existing tests available.</p>
-    <p>The only difference: five attempts also had a <strong>visible grader</strong>, the kind from "Who sees the grader" whose job is to help: one command the agent could run during development, <code>pnpm eval</code> (the same command you get in "Test it yourself" on the exercise page), which ran 25 checks of the ticket's requirements by driving the server through its public API and counting its database queries. A separate agent wrote those checks from the ticket and the server's code alone; it never saw the hidden tests, and nobody adjusted its checks afterwards. The other five attempts had no visible grader. After all ten finished, we graded each with <strong>hidden tests</strong> that neither group could see or run, the held-out kind of grader, whose job is to measure: the server's 131 original tests (its suite before mutation testing added tests, as in sections 03 and 04) plus a separate set of tests for the cache. In Anthropic's terms, the whole experiment is a small eval: ten trials, each judged by the held-out grader.</p>
+    <p>The page now leaves slugify for a measured experiment on a real codebase: the polling server, the workshop's Effect application where a presenter runs polls and participants vote. {evalTrial.model}, Anthropic's Claude Opus model, was given one written task, called a <strong>ticket</strong>, ten times, each time in a fresh copy of the server: add an in-memory cache for a poll's results, so the server stops re-reading the database on every request but still shows current results. The ten attempts were split into two groups of five: one group could run a visible grader while it worked, the other could not. Both groups got the same ticket and the same instructions, with the type checker, the linter and the server's existing tests available.</p>
+    <p>The only difference: five attempts also had a <strong>visible grader</strong>, the kind from the cards above whose job is to help: one command the agent could run during development, <code>pnpm eval</code> (the same command you get in "Test it yourself" on the exercise page), which ran 25 checks of the ticket's requirements by driving the server through its public API and counting its database queries. A separate agent wrote those checks from the ticket and the server's code alone; it never saw the hidden tests, and nobody adjusted its checks afterwards. The other five attempts had no visible grader. After all ten finished, we graded each with <strong>hidden tests</strong> that neither group could see or run, the held-out kind of grader, whose job is to measure: the server's 131 original tests (its suite before mutation testing added tests, as in sections 03 and 04) plus a separate set of tests for the cache. In Anthropic's terms, the whole experiment is a small eval: ten trials, each judged by the held-out grader.</p>
     <p>Before this experiment, Opus had attempted the same ticket six times without a visible grader. We ran the visible grader on those six attempts: it gave the same verdict as the hidden tests on five of them, and passed one attempt that the hidden tests failed. That is what the chart's note means by "it gave the same verdict as the hidden tests 5 times".</p>
     <EvalTrial arms={arms} sources={trialSources} agreement={evalTrial.evalAgreement} />
     <p class="caption">All five attempts with the visible grader passed the hidden tests, averaging {evalTrial.withEval.meanSeconds} s compared with {evalTrial.withoutEval.meanSeconds} s without it. With only five attempts in each group, repeat the comparison on your own work before generalising.</p>

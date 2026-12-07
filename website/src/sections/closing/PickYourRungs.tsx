@@ -2,7 +2,10 @@
 // the check you think is cheapest for it (or say it aloud), then show the answer and compare its
 // cost with the checks that only sometimes catch it. Rows run in a fixed order that is not the
 // ladder's, so the answers do not walk down a diagonal.
-import { useState } from "preact/hooks"
+import { useEffect, useState } from "preact/hooks"
+
+/** Fired when every row of the table has been revealed; the ladder picture unlocks on it. */
+export const TABLE_DONE = "closing-table-done"
 import { PredictButton } from "../../components/PredictReveal.tsx"
 import { rungs } from "../../data/ladder.ts"
 import { costs, matrixClasses as classes, type DefectClass, type RungCost } from "./costs.ts"
@@ -53,6 +56,9 @@ export default function PickYourRungs() {
   const own = cls ? owner(cls.cells) : -1
   const shownOwner = cls && isLit(cls.id) ? own : -1
   const guess = cls ? guesses[cls.id] : undefined
+  useEffect(() => {
+    if (lit.length === classes.length) window.dispatchEvent(new Event(TABLE_DONE))
+  }, [lit])
 
   return (
     <div class="pick">

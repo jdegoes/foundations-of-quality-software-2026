@@ -45,7 +45,10 @@ import ThreeScreens from "../../components/illustrations/ThreeScreens.astro"
       "`pnpm trial testing`, run from the workshop folder, copies the full polling server (about 4,500 lines) into your system's temporary folder, with regressions inserted on purpose (changes that break behaviour that used to work) and its tests set aside, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial testing --check`, which runs the improved test suite (the one mutation testing added tests to, which found every one of these regressions on the opening page's scoreboard) on the same regressions in seconds, and compare.",
     ]}
   >
-    <ThreeScreens slot="scene" />
+    <figure slot="scene" class="ex-scene-fig">
+      <ThreeScreens />
+      <figcaption>Three screens, and the level whose test can see each one. Run <code>pnpm start</code> to see what each screen claims.</figcaption>
+    </figure>
     <div slot="side" class="card ex-words">
       <h3>Where things are</h3>
       <ul>

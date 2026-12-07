@@ -10,7 +10,7 @@ import RankedBoard from "../../components/illustrations/RankedBoard.astro"
     folder="05-property-tests"
     minutes={section("05").minutes}
     question="Example tests check selected cases. A property states a rule, and a generator samples inputs looking for a violation; it does not try every input. Compare the bugs found by examples, AI review, and the property you write."
-    situation="A word cloud shows the most popular phrase first. Phrases with the same count are listed alphabetically. The ranking is the function `rankEntries` in `src/rank.ts`. Hidden phrases, which it receives as a set, are left out. `pnpm test` runs five examples, all green. Ask your agent for a sixth in the same style. If it goes red, what made it think of that case, and would it think of it every time, on every function? Then show the word cloud's ranking (the board) with `pnpm start`."
+    situation="A word cloud shows the most popular phrase first. Phrases with the same count are listed alphabetically. The ranking is the function `rankEntries` in `src/rank.ts`. A presenter can hide a phrase, for example a rude one: `rankEntries` receives the hidden phrases as a set and must leave them out of the board. `pnpm test` runs five examples, all green. Ask your agent for a sixth in the same style. If it goes red, what made it think of that case, and would it think of it every time, on every function? Then show the word cloud's ranking (the board) with `pnpm start`."
     commands={[
       { cmd: "pnpm test", does: "Five examples. Green." },
       { cmd: "pnpm start", does: "Shows the board." },
@@ -18,7 +18,7 @@ import RankedBoard from "../../components/illustrations/RankedBoard.astro"
     ]}
     steps={[
       "Write `test/property.test.ts`: one test that states those rules for every cloud.",
-      "Generate the phrases from a small set, such as `apple`, `banana` and `cherry`, so that they collide: `Schema.Literals` given the three words, passed to `Arbitrary.schema`, draws one of them each time.",
+      "Generate the phrases from a small set, such as `apple`, `banana` and `cherry`, so that they collide, as \"Biased generators\" on the teaching page explains: a rule about repeated values can only fail if the generator repeats values. `Schema.Literals` given the three words, passed to `Arbitrary.schema`, draws one of them each time.",
       "A property may compare the function with a slow, obviously correct version of it, or state rules the answer must obey without computing it. Both are fair. The panel below shows the shape of one, for a different rule.",
       "Let it fail. Read the shrunk input: the smallest failing cloud the shrinker found, by a bounded search. Each run starts from a fresh random seed, so a rare failure may show up on one run and not the next. The `Replay` token it prints reruns exactly that case.",
       "Then repair `src/rank.ts`, and run `pnpm check`. It also runs your property against four mutants, each a ready-made copy of `rankEntries` with one small bug, stored as files in `check/mutants/`, and expects your property to kill each one: to fail on every mutant. The mutants do not depend on your repair. This is the mutation testing of sections 03 and 04.",

@@ -2,10 +2,12 @@
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
 import RoomTally from "../../components/RoomTally.tsx"
-import { repeats } from "../../data/trials.ts"
+import { range, repeats, thousands, trials } from "../../data/trials.ts"
+import { url } from "../../lib/url.ts"
 import "../../styles/sections/01.css"
 
 const r = repeats.errors
+const t = trials.errors
 ---
 <SectionLayout num="01" page="debrief" description="Typed errors debrief.">
   <Debrief
@@ -17,13 +19,14 @@ const r = repeats.errors
       id="01-errors"
       title="What the room's agents found by reading, beside the compiler"
       checkName="pnpm check"
+      reference={{ heading: "Opus on the full server (the opening's first chart)", href: url("/#coin-toss") }}
       rows={[
-        { id: "found", label: "Tables whose agent named every failure a voter can do something about", check: "tsc refuses any of them left unhandled, on every run", placeholder: "for example, 4 of 8" },
+        { id: "found", label: "Tables whose agent named every failure a voter can do something about", check: "tsc refuses any of them left unhandled, on every run", placeholder: "for example, 4 of 8", measured: `${r.reads.join(", ")} of ${r.planted} error-handling bugs, in ${r.reads.length} reviews` },
         { id: "defect", label: "Tables whose agent kept the broken database a defect (out of E)", check: "the check's tests expect it to stay a defect", placeholder: "for example, 6 of 8" },
-        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 3 min" },
-        { id: "tokens", label: "Typical model tokens for one agent review", check: "none", placeholder: "for example, 50k" },
+        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 3 min", measured: range(t.read.seconds, "s") },
+        { id: "tokens", label: "Typical model tokens for one agent review", check: "none", placeholder: "for example, 50k", measured: thousands(t.read.tokens) },
       ]}
-      note={`On the opening page, Opus reviewing the full server found ${Math.min(...r.reads)} to ${Math.max(...r.reads)} of ${r.planted} error-handling bugs, never all of them. Compare your room's spread on the small file with that one.`}
+      note="The right-hand column is the opening page's experiment on the full polling server: Opus never found all of the error-handling bugs. Compare your room's spread on the small file with it."
     />
   </Debrief>
 </SectionLayout>

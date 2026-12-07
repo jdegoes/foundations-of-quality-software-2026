@@ -3,6 +3,7 @@ import { url } from "../../lib/url.ts"
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import ExerciseScreen from "../../components/ExerciseScreen.astro"
 import FivePhones from "../../components/illustrations/FivePhones.astro"
+import CodePanel from "../../components/CodePanel.astro"
 import { section } from "../../data/sections.ts"
 import "../../styles/sections/01.css"
 
@@ -38,7 +39,15 @@ const s = section("01")
     <FivePhones slot="scene" />
     <div slot="side" class="card ex-words">
       <h3>The Effect words you need</h3>
-      <p>Every name the steps use is in one place on the teach page: <a href={url("/01-typed-errors/#reading-effect")}>"Reading Effect code"</a>, plus the three at the end, <a href={url("/01-typed-errors/#vocabulary")}>"Three more words in Effect"</a> (<code>Effect.die</code>, <code>Effect.catchTags</code> and <code>Cause</code>). One reminder for step 2: inside <code>Effect.gen</code>, <code>yield* new PollNotActive()</code> fails with that error.</p>
+      <ul>
+        <li><code>Data.TaggedError("Name")</code>: an error class whose tag is <code>Name</code>.</li>
+        <li><code>Effect.gen(function* () {"{ … }"})</code>: runs steps in order. Inside it, <code>yield* x</code> runs the Effect <code>x</code>, and <code>yield* new PollNotActive()</code> fails with that error, in <code>E</code>.</li>
+        <li><code>Effect.catchTags({"{"} Name: handler, … {"}"})</code>: handles several tagged errors at once, and removes them from <code>E</code>.</li>
+        <li><code>Effect.sync(() =&gt; …)</code>: runs a plain function; a throw inside it is a defect, outside <code>E</code>. <code>Effect.die</code> makes a defect directly.</li>
+        <li><code>Effect.Effect&lt;string&gt;</code>: succeeds with a string and has no <code>E</code>, so it cannot fail with an expected error.</li>
+      </ul>
+      <CodePanel snippet="01/vocabulary" region="catch-tags" title="shop.ts (not the exercise)" static />
+      <p>The rest of the vocabulary, with examples, is in <a href={url("/01-typed-errors/#reading-effect")}>"Reading Effect code"</a> on the teach page.</p>
     </div>
   </ExerciseScreen>
 </SectionLayout>

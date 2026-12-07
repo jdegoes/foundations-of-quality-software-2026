@@ -4,7 +4,7 @@ import Debrief from "../../components/Debrief.astro"
 import RoomTally from "../../components/RoomTally.tsx"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 import DotPlot from "../../components/charts/DotPlot.tsx"
-import { originalSuite, sourceHref, trials, wholeSuite } from "../../data/trials.ts"
+import { originalSuite, range, sourceHref, trials, wholeSuite } from "../../data/trials.ts"
 
 const word = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 const t = trials.testing
@@ -38,11 +38,12 @@ const t = trials.testing
       id="03-testing"
       title="What the room's agents found by reading, beside your tests"
       checkName="pnpm check"
+      reference={{ heading: "On the full server (the chart above)" }}
       rows={[
-        { id: "found", label: "Tables whose agent found the bug at each of the three levels by reading", check: "your three tests, once each has failed on the given code", placeholder: "for example, 2 of 8" },
+        { id: "found", label: "Tables whose agent found the bug at each of the three levels by reading", check: "your three tests, once each has failed on the given code", placeholder: "for example, 2 of 8", measured: `Opus ${t.read.found.join(" and ")} of ${t.planted}; original suite ${originalSuite.found}, improved ${t.check.found}` },
         { id: "redfirst", label: "Tables whose three tests all failed on the given code first", check: "required: the check runs them on the given code", placeholder: "for example, 6 of 8" },
         { id: "inserted", label: "Tables whose unit test caught the bug the check inserted", check: "required: the check breaks your overlay and expects red", placeholder: "for example, 5 of 8" },
-        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 3 min" },
+        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 3 min", measured: `Opus ${range(t.read.seconds, "s")}` },
       ]}
     />
   </Debrief>

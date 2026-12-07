@@ -29,12 +29,13 @@
   min-height: 3.2em;
   color: var(--ink-2);
 }
+/* The numbered bugs on their own line under the sentence, in both columns: inline, they sat
+   beside "Run 2: found 5 of 5" on the right but wrapped under the longer sentence on the left. */
 .again-bugs {
-  display: inline-flex;
+  display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  margin-left: var(--space-1);
-  vertical-align: middle;
+  margin-top: var(--space-2);
 }
 .again-bug {
   display: inline-grid;
@@ -60,11 +61,64 @@
   }
 }
 
+/* Which bug each review found */
+.grid-wrap {
+  overflow-x: auto;
+}
+.review-grid {
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+.review-grid th,
+.review-grid td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+.review-grid tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+.review-grid thead th {
+  color: var(--ink-3);
+  font-weight: 700;
+}
+.review-grid tr.is-check th,
+.review-grid tr.is-check td {
+  border-top: 2px solid var(--line-strong);
+}
+.cell-found {
+  font-weight: 800;
+}
+.cell-missed {
+  color: var(--ink-3);
+}
+.cell-total {
+  font-weight: 650;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* The two experiments in one figure. */
 .spread-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+}
+/* Two plots side by side in a reading-width beat: each label goes above its axis, so the axis
+   gets the plot's full width. Beside a 13rem label the axis was 170 px, and three dots for 12, 13
+   and 14 of 20 ran into one blob. */
+.spread-pair .dot-row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
 }
 @media (max-width: 900px) {
   .spread-pair {

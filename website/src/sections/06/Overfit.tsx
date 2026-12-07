@@ -65,6 +65,17 @@ export default function Overfit({ repairers }: { repairers: ReadonlyArray<Repair
           )
         })}
       </div>
+      {ran && (
+        <p class="of-answer">
+          <strong>
+            {repairers.map((r) => {
+              const broken = r.heldOut.filter((v) => !v.passed).length
+              return `${broken} of ${r.heldOut.length} held-out attacks break “${r.name}”`
+            }).join("; ")}.
+          </strong>{" "}
+          Both repairs passed the three known attacks; only the attacks neither repairer saw tell the patch from the rule.
+        </p>
+      )}
       <div class="code-controls">
         {!ran ? (
           <PredictButton prompt="Both are green on the known attacks. How many of the seven new ones break each repair?" label="Run the held-out attacks" onReveal={() => setRan(true)} />

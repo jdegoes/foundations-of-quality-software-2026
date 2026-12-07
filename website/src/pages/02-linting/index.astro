@@ -30,6 +30,17 @@ const cwParts = await Promise.all([["setup", "setup"], ["save-all", "saveAll"], 
   return { name: name!, html: await highlight(r.code, { diagnostics: lint }), lint }
 }))
 const cwTsc = variant("02/compiles", "compiler").diagnostics.length
+// The cost of noise: one file linted with every rule, and with only the rule that catches a bug.
+const noiseEvery = variant("02/noise", "every").diagnostics
+const noiseBug = variant("02/noise", "bugs").diagnostics[0]!
+const noiseAnswer = `Line ${noiseBug.line}: save(order) returns a promise that nothing awaits, so saveCheap reports it is done before any order is saved, and a failed save is never seen. It is 1 of the ${noiseEvery.length} messages; the other ${noiseEvery.length - 1} are style. With only the bug-catching rule on, it is the only message.`
+// What each of the four rules checks, shown beside its messages in the reveal.
+const ruleNotes: Record<string, string> = {
+  "no-misused-promises": "An async function may not be passed where nothing waits for its promise, such as to forEach.",
+  "lazy-promise-in-effect-sync": "One of Effect's rules: the function given to Effect.sync may not return a promise, because Effect.sync does not wait for it.",
+  "restrict-template-expressions": "Only strings, numbers and similar simple values may go inside a template string.",
+  "switch-exhaustiveness-check": "A switch on a union must handle every member of it.",
+}
 const cwOutput = (cw.run?.stdout ?? "").split("\n")
 
 // Rule table
@@ -67,15 +78,9 @@ const options = [
 
   <Beat id="compiles-and-wrong" title="It compiles, and it is wrong" kicker="Try it" wide>
     <p slot="lead">This checkout example contains four mistakes, and it compiles. The last block of code is what runs: it saves two orders for Ada, A1 (paid) and A2 (refunded), prints an invoice and a receipt, and sends each order a notification. <code>Effect.runSync(e)</code>, new here, runs the Effect <code>e</code> (Effect values were introduced in section 01) right away and returns its result; it does not wait for promises.</p>
-    <p>Beside the compiler, we run a type-aware linter. A linter checks code against rules about how it should be written; a type-aware one asks the type checker what each value is, not only what the text says (the next part shows the difference). Here it runs four rules:</p>
-    <ul class="cw-rules">
-      <li><code>no-misused-promises</code>: an async function may not be passed where nothing waits for its promise, such as to <code>forEach</code>.</li>
-      <li><code>lazy-promise-in-effect-sync</code> (one of Effect's rules): the function given to <code>Effect.sync</code> may not return a promise, because <code>Effect.sync</code> does not wait for it.</li>
-      <li><code>restrict-template-expressions</code>: only strings, numbers and similar simple values may go inside a template string.</li>
-      <li><code>switch-exhaustiveness-check</code>: a <code>switch</code> on a union must handle every member of it.</li>
-    </ul>
-    <p>Predict what the compiler, the linter and the program will report, then compare all three results.</p>
-    <CompilesWrong client:visible fileName="checkout.ts" parts={cwParts} tscCount={cwTsc} output={cwOutput} />
+    <p>Beside the compiler, we run a type-aware linter. A linter checks code against rules about how it should be written; a type-aware one asks the type checker what each value is, not only what the text says (the next part shows the difference). Here it runs four rules about promises, Effects, template strings and <code>switch</code> statements; what each one checks is shown beside its messages after you run it.</p>
+    <p>Predict from the code what the compiler, the linter and the program will report, then compare all three results.</p>
+    <CompilesWrong client:visible fileName="checkout.ts" parts={cwParts} tscCount={cwTsc} output={cwOutput} notes={ruleNotes} />
     <p class="caption">Match each lint message to a line of the output.</p>
   </Beat>
 
@@ -95,9 +100,18 @@ const options = [
   </Beat>
 
   <Beat id="rules" title="Keep the rules that catch bugs" kicker="Reference" wide>
-    <p slot="lead">In the last example, the two templates differ only in the type of what goes in them, so only a rule that knows the types could tell <code>name</code> from <code>customer</code>. Most of the rules that catch bugs are like that. Below is the short list: the rules that catch the mistakes on this page, and a few like them, each with what breaks without it.</p>
+    <p slot="lead">In the last example, the two templates differ only in the type of what goes in them, so only a rule that knows the types could tell <code>name</code> from <code>customer</code>. Most of the rules that catch bugs are like that. Below is the short list: the rules that catch the mistakes on this page, and a few like them, each with what breaks without it, followed by three style rules for contrast.</p>
     <LintRules rules={rules} />
-    <p class="caption">A linter full of style warnings teaches people, and agents, to ignore it. Turn on the rules that catch bugs, and make them errors.</p>
+    <p class="caption">Turn on the rules that catch bugs, and make them errors. The next part shows why the style rules cost something.</p>
+  </Beat>
+
+  <Beat id="noise" title="The cost of a noisy linter" kicker="Try it" wide>
+    <p slot="lead">The same file, linted two ways. On the left, every rule is on: three style rules, the text rule <code>eqeqeq</code>, and one rule that catches a bug. On the right, only the bug-catching rule is on. Switch lint on in the left panel first, and look for the one message that points at a line that does the wrong thing when it runs. Then switch it on in the right panel.</p>
+    <div class="t2-pair">
+      <CodePanel snippet="02/noise" variant="every" title="every rule on" compilerLabel="Lint" predict="Every rule is on. Which line does the wrong thing when it runs?" answer={noiseAnswer} />
+      <CodePanel snippet="02/noise" variant="bugs" title="only the rules that catch bugs" compilerLabel="Lint" />
+    </div>
+    <p class="caption">A linter full of style warnings teaches people, and agents, to skim past its messages, and the one that matters scrolls by with the rest.</p>
   </Beat>
 
   <Beat id="agent-loop" title="Lint inside the agent's loop" kicker="Measured" wide>

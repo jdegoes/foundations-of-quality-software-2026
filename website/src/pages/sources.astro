@@ -42,7 +42,7 @@ const bySection: ReadonlyArray<{ readonly where: string; readonly items: Readonl
   { where: "07 Evals", items: [[evalTrial.withEval.source, "an agent with a visible grader (the record's “with eval”)"], [evalTrial.withoutEval.source, "an agent without one"], [evalTrial.evalAgreement.source, "the visible grader against the hidden tests (the record's “held-out suite”)"], [evalJudges.source, "AI reviewers against the hidden tests"]] },
   { where: "08 State machines", items: [[stateMachineTimings.source, "time per generated history in the exercise's check"], [stateMachineTrial.source, "AI reviews against the concurrency check"]] },
   { where: "09 A live report", items: [[liveReportTrial.source, "diagnosis from a sentence or a recorded report"]] },
-  { where: "10 Observability", items: [[telemetryTrials.incidents.source, "AI diagnosis of three incidents, with and without telemetry"], [telemetryTrials.secondApp.source, "AI diagnosis on the polling server, with and without its spans"]] },
+  { where: "10 Observability", items: [[telemetryTrials.incidents.source, "AI diagnosis of three incidents, with and without telemetry"], [telemetryTrials.secondApp.source, "AI diagnosis on the polling server, with and without its spans (recorded, not shown on the site)"]] },
   { where: "Closing", items: [
     [T.types.check.source, "check times: type safety"], [T.errors.check.source, "typed errors"], [T.lint.check.source, "linting"], [T.testing.check.source, "standard testing"], [T.properties.check.source, "property tests"],
     [T.types.read.source, "AI review times: type safety"], [T.errors.read.source, "typed errors"], [T.lint.read.source, "linting"], [T.testing.read.source, "standard testing"], [T.properties.read.source, "property tests"],
@@ -55,6 +55,15 @@ const headingNotes: Readonly<Record<string, string>> = {
   "Quick test on the small codebase (2026-12-05)": "the authors' name for these experiments, which ran on the full polling server, about 4,500 lines",
 }
 const known = new Set(entries.map((e) => sourceAnchor(e.source)))
+
+/** The site's own name for an entry: the first section that cites it, preferring a numbered
+ *  section to the opening or the closing. The record's heading is shown under it. */
+function siteName(source: Source): string | undefined {
+  const anchor = sourceAnchor(source)
+  const hits = bySection.flatMap((g) => g.items.filter(([s]) => sourceAnchor(s) === anchor).map(([, what]) => ({ where: g.where, what })))
+  const best = hits.find((h) => /^\d/.test(h.where)) ?? hits[0]
+  return best ? `${best.where}: ${best.what}` : undefined
+}
 
 // Every term the record names and lines below use that the site's pages do not.
 const glossary: ReadonlyArray<readonly [string, string]> = [
@@ -83,7 +92,7 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
       <p class="eyebrow">Sources</p>
       <h1>Where every number comes from</h1>
       <p class="lead">This page lists the measurements used on the site and identifies their source documents, sections, and rows. The experiment records belong to the authors' workspace; attendees receive the measurements reproduced here.</p>
-      <p class="hero-meta">Each entry below is headed by where the authors recorded it: the document, the section or table within it, and the line (the “row”) within that, so those headings use the authors' own terms. The terms are explained under “Words in the records”, and “By section of the site” shows which entries hold the numbers of each page.</p>
+      <p class="hero-meta">Each entry below is headed by the section of the site that uses it, and under that by where the authors recorded it: the document, the section or table within it, and the line (the “row”) within that, in the authors' own terms. The terms are explained under “Words in the records”, and “By section of the site” shows which entries hold the numbers of each page.</p>
     </header>
     <section class="source card" id="by-section">
       <h2 class="source-where">By section of the site</h2>
@@ -102,7 +111,8 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
     {entries.map((e) => (
       <section class="source card" id={sourceAnchor(e.source)}>
         <p class="source-doc">Authors' record, not in your workshop folder: <code>{e.source.doc}</code></p>
-        <h2 class="source-where">{e.source.section} <span>· {e.source.row}</span></h2>
+        <h2 class="source-where">{siteName(e.source) ?? <>{e.source.section} <span>· {e.source.row}</span></>}</h2>
+        {siteName(e.source) && <p class="source-doc">The authors' record: {e.source.section} · {e.source.row}</p>}
         {headingNotes[e.source.section] && <p class="source-doc">“{e.source.section.replace(/ \(.*\)$/, "")}” is {headingNotes[e.source.section]}.</p>}
         <ul>{e.lines.map((l) => <li>{l}</li>)}</ul>
       </section>

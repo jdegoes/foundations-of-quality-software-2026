@@ -30,8 +30,9 @@ const unnoticed = x.valid - killed
   <text x="384" y="84" class="sc-text">branches 100%</text>
   <path d="M384 96h128" class="illo-thin" />
   <text x="384" y="118" class="sc-big">score {x.handoutScorePct}%</text>
-  <text x="384" y="142" class="sc-text">{unnoticed} of {x.valid} changes</text>
-  <text x="384" y="156" class="sc-text">went unnoticed</text>
+  <text x="384" y="138" class="sc-text">{unnoticed} of {x.valid} changes</text>
+  <text x="384" y="152" class="sc-text">went unnoticed</text>
+  <text x="384" y="168" class="sc-small">({x.mutants} made, 1 marked equivalent)</text>
   <text x="448" y="28" text-anchor="middle" class="sc-cap">pnpm start, first run</text>
 </svg>
 <style>
@@ -45,6 +46,12 @@ const unnoticed = x.valid - killed
     fill: var(--ink-2);
     font-family: var(--font-sans);
     font-size: 10px;
+    font-weight: 600;
+  }
+  .sc-small {
+    fill: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 9px;
     font-weight: 600;
   }
   .sc-big {

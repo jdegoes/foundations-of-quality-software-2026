@@ -1,49 +1,48 @@
 ---
-// Section 05's scene: a board of ranked phrases on a screen, five green example cards beside it,
-// and below them one blank card for the law that covers every cloud: examples against a law. The
-// phrases are drawn as lines, not text.
+// Section 05's scene: the board as `pnpm start` draws it, with the rules visible: the most popular
+// phrase first, a tie listed alphabetically, and a hidden phrase left off the board (shown greyed
+// beside it). The phrases are made up for the picture; no bug is drawn.
 ---
-<svg class="illo" viewBox="0 0 360 230" role="img" aria-label="A board of ranked phrases on a screen. Beside it, five example cards with ticks, and below them a blank card marked for all clouds, the property still to be written.">
-  <!-- screen with ranked rows -->
-  <rect x="14" y="18" width="210" height="146" rx="10" class="illo-line" />
-  <path d="M119 164v18M94 182h50" class="illo-line" />
-  <path d="M40 48h150" class="illo-bar" />
-  <path d="M40 74h118" class="illo-bar" />
-  <path d="M40 100h86" class="illo-bar illo-bar-2" />
-  <path d="M40 126h86" class="illo-bar illo-bar-2" />
-  <path d="M40 148h44" class="illo-thin" />
-  <!-- five example cards -->
-  <g>
-    <rect x="252" y="14" width="92" height="22" rx="5" class="illo-paper" />
-    <path d="M262 25l5 5 9-10M284 25h48" class="illo-line" />
-    <rect x="252" y="42" width="92" height="22" rx="5" class="illo-paper" />
-    <path d="M262 53l5 5 9-10M284 53h40" class="illo-line" />
-    <rect x="252" y="70" width="92" height="22" rx="5" class="illo-paper" />
-    <path d="M262 81l5 5 9-10M284 81h48" class="illo-line" />
-    <rect x="252" y="98" width="92" height="22" rx="5" class="illo-paper" />
-    <path d="M262 109l5 5 9-10M284 109h36" class="illo-line" />
-    <rect x="252" y="126" width="92" height="22" rx="5" class="illo-paper" />
-    <path d="M262 137l5 5 9-10M284 137h44" class="illo-line" />
-  </g>
-  <!-- the law still to write: one card for every cloud -->
-  <rect x="244" y="164" width="108" height="50" rx="7" class="illo-line rb-law" />
-  <text x="298" y="186" text-anchor="middle" class="rb-text">∀ clouds</text>
-  <text x="298" y="203" text-anchor="middle" class="rb-sub">your property</text>
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A word-cloud board: apple 5, then banana 3 and cherry 3 tied and listed alphabetically, then date 1. Beside it, a phrase the presenter hid, left off the board.">
+  <rect x="14" y="16" width="220" height="176" rx="10" class="illo-line" />
+  <text x="30" y="40" class="rb-head">The board</text>
+  <text x="30" y="70" class="rb-row">apple</text><text x="210" y="70" text-anchor="end" class="rb-row">5</text>
+  <path d="M30 78h170" class="illo-bar" />
+  <text x="30" y="102" class="rb-row">banana</text><text x="210" y="102" text-anchor="end" class="rb-row">3</text>
+  <path d="M30 110h102" class="illo-bar illo-bar-2" />
+  <text x="30" y="134" class="rb-row">cherry</text><text x="210" y="134" text-anchor="end" class="rb-row">3</text>
+  <path d="M30 142h102" class="illo-bar illo-bar-2" />
+  <text x="30" y="166" class="rb-row">date</text><text x="210" y="166" text-anchor="end" class="rb-row">1</text>
+  <path d="M30 174h34" class="illo-thin" />
+  <!-- the rules, as labels -->
+  <text x="248" y="70" class="rb-note">most popular first</text>
+  <text x="248" y="118" class="rb-note">a tie: alphabetical</text>
+  <path d="M244 104l-8 6 8 6" class="illo-thin" />
+  <rect x="246" y="146" width="100" height="40" rx="7" class="illo-paper rb-hidden" />
+  <text x="296" y="164" text-anchor="middle" class="rb-note">hidden phrase</text>
+  <text x="296" y="178" text-anchor="middle" class="rb-note">not on the board</text>
 </svg>
 <style>
-  .rb-law {
-    stroke-dasharray: 5 4;
+  .rb-head {
+    fill: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 650;
   }
-  .rb-text {
+  .rb-row {
     fill: var(--ink);
     font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
   }
-  .rb-sub {
-    fill: var(--ink-3);
+  .rb-note {
+    fill: var(--ink-2);
     font-family: var(--font-sans);
     font-size: 10px;
     font-weight: 600;
+  }
+  .rb-hidden {
+    opacity: 0.6;
+    stroke-dasharray: 4 3;
   }
 </style>

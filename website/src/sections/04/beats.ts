@@ -40,6 +40,13 @@ export const hardening = {
 }
 
 // ---------- Cost and cadence ----------
+// The one model for a StrykerJS run on the polling server, used by this section's switch and by
+// section 03's cadence board, so the two pages agree: start-up, plus one run of the server's whole
+// suite per mutant, shared across 8 workers. Every input is measured; the result is computed.
+export const SERVER_WORKERS = 8
+export const serverMutationSeconds = (mutants: number) => mutationCost.startup + (mutants * wholeSuite.seconds) / SERVER_WORKERS
+export const serverMutationFormula = `start-up (${mutationCost.startup} s) + mutants × one run of the server's suite (${wholeSuite.seconds} s) ÷ ${SERVER_WORKERS} workers, as in section 04`
+
 // One switch: the whole polling server against a 30-line change. Every input is measured; the
 // result is computed with the formula the chart shows.
 export const cost = {
@@ -48,7 +55,7 @@ export const cost = {
   startup: mutationCost.startup,
   perLine: mutationCost.perLine,
   diffLines: 30,
-  workers: 8,
+  workers: SERVER_WORKERS,
   exerciseSeconds: range(exerciseStryker.seconds, "s", 1),
   exerciseMutants: exerciseStryker.mutants,
   sources: [
@@ -60,20 +67,11 @@ export const cost = {
 
 // ---------- Research cards ----------
 export const literature = {
-  coverage: [
-    {
-      claim: "Killing mutants tracks catching real faults",
-      detail: `${L.just.faults} real faults and ${n(L.just.mutants)} mutants. Suites that kill more mutants catch more real faults, and this holds independently of coverage.`,
-      ...cite(P.just),
-    },
-    {
-      claim: "Coverage is not strongly correlated with how good a suite is",
-      detail: `${n(L.inozemtseva.suites)} test suites for ${L.inozemtseva.systems} Java systems, each suite's quality measured by its mutation score (the card before this one is why that is a fair measure). Once suite size is controlled, the correlation is low to moderate. The authors' advice: coverage is useful for finding under-tested parts of a program, and "should not be used as a quality target".`,
-      ...cite(P.inozemtseva),
-    },
-  ],
+  /** One line under the measured chart: coverage against mutation score, in published work. */
+  inozemtseva: { suites: n(L.inozemtseva.suites), systems: L.inozemtseva.systems, ...cite(P.inozemtseva) },
   premise: {
     faults: L.just.faults,
+    mutants: L.just.mutants,
     coupledPct: L.just.coupledPct,
     newOperatorPct: L.just.newOperatorPct,
     uncoupledPct: L.just.uncoupledPct,

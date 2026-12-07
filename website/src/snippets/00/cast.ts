@@ -1,4 +1,5 @@
 // @run
+// @emit
 // @expect default 0
 type User = { name: string; email: string }
 

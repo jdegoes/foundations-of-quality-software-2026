@@ -6,6 +6,7 @@ import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
 import { array, between, check, int, intIn, prng, show } from "./pbt.ts"
 import { onTabListKey } from "../../lib/tabs.ts"
+import { isOpenAt, minutesNow, shouldBeOpen, takesTheTime } from "../../snippets/05/time.ts"
 
 export interface GotchasProps {
   filteredHtml: string
@@ -14,8 +15,8 @@ export interface GotchasProps {
   effectReport: string
   /** Effect's result for the built generator, the same property, captured from Node at build time. */
   builtReport: string
-  flakyHtml: string
-  steadyHtml: string
+  /** The Time tab's code, highlighted regions of src/snippets/05/time.ts. */
+  timeHtml: { readonly rule: string; readonly shop: string; readonly clock: string; readonly input: string }
 }
 
 const TABS = [
@@ -61,6 +62,14 @@ function FilterDemo({ filteredHtml, builtHtml, effectReport, builtReport }: Gotc
   }, [running])
   return (
     <div class="got-demo">
+      <div class="got-fix">
+        <p class="got-text"><strong>The fix first: build the values you need.</strong> To test a rule about primes over 1,000, generate an index into a list of such primes, so every generated value is one.</p>
+        <div class="code got-code"><div class="code-head"><span class="code-file">Build what you need</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: builtHtml }} /></div>
+        <p class="got-sub">The property on the built generator, in Effect, from Node:</p>
+        <pre class="got-pre">{builtReport}</pre>
+        <p class="got-verdict got-ok-line"><Icon name="check" /> Every generated input reached the property, and no value was thrown away.</p>
+      </div>
+      <p class="got-text"><strong>Before: filter after generating</strong>, the property from the vote above. Run it and watch the discards.</p>
       <div class="code got-code"><div class="code-head"><span class="code-file">Filter after generating</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: filteredHtml }} /></div>
       <div class="got-meter-wrap">
         <p class="got-sub">Rejected values, this page's generator, seed 7. A discard is a generated value the filter threw away before it reached the property; the checker gives up after {MAX_DISCARDS}.</p>
@@ -75,14 +84,6 @@ function FilterDemo({ filteredHtml, builtHtml, effectReport, builtReport }: Gotc
           </>
         )}
       </div>
-      {done && (
-        <div class="got-fix">
-          <div class="code got-code"><div class="code-head"><span class="code-file">The fix: build what you need</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: builtHtml }} /></div>
-          <p class="got-sub">The same property on the built generator, in Effect, from Node:</p>
-          <pre class="got-pre">{builtReport}</pre>
-          <p class="got-verdict got-ok-line"><Icon name="check" /> Every generated input reached the property, and no value was thrown away. Build the values you need instead of filtering for them.</p>
-        </div>
-      )}
     </div>
   )
 }
@@ -181,28 +182,25 @@ function RunsDemo() {
   )
 }
 
-/** The shop is open from 9:00 until 23:00. Wrong on purpose: it stays open through the 23:00 hour. */
-const OPENS = 9
-const CLOSES = 23
-const isOpenAt = (minute: number) => {
-  const hour = Math.floor(minute / 60)
-  return hour >= OPENS && hour <= CLOSES
-}
-/** The rule, stated from the shop's hours. */
-const shouldBeOpen = (minute: number) => minute >= OPENS * 60 && minute < CLOSES * 60
 const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`
 
-function TimeDemo({ flakyHtml, steadyHtml }: GotchasProps) {
+function TimeDemo({ timeHtml }: GotchasProps) {
   const [now, setNow] = useState(10 * 60)
   const [ranSteady, setRanSteady] = useState(false)
-  const flakyHolds = isOpenAt(now) === shouldBeOpen(now)
-  const steady = check(intIn(0, 24 * 60 - 1), (m) => isOpenAt(m) === shouldBeOpen(m), { seed: 3, runs: 200 })
+  // The clock-reading check, run "at" the slider's time: minutesNow reads a Date set to that time.
+  const at = new Date(2026, 0, 1, Math.floor(now / 60), now % 60)
+  const flakyHolds = isOpenAt(minutesNow(at)) === shouldBeOpen(minutesNow(at))
+  const steady = check(intIn(0, 24 * 60 - 1), takesTheTime, { seed: 3, runs: 200 })
   return (
     <div class="got-demo">
-      <pre class="got-pre got-src">{"// Open from 9:00 until 23:00. It stays open through the 23:00 hour.\nconst isOpenAt = (minute) => { const hour = Math.floor(minute / 60); return hour >= 9 && hour <= 23 }"}</pre>
+      <p class="got-text">The rule comes first; the shop's code below it has a mistake on purpose, which is this example's own. Then the same check, written two ways.</p>
       <div class="got-two">
-        <div class="code got-code"><div class="code-head"><span class="code-file">Reads the clock</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: flakyHtml }} /></div>
-        <div class="code got-code"><div class="code-head"><span class="code-file">Takes the time as input</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: steadyHtml }} /></div>
+        <div class="code got-code"><div class="code-head"><span class="code-file">time.ts: the rule</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.rule }} /></div>
+        <div class="code got-code"><div class="code-head"><span class="code-file">time.ts: the shop</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.shop }} /></div>
+      </div>
+      <div class="got-two">
+        <div class="code got-code"><div class="code-head"><span class="code-file">Check 1: reads the clock</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.clock }} /></div>
+        <div class="code got-code"><div class="code-head"><span class="code-file">Check 2: takes the time as input</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: timeHtml.input }} /></div>
       </div>
       <div class="slider">
         <label class="slider-label" for="got-now">The time you run the test</label>
@@ -210,13 +208,13 @@ function TimeDemo({ flakyHtml, steadyHtml }: GotchasProps) {
         <span class="slider-value">{clock(now)}</span>
       </div>
       <p class={flakyHolds ? "got-ok" : "got-bad"}>
-        The property that reads the clock, run at {clock(now)}: {flakyHolds ? "passes, every one of its 100 runs, because the clock says the same thing each time." : "fails. The same test passed earlier in the day."}
+        Check 1, run at {clock(now)}: {flakyHolds ? "passes. It checks only the time it was run at, and at this time the shop's code agrees with the rule." : "fails. The same test passed earlier in the day."}
       </p>
       {!ranSteady ? (
-        <button type="button" class="btn btn-primary" onClick={() => setRanSteady(true)}>Run the version that generates the time, seed 3</button>
+        <button type="button" class="btn btn-primary" onClick={() => setRanSteady(true)}>Run check 2 on 200 generated times, seed 3</button>
       ) : (
         <p class={steady.ok ? "got-ok" : "got-bad"}>
-          {steady.ok ? `Held for ${steady.runs} generated times.` : `The version that generates the time fails at whatever time you run it: on run ${steady.run}, at ${clock(steady.original)}, shrunk to ${clock(steady.shrunk)}. Its seed brings that failure back every time.`}
+          {steady.ok ? `Held for ${steady.runs} generated times.` : `Check 2 fails, at whatever time you run it: on run ${steady.run}, at ${clock(steady.original)}, shrunk to ${clock(steady.shrunk)}, the first minute where the shop's code says open and the rule says closed. Its seed brings that failure back every time.`}
         </p>
       )}
       <p class="got-text">Move the slider to 23:30 and back. A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code>, a clock a test controls and moves forward by hand, does this for code that waits.</p>

@@ -773,6 +773,23 @@ html.present .aa-grid-lead {
   margin-top: var(--space-3);
 }
 
+.of-answer {
+  margin-top: var(--space-3);
+}
+
+/* State and time regions */
+.rg-panels {
+  display: grid;
+  gap: var(--space-4);
+}
+.rg-panels > * {
+  min-width: 0;
+}
+.ad-out {
+  margin-top: var(--space-3);
+  color: var(--ink);
+}
+
 /* Claim to attack */
 .cta {
   display: grid;
@@ -812,7 +829,8 @@ html.present .aa-grid-lead {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-1);
-  background: var(--surface);
+  /* background-color, not background: the shorthand would clear the select's chevron (base.css). */
+  background-color: var(--surface);
   color: var(--ink);
   font: inherit;
 }

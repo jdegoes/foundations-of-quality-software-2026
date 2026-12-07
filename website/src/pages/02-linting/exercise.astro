@@ -11,7 +11,7 @@ const s = section("02")
   <ExerciseScreen
     folder="02-linting"
     minutes={s.minutes}
-    question="The Effect Language Service provides lint rules for mistakes that the type checker accepts. Here those rules run inside Oxlint. Compare their findings with an AI review: do the rules detect mistakes more reliably, quickly, or cheaply?"
+    question="The Effect Language Service provides lint rules for mistakes that the type checker accepts. Here those rules run inside Oxlint, the linter the exercises use. Compare their findings with an AI review: do the rules detect mistakes more reliably, quickly, or cheaply?"
     situation="Three people submit votes: one valid vote, one for a nonexistent option, and one after the poll closes. The phones, the database, the slides and the dashboard disagree about what happened. (The slides are what the presenter shows on the big screen, including live results; the dashboard is the organisers' list of problems such as refused votes.) The code passes strict type checking and the current lint configuration."
     commands={[
       { cmd: "pnpm start", does: "Simulates the three votes and shows each screen and stored result." },
@@ -36,16 +36,17 @@ const s = section("02")
       "To run the same comparison on the full server, run `pnpm trial lint` from the workshop folder. It copies the full polling server (about 4,500 lines) into your system's temporary folder, with bugs that lint rules detect inserted on purpose, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial lint --check`, which runs the strict type-aware lint on the same bugs in seconds, and compare.",
     ]}
   >
-    <FourAfternoons slot="scene" />
+    <figure slot="scene" class="ex-scene-fig">
+      <FourAfternoons />
+      <figcaption>What each screen claims after the three votes. Run <code>pnpm start</code> to see what the slide shows.</figcaption>
+    </figure>
     <div slot="side" class="card ex-words">
       <h3>Which tool is which</h3>
       <ul>
         <li><code>tsc</code>: the TypeScript 7.0.2 compiler. It checks the types.</li>
-        <li>Oxlint: the linter. It runs the rules and prints the messages.</li>
-        <li><code>tsrs</code>: a port of TypeScript 7.1 to Rust, inside Oxlint. Oxlint asks it for the types its type-aware rules need; it is a separate program from tsc, which is why the versions differ.</li>
-        <li>Effect Language Service: Effect's own rules, named <code>effecttsgo/…</code>. They run in your editor, and inside Oxlint.</li>
-        <li><code>@effect/tsgo</code>: the npm package that ships the Effect Language Service. Its command <code>effect-tsgo oxlint</code> runs Oxlint with Effect's rules added, which is what <code>pnpm lint</code> does.</li>
+        <li>Oxlint: the linter. It runs the rules and prints the messages. <code>pnpm lint</code> runs it with Effect's own rules (named <code>effecttsgo/…</code>) added.</li>
       </ul>
+      <p class="ex-note">Why two TypeScript versions appear: Oxlint asks its own port of TypeScript 7.1 (<code>tsrs</code>) for the types its rules need, separately from tsc. Effect's rules come from the Effect Language Service, through the npm package <code>@effect/tsgo</code>.</p>
       <p>Two configurations apply here: this exercise's own <code>.oxlintrc.json</code>, and the workshop's shared strict one, <code>.oxlintrc.json</code> in the workshop folder (also hidden; <code>../.oxlintrc.json</code> from here). To run the shared one yourself from this folder:</p>
       <pre class="ex-snippet"><code>pnpm exec effect-tsgo oxlint --type-aware --disable-nested-config -c ../.oxlintrc.json src</code></pre>
     </div>

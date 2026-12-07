@@ -19,7 +19,7 @@ const about = (r: readonly [number, number]) => `about ${Math.round(r[1])}\u00a0
       { cmd: "pnpm check", does: `Runs the exercise checks in ${about(x.checkSeconds)}.` },
     ]}
     steps={[
-      "Run `pnpm start`. Read the score, and the changes no test noticed.",
+      "Run `pnpm start`. Read the score, and the changes no test noticed. To run StrykerJS on your own code later, the Reference at the end of the teaching page has a minimal configuration.",
       "Strengthen `test/feedback.test.ts` until the mutation score is at least 90%.",
       "Test what the card does, through the module's exports. The rules are in the comment at the top of `src/feedback.ts`.",
       "Run `pnpm check`. StrykerJS makes the mutants, and the check runs your tests on each one as a plain copy of the module. It also runs them on a harmlessly changed copy, on another correct version, and on hidden bugs it does not show you.",

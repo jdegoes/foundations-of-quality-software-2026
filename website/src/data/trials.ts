@@ -315,6 +315,24 @@ export const evalJudges = {
   source: { doc: "research/review-trials.md", section: RESULTS, row: "Evals" } satisfies Source,
 } as const
 
+/**
+ * A model-based grader checked against labels: AI reviewers judging seven attempts at the
+ * multi-answer ticket, scored against the corrected eval and the authors' adjudication (2 attempts
+ * correct, 5 not). From the Results table's "Evals, round 2" row. Haiku was run twice.
+ */
+export const modelGraderCalibration = {
+  attempts: 7,
+  correct: 2,
+  graders: [
+    { who: "Opus", right: 7, falseAccepts: 0, falseRejects: 0 },
+    { who: "Sonnet", right: 7, falseAccepts: 0, falseRejects: 0 },
+    { who: "Haiku, first run", right: 6, falseAccepts: 0, falseRejects: 1 },
+    { who: "Haiku, second run", right: 7, falseAccepts: 0, falseRejects: 0 },
+  ],
+  record: "Evals, round 2: Opus 7/7, Sonnet 7/7, Haiku 6/7 and 7/7 against the corrected eval",
+  source: { doc: "research/review-trials.md", section: RESULTS, row: "Evals, round 2" } satisfies Source,
+} as const
+
 export interface Published {
   readonly id: string
   readonly title: string

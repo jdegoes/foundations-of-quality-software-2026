@@ -4,6 +4,7 @@ import Debrief from "../../components/Debrief.astro"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 import BarChart from "../../components/charts/BarChart.tsx"
 import RoomTally from "../../components/RoomTally.tsx"
+import PredictReveal from "../../components/PredictReveal.tsx"
 import { exerciseStryker as x, sourceHref } from "../../data/trials.ts"
 import "../../sections/04/section.css"
 
@@ -21,7 +22,21 @@ const sources = [
     ]}
     question="How far did the score move, and did your tests catch the hidden bugs the first time `pnpm check` ran? Which of your agent's tests would break on a correct refactor?"
   >
+    <RoomTally
+      client:visible
+      id="04-mutation"
+      title="The room's first pnpm check, beside what the check requires"
+      checkName="pnpm check"
+      rows={[
+        { id: "score", label: "Tables whose first run reached a mutation score of 90% or more", check: "90% or more to pass", placeholder: "for example, 3 of 8" },
+        { id: "hidden", label: `Tables whose tests caught all ${x.hidden} hidden bugs on the first run`, check: `all ${x.hidden} to pass`, placeholder: "for example, 2 of 8" },
+        { id: "both", label: "Tables with a high score but at least one hidden bug missed", check: "fails the hidden-bug step", placeholder: "for example, 1 of 8" },
+      ]}
+      note="Read the last row aloud first: a table there reached the score and still missed a bug the check kept hidden, which is the section's point. The score was the target, not the evidence."
+    />
     <p class="debrief-lead">The same exercise, solved by the people who wrote this workshop: the tests you were given, and a solution test file we wrote under the same rules (tests only, <code>src/</code> unchanged). On the chart, "the authors' answer" is that file.</p>
+    <PredictReveal client:visible prompt={`Before you look: how many of the ${x.hidden} hidden bugs did the given tests, which cover every line, catch?`} label="Show the authors' result">
+    <p class="debrief-lead"><strong>{x.handoutCaught === 0 ? `None: all ${x.hidden} hidden bugs would have shipped` : `${x.handoutCaught} of ${x.hidden}`} with the given tests. The authors' tests caught {x.perfectCaught} of {x.hidden}.</strong></p>
     <ChartFrame kind="measured" title="The given tests and the authors' answer, on the exercise" sources={sources} note="Measured on one machine with the exercise's own tools: StrykerJS for the mutation score, and the exercise's pnpm check for the hidden bugs. The hidden bugs are the check's own; it reports only how many your tests catch, not which.">
       <p class="m4-chart-sub">Mutation score</p>
       <BarChart label="Mutation score" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" bars={[
@@ -35,17 +50,6 @@ const sources = [
       ]} />
     </ChartFrame>
     <p class="debrief-note">Both sets of tests cover every line. Only the one that checks what the lines do catches the bugs it was never shown.</p>
-    <RoomTally
-      client:visible
-      id="04-mutation"
-      title="The room's first pnpm check, beside what the check requires"
-      checkName="pnpm check"
-      rows={[
-        { id: "score", label: "Tables whose first run reached a mutation score of 90% or more", check: "90% or more to pass", placeholder: "for example, 3 of 8" },
-        { id: "hidden", label: `Tables whose tests caught all ${x.hidden} hidden bugs on the first run`, check: `all ${x.hidden} to pass`, placeholder: "for example, 2 of 8" },
-        { id: "both", label: "Tables with a high score but at least one hidden bug missed", check: "fails the hidden-bug step", placeholder: "for example, 1 of 8" },
-      ]}
-      note="Compare your score with your hidden-bug count. A table in the last row reached the score and still missed a bug the check kept hidden: the score was the target, not the evidence."
-    />
+    </PredictReveal>
   </Debrief>
 </SectionLayout>

@@ -55,7 +55,7 @@ import "../../styles/sections/08.css"
       <ol>
         {roomRules.map((r) => <li set:html={inline(r)} />)}
       </ol>
-      <p>These rules leave at least one case unstated, as the teaching page showed. Check 4 holds the answer the owner of these rules intended. If check 4 fails on a case the six rules seem to allow, read the failing case it reports: that case is one the prose left open.</p>
+      <p>Check 4 tests your <code>decide</code> and <code>evolve</code> against the answers the owner of these rules intended. When it fails, read the failing case it reports, and compare it with the rules above.</p>
     </section>
   </ExerciseScreen>
 </SectionLayout>

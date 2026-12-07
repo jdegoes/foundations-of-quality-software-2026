@@ -20,7 +20,7 @@ export interface SameErrorProps {
 }
 
 const result: Record<Choice, { lane: string; tag: string; note: string }> = {
-  domain: { lane: "Expected", tag: "ConfigMissing", note: "Still in E, in words startServer understands. The caller can tell the person which file to create." },
+  domain: { lane: "Expected", tag: "ConfigMissing", note: "Still in E, in words startServer understands. The caller can tell the person which file to create. This settles the sort's \"File not found\" card: expected, at the layer that knows what the file is." },
   defect: { lane: "Defect", tag: "die", note: "Out of E. Nothing above can do better than stop, so the edge reports it." },
 }
 

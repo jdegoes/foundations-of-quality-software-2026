@@ -51,8 +51,8 @@ export default function TriageBill({ curlBeforePct, curl2025Pct, children }: Tri
       <div class="tb">
         <div class="tb-presets" role="group" aria-label="Share that are real, from curl">
           <span class="slider-label">Start from curl:</span>
-          <button type="button" class="btn" aria-pressed={v.precision === curlBeforePct} onClick={() => preset(curlBeforePct)}>Before 2025, {curlBeforePct}% real</button>
-          <button type="button" class="btn" aria-pressed={v.precision === curl2025Pct} onClick={() => preset(curl2025Pct)}>2025, {curl2025Pct}% real</button>
+          <button type="button" class="btn" aria-pressed={v.precision === curlBeforePct} onClick={() => preset(curlBeforePct)}>Until 2025: north of {curlBeforePct}% real</button>
+          <button type="button" class="btn" aria-pressed={v.precision === curl2025Pct} onClick={() => preset(curl2025Pct)}>2025: below {curl2025Pct}% real</button>
         </div>
         <div class="tb-knobs">
           {KNOBS.map((k) => (

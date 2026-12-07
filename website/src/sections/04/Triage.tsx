@@ -109,7 +109,7 @@ export default function Triage({ cards }: { cards: ReadonlyArray<TriageCard> }) 
         const n = (k: number) => ["no", "one", "two", "three", "four", "five"][k] ?? String(k)
         const matched = cards.filter((c) => place[c.id] === c.answer).length
         return (
-          <p class="tri-answer" aria-live="polite">
+          <p class="tri-answer reveal-answer" aria-live="polite">
             <strong>
               {n(count("test")).replace(/^./, (x) => x.toUpperCase())} of the {cards.length} need{count("test") === 1 ? "s" : ""} a test ({lines("test")}): {count("test") === 1 ? "it breaks" : "they break"} a rule of <code>renewLoan</code> and no test says so.
             </strong>{" "}

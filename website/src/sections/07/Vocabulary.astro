@@ -26,7 +26,7 @@ const { source } = Astro.props
         <p class="voc-term">Grader <span>logic that scores one part of a trial. A task can have several.</span></p>
         <ol class="voc-kinds" aria-label="Kinds of grader">
           <li><strong>Code-based</strong> a program, like <code>grade.ts</code> above: fast and cheap, but it checks only what its author thought of</li>
-          <li><strong>Model-based</strong> an AI model reads the trial and judges it: handles open-ended work, but needs calibrating against people (the debrief shows one)</li>
+          <li><strong>Model-based</strong> an AI model reads the trial and judges it: handles open-ended work, but needs calibrating against people: scoring its verdicts against attempts a person has labelled, as “A grader is a classifier” below does for one</li>
         </ol>
       </div>
     </div>

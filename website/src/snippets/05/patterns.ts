@@ -8,8 +8,8 @@ declare const sort: (xs: ReadonlyArray<number>) => Array<number>
 declare const dedupe: (xs: ReadonlyArray<number>) => Array<number>
 declare const encode: (s: string) => string
 declare const decode: (s: string) => string
-declare const out: Array<number>
-declare const isSorted: (xs: ReadonlyArray<number>) => boolean
+declare const x: number
+declare const sum: (xs: ReadonlyArray<number>) => number
 declare const tokens: (s: string) => Array<string>
 declare const fastSort: (xs: ReadonlyArray<number>) => Array<number>
 
@@ -26,8 +26,8 @@ sort(xs).length === xs.length
 same(dedupe(dedupe(xs)), dedupe(xs))
 // #endregion
 // #region smaller
-// out = sort(xs)
-isSorted(out) === (out.length < 2 || ((out[0] ?? 0) <= (out[1] ?? 0) && isSorted(out.slice(1))))
+// The sum of a list is its first element plus the sum of the rest.
+sum([x, ...xs]) === x + sum(xs)
 // #endregion
 // #region easy-to-verify
 // tokens(s) splits source text into its words and symbols (lexer tokens, not

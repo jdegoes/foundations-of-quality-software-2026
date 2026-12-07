@@ -108,17 +108,19 @@ export interface Preset {
   readonly id: string
   readonly label: string
   readonly text: string
+  /** What this string attacks, when that is not its length: identity or display. */
+  readonly attack?: string
 }
 
 export const PRESETS: ReadonlyArray<Preset> = [
-  { id: "homoglyph", label: "A look-alike letter", text: "p\u0430ypal" },
+  { id: "homoglyph", label: "A look-alike letter", text: "p\u0430ypal", attack: "Rule: a new account name must not be one already taken. Input: this name, with a Cyrillic \u0430. Expected: refused, because a person reads it as paypal. A check that compares with === accepts it: the two names look identical and are different strings." },
   { id: "flag", label: "A flag", text: "\u{1F1EB}\u{1F1F7}" },
-  { id: "zwsp", label: "A zero-width space", text: "admin\u200B" },
+  { id: "accent", label: "\u00E9 written two ways", text: "cafe\u0301", attack: "Rule: two names that look the same count as the same name. Input: caf\u00E9 typed as e plus a combining accent, beside caf\u00E9 typed with \u00E9. Expected: the second is refused as a duplicate. A check that compares with === accepts both; normalise both to NFC first, as shown below." },
   { id: "skin-tone", label: "A skin-tone modifier", text: "\u{1F44D}\u{1F3FD}" },
   { id: "devanagari", label: "A Devanagari word", text: "\u0928\u092E\u0938\u094D\u0924\u0947" },
-  { id: "cjk", label: "Two CJK characters", text: "\u65E5\u672C" },
-  { id: "rlo", label: "A right-to-left override", text: "invoice\u202Efdp.exe" },
-  { id: "ohm", label: "An ohm sign", text: "5\u2126" },
+  { id: "cjk", label: "Two CJK characters", text: "\u65E5\u672C", attack: "Rule: a name may be 2 characters long, and the database stores it in a column sized in bytes. Input: this two-character name. Expected: stored whole. Two characters here are 6 UTF-8 bytes, so a column sized at one byte per character cuts the name or rejects it, while .length says 2." },
+  { id: "rlo", label: "A right-to-left override", text: "invoice\u202Efdp.exe", attack: "Rule: only PDF files may be attached. Input: this file name. Expected: refused, because it ends in .exe. A person sees invoiceexe.pdf: the override reverses the text after it on screen, so a reviewer reading the displayed name is fooled while the code sees the real one." },
+  { id: "ohm", label: "An ohm sign", text: "5\u2126", attack: "Rule: values are compared as a person reads them. Input: 5\u03A9 typed with the OHM SIGN, beside 5\u03A9 typed with the Greek capital omega. Expected: equal. They are not equal under ===; NFC normalisation turns the ohm sign into the omega, as shown below." },
 ]
 
 const encoder = new TextEncoder()
@@ -128,19 +130,23 @@ export default function StringInspector() {
   const [preset, setPreset] = useState<string | null>(PRESETS[0]?.id ?? null)
   const [revealed, setRevealed] = useState<ReadonlyArray<string>>([])
   const shown = preset === null || revealed.includes(preset)
+  const presetAttack = PRESETS.find((p) => p.id === preset)?.attack
 
   const info = useMemo(() => {
     const points = [...text].map((ch) => ch.codePointAt(0) ?? 0)
-    let graphemes = points.length
+    let clusters: Array<string> = [...text]
     try {
-      graphemes = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].length
+      clusters = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((s) => s.segment)
     } catch {
       // Intl.Segmenter is in every current browser. If it is missing, fall back to code points.
     }
+    // What a person sees: graphemes that draw something, not the invisible ones.
+    const visible = clusters.filter((c) => [...c].some((ch) => !isInvisible(ch.codePointAt(0) ?? 0))).length
     return {
       units: text.length,
       points,
-      graphemes,
+      graphemes: clusters.length,
+      visible,
       bytes: encoder.encode(text).length,
       nfc: text.normalize("NFC"),
     }
@@ -205,10 +211,12 @@ export default function StringInspector() {
       {shown && (
         <>
           <p class="si-attack">
-            <strong>As an attack.</strong> Rule: a name may be at most {info.graphemes} {info.graphemes === 1 ? "character" : "characters"}, counted as a person sees them. Input: this string. Expected: accepted.{" "}
-            {info.units > info.graphemes
-              ? `A check written as name.length <= ${info.graphemes} sees ${info.units} and refuses it, so this test fails on that code: a real bug, demonstrated.`
-              : `A check written as name.length <= ${info.graphemes} also sees ${info.units} and accepts it, so this string does not tell the two counts apart. Try the flag or the skin-tone modifier.`}
+            <strong>As an attack.</strong>{" "}
+            {presetAttack !== undefined
+              ? presetAttack
+              : info.units > info.visible
+                ? `Rule: a status message fits in ${info.visible} ${info.visible === 1 ? "symbol" : "symbols"} on a small screen. Input: this string, which shows ${info.visible}. Expected: accepted. A check written as message.length <= ${info.visible} sees ${info.units} and refuses it, so this test fails on that code: a real bug, demonstrated.`
+                : `Rule: a status message fits in ${info.visible} ${info.visible === 1 ? "symbol" : "symbols"} on a small screen. A check written as message.length <= ${info.visible} also sees ${info.units}, so as a length attack this string tells the two counts apart no better than plain ASCII. Try the flag or the skin-tone modifier.`}
           </p>
           <p class="si-nfc">Unicode NFC normalization composes equivalent character sequences where possible: for example, <code>e</code> followed by a combining acute accent becomes <code>é</code>.</p>
           <p class="si-nfc">

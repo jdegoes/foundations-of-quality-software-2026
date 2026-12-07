@@ -837,7 +837,11 @@
   margin-bottom: var(--space-4);
 }
 
-/* A grader is a classifier: the five graders scored against the six labelled attempts */
+/* A grader is a classifier: the five graders scored against the labelled attempts */
+.gm-head {
+  margin-top: var(--space-6);
+  font-size: var(--step-1);
+}
 .gm-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);

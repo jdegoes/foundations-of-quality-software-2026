@@ -4,6 +4,7 @@
 // lint after each edit, and the message the agent gets back, taken from checkout.ts's real lint
 // diagnostics (captured by the snippet pipeline at build time).
 import CodePanel from "../../components/CodePanel.astro"
+import DotPlot from "../../components/charts/DotPlot.tsx"
 import { lintWeakReader, range, sourceHref, thousands, trials } from "../../data/trials.ts"
 import { slice } from "../../lib/snippets.ts"
 import { words } from "../01/words.ts"
@@ -40,7 +41,7 @@ const hookConfig = `{
       </div>
     ))}
   </div>
-  <p class="loop-src">Both found all {words(t.planted)} bugs: {t.read.who} in each of its {words(t.read.found.length)} reviews, the linter on every run. A review took {ratio[0]} to {ratio[1]} times as long as a lint run (computed from the two times). <a href={sourceHref(t.read.source)}>Source: the AI-review experiment, linting row</a>; <a href={sourceHref(t.check.source)}>lint timing on TypeScript 7.0.2</a>.</p>
+  <p class="loop-src">Both found all {words(t.planted)} bugs: {t.read.who} in each of its {words(t.read.found.length)} reviews, the linter on every run. A review took {ratio[0]} to {ratio[1]} times as long as a lint run (computed from the two times). <a href={sourceHref(t.read.source)}>Source: the opening page's scoreboard, linting row</a>; <a href={sourceHref(t.check.source)}>lint timing on TypeScript 7.0.2</a>.</p>
 
   <div class="loop-howto">
     <h3 class="loop-howto-title">Putting lint in the loop</h3>
@@ -61,6 +62,12 @@ const hookConfig = `{
       {lintWeakReader.who} ({lintWeakReader.about}) reviewed the same {words(lintWeakReader.planted)} bugs in two ways. Reviewing only the diff of the agents' change, the new code the bugs were put into, it found {lintWeakReader.diff} of {lintWeakReader.planted}, and missed the {words(lintWeakReader.missedMostSerious)} most serious: the two with the largest effect on what users of the server would see. (We do not describe them, because you can run this experiment yourself with <code>pnpm trial lint</code>.)
       Reviewing the whole server after that change was merged, it found {lintWeakReader.audit} of {lintWeakReader.planted}, and described one of the inserted bugs as correct code.
     </p>
-    <p class="loop-src"><a href={sourceHref(lintWeakReader.source)}>Source: the AI-review experiment, linting, the smaller model</a></p>
+    <DotPlot
+      label={`Bugs found, out of ${lintWeakReader.planted}, by ${lintWeakReader.who} and by the linter`}
+      rows={[
+        { label: `${lintWeakReader.who}: the change, then the whole server`, dots: [lintWeakReader.diff, lintWeakReader.audit], domain: [0, lintWeakReader.planted], summary: `${lintWeakReader.diff} and ${lintWeakReader.audit} of ${lintWeakReader.planted}`, check: { value: t.check.found, label: `the linter: ${t.check.found}, every run` } },
+      ]}
+    />
+    <p class="loop-src"><a href={sourceHref(lintWeakReader.source)}>Source: the opening page's experiment, linting, the smaller model</a></p>
   </aside>
 </div>

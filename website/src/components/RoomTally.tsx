@@ -13,6 +13,8 @@ export interface TallyRow {
   readonly check: string
   /** A hint inside the empty box: "for example, 3 of 8". */
   readonly placeholder?: string
+  /** The measured value for this row from the experiment named by `reference`, if any. */
+  readonly measured?: string
 }
 
 export interface RoomTallyProps {
@@ -25,6 +27,8 @@ export interface RoomTallyProps {
   rows: ReadonlyArray<TallyRow>
   /** One or two sentences under the table: what to compare. */
   note?: string
+  /** A column of measured values to compare the room with, such as the opening's Opus row. */
+  reference?: { readonly heading: string; readonly href?: string }
 }
 
 const storageKey = (id: string) => `room-tally:${id}`
@@ -47,7 +51,7 @@ function save(id: string, values: Record<string, string>): void {
   }
 }
 
-export default function RoomTally({ id, title, checkName, rows, note }: RoomTallyProps) {
+export default function RoomTally({ id, title, checkName, rows, note, reference }: RoomTallyProps) {
   const [values, setValues] = useState<Record<string, string>>({})
   useEffect(() => setValues(load(id)), [id])
   const set = (row: string, value: string) => {
@@ -65,6 +69,7 @@ export default function RoomTally({ id, title, checkName, rows, note }: RoomTall
         <span class="prov prov-illustrative">The room</span>
         <span class="tally-title">{title}</span>
       </figcaption>
+      <p class="tally-lead">Each table of attendees reports what its own agent found; the instructor types the counts here.</p>
       <div class="tally-wrap">
         <table class="tally-table">
           <thead>
@@ -72,6 +77,7 @@ export default function RoomTally({ id, title, checkName, rows, note }: RoomTall
               <th scope="col">What to compare</th>
               <th scope="col" class="tally-room"><i class="key key-reader" />The room's agents</th>
               <th scope="col" class="tally-check"><i class="key key-check" /><code>{checkName}</code></th>
+              {reference && <th scope="col" class="tally-ref">{reference.href ? <a href={reference.href}>{reference.heading}</a> : reference.heading}</th>}
             </tr>
           </thead>
           <tbody>
@@ -90,6 +96,7 @@ export default function RoomTally({ id, title, checkName, rows, note }: RoomTall
                   />
                 </td>
                 <td data-label={checkName}>{r.check}</td>
+                {reference && <td data-label={reference.heading} class="tally-ref">{r.measured ?? "–"}</td>}
               </tr>
             ))}
           </tbody>

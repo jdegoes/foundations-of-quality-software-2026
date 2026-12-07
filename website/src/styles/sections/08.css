@@ -78,6 +78,23 @@ details.sm-rules[open] > summary {
   background: var(--accent-soft);
   outline: 1px solid var(--accent);
 }
+.cs-safe {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  list-style: none;
+}
+.cs-safe li {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--line);
+}
+.cs-safe li.is-ok {
+  border-left-color: var(--good);
+}
+.cs-safe li.is-bad {
+  border-left-color: var(--bad);
+}
 .cs-times,
 .cs-why {
   margin: 0;

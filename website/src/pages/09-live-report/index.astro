@@ -73,11 +73,7 @@ const conceptOptions = [
     <p>You have already seen this happen: in “Run it twice”, the list under the switches shows, for each edge, whether run 2 reads the world or the tape. The code below is how the dial does it.</p>
     <CodePanel views={[{ snippet: "09/edges", region: "edges", label: "The edges" }, { snippet: "09/edges", region: "record", label: "Record" }, { snippet: "09/edges", region: "replay", label: "Replay" }]} />
     <p class="caption">Compare the live, recording, and replay implementations of each interface. The program never changes; only the edges it is given do.</p>
-    <details class="lr-fold">
-      <summary>The same idea in Effect</summary>
-      <p>In Effect, an edge like this is a <em>service</em>: an interface the program asks for by name, such as <code>Rates</code> below. A <em>layer</em> is an implementation you supply for that service when you run the program, so a test can supply a recording or replaying one without changing the program. This section's exercise uses plain functions instead.</p>
-      <CodePanel snippet="09/record-layer" region="record" title="record-layer.ts" />
-    </details>
+    <p class="caption">In Effect, each edge would be a service and the recording a layer around it; <code>effect-4.md</code>, in the workshop folder, shows how. This section's exercise uses plain functions.</p>
   </Beat>
 
   <Beat id="the-tape" title="Find the first incorrect reply" wide>
@@ -88,8 +84,11 @@ const conceptOptions = [
 
   <Beat id="what-travels" title="Remove personal data from a recorded report" wide>
     <p slot="lead">A recorded report may include requests and personal data from several users sharing an app. Remove unnecessary personal data before sharing the report, and set a retention limit. In the report below, the <code>snapshot</code> field is the desk's state at 13:00, where the replay starts, as on the tape above. A log of every request grows without end, so real systems save the whole state now and then, a snapshot, and replay only the requests after the latest one. This desk's replies depend only on the requests and the time each was made, so its tape is short: the <code>at</code> field on each request is the one external input it needs.</p>
-    <WhatTravels client:visible />
-    <p class="caption">Try deleting names, then replacing them with aliases. Aliases keep the replay working, because each person keeps one consistent id.</p>
+    <PredictReveal client:visible prompt="The quickest way to remove personal data is to delete every name from the report. If you do, does the report still replay the desk's replies?" label="Show the report">
+      <p class="reveal-answer"><strong>No.</strong> With the names deleted, a borrow or a reservation no longer says who made it, so the desk cannot rerun it and the replay breaks. Replacing each name with an alias keeps the replay working, because each person keeps one consistent id. Try both below.</p>
+      <WhatTravels client:load />
+    </PredictReveal>
+    <p class="caption">The panel reruns the report through the desk for each choice, and says whether every reply still matches.</p>
   </Beat>
 
   <Beat id="after-the-fix" title="After the fix" >
@@ -97,7 +96,7 @@ const conceptOptions = [
     <ol class="lr-check card">
       <li><span class="lr-n" aria-hidden="true">1</span><div><strong>Tell the person who reported it</strong> what happened and what changed. They took the time to press “Something went wrong” and describe the problem.</div></li>
       <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> That is a decision about people, not code; talk it over below.</div></li>
-      <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed.</div></li>
+      <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed. The “Replay 1–14 on the fixed desk” button above is that test: it reruns the recording and checks that request 14 now gives the rules' reply.</div></li>
     </ol>
     <PredictReveal client:visible mode="discuss" prompt="At request 14, the returned copy of Dune was held for ben, but cy had reserved it first, at 13:15. Ben may already have collected it. Whose hold counts now, and who tells the other person?">
       <div class="lr-recall card">

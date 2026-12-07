@@ -9,6 +9,7 @@ import { PredictButton } from "../../components/PredictReveal.tsx"
 export interface PremiseProps {
   /** Just et al.: real faults studied, and the shares coupled, needing a new operator, and not coupled. */
   faults: number
+  mutants: number
   coupledPct: number
   newOperatorPct: number
   uncoupledPct: number
@@ -22,7 +23,7 @@ export interface PremiseProps {
 
 const STEPS = ["Small changes", "Combined faults", "Limits of mutation testing"] as const
 
-export default function Premise({ faults, coupledPct, newOperatorPct, uncoupledPct, sourceHref, sourceLabel, versionsHtml, couplingLines }: PremiseProps) {
+export default function Premise({ faults, mutants, coupledPct, newOperatorPct, uncoupledPct, sourceHref, sourceLabel, versionsHtml, couplingLines }: PremiseProps) {
   const [step, setStep] = useState(0)
   const [shown, setShown] = useState(false)
   return (
@@ -58,7 +59,7 @@ export default function Premise({ faults, coupledPct, newOperatorPct, uncoupledP
         {step === 2 && (
           <div class="pm-limit">
             <p>
-              Just and colleagues took {faults} real faults from five open-source Java projects. For each one, they asked whether the test that reveals it also kills a mutant the other tests miss. If it does, the fault is <strong>coupled</strong> to that mutant: a suite that kills the mutant would also catch the fault.
+              Just and colleagues took {faults} real faults from five open-source Java projects, and {mutants.toLocaleString("en-US")} mutants. Their first finding supports the method: suites that kill more mutants catch more real faults, and this holds independently of coverage. Then they looked at where it stops. For each fault, they asked whether the test that reveals it also kills a mutant the other tests miss. If it does, the fault is <strong>coupled</strong> to that mutant: a suite that kills the mutant would also catch the fault.
             </p>
             <p>
               They sorted the faults three ways. Some were coupled to the usual mutants: the kinds the mutation tools of the time already made, such as a changed operator or a removed statement. Some were coupled only to a new or stronger kind of mutant: a faulty change that none of the existing operators produced. The rest were coupled to no mutant at all.

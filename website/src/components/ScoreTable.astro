@@ -29,7 +29,7 @@ const rows: ReadonlyArray<Trial> = [trials.types, trials.errors, trials.lint, tr
         {rows.map((t) => (
           <Fragment>
           <tr>
-            <th scope="row">{t.technique}<span class="st-bugs">{t.planted} {t.bugs}.</span><span class="st-bugs">Opus read {t.sees}.</span></th>
+            <th scope="row">{t.technique}<span class="st-bugs">{t.planted} {t.bugs}.</span><span class="st-bugs">Opus read {t.sees}.</span>{t.id === "errors" && <span class="st-bugs">The three reviews made with <code>pnpm trial errors</code>; the first chart above adds a fourth, from an earlier run.</span>}{t.id === "testing" && <span class="st-bugs">Mutation testing breaks the code on purpose to find what a suite misses; section 04 teaches it.</span>}</th>
             <td data-label="Opus found"><a href={sourceHref(t.read.source)}>{t.read.found.join(", ")}</a> <span class="st-of">of {t.planted}</span></td>
             <td data-label="Time per AI review">{range(t.read.seconds, "s")}</td>
             <td data-label="Tokens">{thousands(t.read.tokens)}</td>

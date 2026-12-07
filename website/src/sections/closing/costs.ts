@@ -11,6 +11,7 @@ import {
   telemetryTrials,
   thousands,
   trials,
+  liveReportTrial,
   type Source,
   wholeSuite,
 } from "../../data/trials.ts"
@@ -48,6 +49,8 @@ export interface RungCost {
   readonly ratio?: readonly [number, number]
   /** Who did the AI review, when it was not one Opus review. */
   readonly reviewer?: string
+  /** What the check and the AI reviews found, on the same bugs, where both were counted. */
+  readonly found?: { readonly check: string; readonly review: string }
 }
 
 const secs = (s: readonly [number, number]) => range(s, "s", s[0] < 10 ? 1 : 0)
@@ -57,6 +60,11 @@ const read = (t: { read: { seconds: readonly [number, number]; tokens: readonly 
   text: range(t.read.seconds, "s"),
   tokens: `${thousands(t.read.tokens)} tokens`,
   href: sourceHref(t.read.source),
+  high: t.read.seconds[1],
+})
+const found = (t: { planted: number; check: { found: number }; read: { found: ReadonlyArray<number> } }) => ({
+  check: `${t.check.found} of ${t.planted}`,
+  review: `${t.read.found.join(", ")} of ${t.planted}`,
 })
 
 const tel = telemetryTrials.incidents
@@ -80,13 +88,13 @@ export const costs: ReadonlyArray<RungCost> = [
     rung: 0,
     when: "When a person or agent reviews the code.",
     check: null,
-    untimed: "AI review costs are listed in the comparisons below; human review was not timed.",
+    untimed: `In the comparison experiments, one AI review took ${readingSpan().seconds} and ${readingSpan().tokens}; human review was not timed.`,
     read: null,
   },
-  { rung: 1, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.types.check.seconds, trials.types.check.source), read: read(trials.types), ratio: timed(trials.types), where: FULL },
-  { rung: 2, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.errors.check.seconds, trials.errors.check.source), read: read(trials.errors), ratio: timed(trials.errors), where: FULL },
-  { rung: 3, when: "Before every commit.", check: check(trials.lint.check.name, trials.lint.check.seconds, trials.lint.check.source), read: read(trials.lint), ratio: timed(trials.lint), where: FULL },
-  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing), where: `${FULL}, its whole test suite, including the copy step (the suite alone runs in about ${wholeSuite.seconds.toFixed(1)} s)` },
+  { rung: 1, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.types.check.seconds, trials.types.check.source), read: read(trials.types), ratio: timed(trials.types), found: found(trials.types), where: FULL },
+  { rung: 2, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.errors.check.seconds, trials.errors.check.source), read: read(trials.errors), ratio: timed(trials.errors), found: found(trials.errors), where: FULL },
+  { rung: 3, when: "Before every commit.", check: check(trials.lint.check.name, trials.lint.check.seconds, trials.lint.check.source), read: read(trials.lint), ratio: timed(trials.lint), found: found(trials.lint), where: FULL },
+  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing), found: found(trials.testing), where: `${FULL}, its whole test suite, including the copy step (the suite alone runs in about ${wholeSuite.seconds.toFixed(1)} s)` },
   {
     rung: 5,
     when: "On changed files before completing a task or during review.",
@@ -94,7 +102,7 @@ export const costs: ReadonlyArray<RungCost> = [
     where: "section 04's exercise module",
     read: null,
   },
-  { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties), where: FULL },
+  { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties), found: found(trials.properties), where: FULL },
   {
     rung: 7,
     when: "During investigation; keep reproducing tests in the suite afterward.",
@@ -107,7 +115,7 @@ export const costs: ReadonlyArray<RungCost> = [
     rung: 8,
     when: "On every agent's attempt.",
     check: { what: evalJudges.check.name, text: `about ${evalJudges.check.seconds} s`, tokens: "no tokens", href: sourceHref(evalJudges.source), high: evalJudges.check.seconds },
-    read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
+    read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source), high: evalJudges.read.seconds[1] },
     ratio: ratioOf1(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
     reviewer: "AI reviewer",
     where: "all 7 agent attempts at section 07's cache ticket, judged in one run, on the full polling server",
@@ -124,7 +132,7 @@ export const costs: ReadonlyArray<RungCost> = [
     when: "After a user reports a failure.",
     check: null,
     short: "not timed: used after a user reports a failure",
-    untimed: "Recording and replay costs were not measured separately. The example replays activity from a bug report.",
+    untimed: `Recording and replay costs were not measured. In section 09's experiment, AI reviewers given a recorded report named the bug in ${liveReportTrial.report.right} of ${liveReportTrial.report.of} answers; given only the sentence, in ${liveReportTrial.sentence.right} of ${liveReportTrial.sentence.of}.`,
     read: null,
   },
   {
@@ -132,7 +140,7 @@ export const costs: ReadonlyArray<RungCost> = [
     when: "Collect during operation; analyse the recorded evidence during investigation.",
     check: null,
     short: "not timed: collected while the app runs, read during an investigation",
-    untimed: "Collection and storage costs were not measured. The AI diagnosis timings below use recorded telemetry.",
+    untimed: `Collection and storage costs were not measured. In section 10's experiment, AI diagnosis with recorded telemetry took ${range(tel.with.seconds ?? [0, 0], "s")} per review and named the cause in ${tel.with.right} of ${tel.with.of} reviews; without it, ${range(tel.without.seconds ?? [0, 0], "s")} and ${tel.without.right} of ${tel.without.of}.`,
     read: { what: "AI diagnosis with telemetry", text: range(tel.with.seconds ?? [0, 0], "s"), tokens: `${tel.with.right} of ${tel.with.of} right`, href: sourceHref(tel.source) },
     readWithout: { what: "AI diagnosis without telemetry", text: range(tel.without.seconds ?? [0, 0], "s"), tokens: `${tel.without.right} of ${tel.without.of} right`, href: sourceHref(tel.source) },
   },

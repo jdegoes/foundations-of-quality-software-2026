@@ -120,7 +120,9 @@ html.present .presenter-bar {
    several of them long, and at full width they ran to 180 characters a line. */
 .beat-body > p:not([class]),
 .predict-content > p:not([class]),
-.predict-notes-body > p:not([class]) {
+.predict-content > astro-slot > p:not([class]),
+.predict-notes-body > p:not([class]),
+.predict-notes-body > astro-slot > p:not([class]) {
   max-width: 72ch;
 }
 
@@ -194,8 +196,12 @@ html.present [data-beat][data-current][data-side] .beat-head h2 {
   font-size: var(--step-3);
 }
 
+/* Presenter mode shows beats only. Anything else in the page's main (the hero, the opening's new
+   "Before you start" section, footers) is hidden, so it cannot sit under the current beat and make
+   every beat scroll. */
 html.present .hero,
-html.present .sections {
+html.present .sections,
+html.present #main > :not([data-beat]) {
   display: none;
 }
 
@@ -749,6 +755,17 @@ button.code-problem:hover,
   background: var(--surface);
 }
 
+/* A card placed in the notes (a recall's answer card) would be a box in a box: let the notes
+   panel be its frame. */
+.predict-notes-body > .card,
+.predict-notes-body > astro-slot > .card,
+.predict-notes-body > astro-island > .card {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .predict-notes-tag {
   margin-bottom: var(--space-2);
   color: var(--ink-3);
@@ -809,8 +826,20 @@ button.code-problem:hover,
   color: #f4f3ee;
 }
 
+/* A guess reveal that opens with a plain paragraph led by a bold phrase ("Two of the four. …")
+   is opening with its answer: give it the answer's look, so every reveal on the site answers the
+   same way, whoever wrote the page. Slot content sits inside <astro-slot>. */
+.predict-reveal:not(:has(.predict-discuss)) > .predict-content > astro-slot > p:first-child:not([class]):has(> strong:first-child) {
+  max-width: 72ch;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-1);
+  background: var(--surface-2);
+}
+
 /* Inside a reveal, and in other gap-spaced stacks, the gap already spaces it. */
 .predict-content > .reveal-answer,
+.predict-content > astro-slot > .reveal-answer,
 .beat-body > .reveal-answer {
   margin-block: 0;
 }
@@ -2003,6 +2032,22 @@ input[type="range"] {
   order: 3;
 }
 
+/* A scene with a caption under it. */
+.ex-scene-fig {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+}
+.ex-scene-fig figcaption {
+  color: var(--ink-3);
+  font-size: var(--step--1);
+  text-align: center;
+}
+.ex-note {
+  color: var(--ink-3);
+}
+
 /* One dark panel, one row per command: the command on the left, what it does beside it. */
 .ex-commands {
   display: grid;
@@ -2918,9 +2963,11 @@ input[type="range"] {
 
 /* ---------- 00: precision ladder ---------- */
 
+/* One column per step: the fifth step (ids that name their owner) used to sit alone on a second row. */
 .pl-steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: var(--space-2);
   margin: 0 0 var(--space-4);
   padding: 0;
@@ -3094,6 +3141,11 @@ input[type="range"] {
 @media (max-width: 900px) {
   .pl-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  /* An odd last step takes the whole row instead of sitting alone in a half. */
+  .pl-steps li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .pl-main {
     grid-template-columns: minmax(0, 1fr);
@@ -3301,6 +3353,11 @@ input[type="range"] {
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.strict-more {
+  padding: var(--space-2) var(--space-4);
+  list-style: none;
 }
 
 .strict-closes {
@@ -3922,6 +3979,27 @@ a.section-link:hover {
   margin-top: var(--space-2);
 }
 
+/* 00: Can the type say it? */
+.type-or-test {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 72ch;
+  margin: 0 0 var(--space-4);
+  padding-left: 1.4rem;
+}
+
+/* 00: two code panels side by side */
+.t0-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+@media (max-width: 900px) {
+  .t0-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* A side card on an exercise screen that starts closed. */
 .ex-collapsible summary {
   cursor: pointer;
@@ -3954,6 +4032,14 @@ a.section-link:hover {
 }
 .tally-title {
   font-weight: 650;
+}
+.tally-lead {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.tally-ref {
+  color: var(--ink-2);
 }
 .tally-wrap {
   overflow-x: auto;
@@ -4015,8 +4101,12 @@ a.section-link:hover {
     padding: var(--space-3) 0;
     border-bottom: 1px solid var(--line);
   }
+  /* width: auto: the desktop's 45% row-heading width made each stacked heading wrap a few words
+     per line on a phone. */
   .tally-table th,
+  .tally-table tbody th,
   .tally-table td {
+    width: auto;
     padding: var(--space-1) 0;
     border: 0;
   }

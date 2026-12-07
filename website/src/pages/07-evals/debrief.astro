@@ -31,7 +31,7 @@ import "../../styles/sections/07.css"
       <div class="tile tile-reader">
         <div class="tile-who">Model-based grader: AI reviewers</div>
         <div class="tile-big">{range(evalJudges.read.seconds, "s")}</div>
-        <div class="tile-sub">and about {evalJudges.read.tokens / 1000}k tokens per reviewer. All three refused the {evalJudges.slips} attempts with a mistake, and also refused our reference solution for a real race: a read of the results and a write could overlap. (Our record does not give their verdicts on the other two correct attempts.)</div>
+        <div class="tile-sub">and about {evalJudges.read.tokens / 1000}k tokens per reviewer. All three refused the {evalJudges.slips} attempts with a mistake, and also refused our reference solution for a real race: a read of the results and a write could overlap. Our record does not give their verdicts on the other two correct attempts, so we cannot tell whether the reviewers would also have refused correct code that has no race.</div>
       </div>
       <div class="tile tile-check">
         <div class="tile-who">Code-based grader: the hidden tests</div>

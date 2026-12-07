@@ -10,7 +10,7 @@ import ChartFrame from "../components/charts/ChartFrame.tsx"
 import DotPlot from "../components/charts/DotPlot.tsx"
 import ScoreTable from "../components/ScoreTable.astro"
 import ReadingGap from "../sections/opening/ReadingGap.tsx"
-import RunAgain from "../sections/opening/RunAgain.tsx"
+import ReviewGrid from "../sections/opening/ReviewGrid.astro"
 import LadderList from "../sections/opening/LadderList.astro"
 import { errorsNoFullRead, repeats, sourceHref, thousands, trials, type Trial } from "../data/trials.ts"
 import { words } from "../sections/01/words.ts"
@@ -26,6 +26,8 @@ const tiedRows = scoreRows.filter((t) => t.read.found.some((n) => n === t.plante
 const ratioLow = Math.min(...tiedRows.map((t) => Math.round(t.read.seconds[0] / t.check.seconds[1])))
 const ratioHigh = Math.max(...tiedRows.map((t) => Math.round(t.read.seconds[1] / t.check.seconds[0])))
 const tiedTokens = thousands([Math.min(...tiedRows.map((t) => t.read.tokens[0])), Math.max(...tiedRows.map((t) => t.read.tokens[1]))])
+const reviewMin = Math.min(...scoreRows.map((t) => t.read.seconds[0]))
+const reviewMax = Math.max(...scoreRows.map((t) => t.read.seconds[1]))
 const tiedNames = tiedRows.map((t) => t.technique.toLowerCase()).join(", ")
 const missedNames = scoreRows.filter((t) => !tiedRows.includes(t)).map((t) => t.technique.toLowerCase()).join(" and ")
 const tiedCheck = `${Math.min(...tiedRows.map((t) => t.check.seconds[0])).toFixed(1)} to ${Math.max(...tiedRows.map((t) => t.check.seconds[1])).toFixed(1)} seconds`
@@ -50,7 +52,7 @@ const tiedRead = `${Math.min(...tiedRows.map((t) => t.read.seconds[0]))} to ${Ma
     <Beat id="reading-gap" title="Agents write faster than people read" wide>
       <p slot="lead">This is why anyone reaches for AI review at all. If agents produce code faster than people can review it, unreviewed code piles up. Use this model to compare how fast code is produced with how fast your team can read it.</p>
       <ReadingGap client:visible />
-      <p class="caption">Set the code-production and review rates to your team's estimates and watch how much code remains unreviewed by the end of the day. If people cannot keep up, the obvious next step is to have an AI do the reviewing. The rest of this page asks how well that works.</p>
+      <p class="caption">Set the code-production and review rates to your team's estimates and watch how much code remains unreviewed by the end of the day. If people cannot keep up, the obvious next step is to have an AI do the reviewing. Speed is not its problem: in the experiments below, one {trials.errors.read.who} review read the whole 4,500-line server in {reviewMin} to {reviewMax} seconds. The rest of this page asks whether it finds the same bugs every time, and what it costs.</p>
     </Beat>
 
     <Beat id="coin-toss" title="Does AI review find the same bugs each time?" kicker="Try it">
@@ -58,34 +60,31 @@ const tiedRead = `${Math.min(...tiedRows.map((t) => t.read.seconds[0]))} to ${Ma
       <p>We also ran <code>{e.check.name}</code>, {e.check.about}, on the same code. In this server, each function's type lists the failures it can produce, and the compiler refuses code that leaves one of them unhandled, so <code>{e.check.name}</code> can detect these mistakes without running anything. Section 01 teaches how.</p>
       <PredictReveal client:visible prompt={`${e.who} reviews the same code four times. Does it find all ${e.planted} bugs every time? If not, how many does it find in each review?`} label="Show the review results">
         <p class="reveal-answer"><strong>No.</strong> {e.who} found {e.reads.join(", ")} of the {e.planted} bugs in its {words(e.reads.length)} reviews: never all {e.planted}, and not the same number each time. {Words(errorsNoFullRead.foundByAll)} of the bugs were found in every review, {words(errorsNoFullRead.foundByHalf)} in half of them, and {words(errorsNoFullRead.foundByNone)} in none. <code>{e.check.name}</code> reported all {e.check.found} on every run.</p>
-        <p>Press each button a few times. Each press of Review shows the next of the {words(e.reads.length)} recorded reviews, with the bugs it found by number; each press of Check runs the check again.</p>
-        <RunAgain client:visible who={e.who} planted={e.planted} reviews={errorsNoFullRead.byReview} checkName={e.check.name} checkFound={e.check.found} />
-        <p>The same held in a second, larger experiment: {r.planted} regressions (small changes that each break something that used to work), written by an agent that had never seen the server's tests, and reviewed by three sets of {words(r.reviewsPerDot)} fresh {r.who} reviews, with the server's test suite run once on each regression. A suite catches a regression when at least one of its tests fails on it.</p>
         <ChartFrame
           kind="measured"
-          title="Two experiments: how much the AI's count varies from one review to the next, and the check's does not"
+          title={`Which of the ${e.planted} error-handling bugs each ${e.who} review found, by bug number`}
           sources={[
             { label: "the four reviews of the five error-handling bugs", href: sourceHref(e.readSource) },
             { label: "which bugs each review found", href: sourceHref(errorsNoFullRead.source) },
-            { label: "the twenty regressions, and how the suite was built", href: sourceHref(r.readSource) },
           ]}
         >
-          <div class="spread-pair">
-            <DotPlot
-              label={`Bugs found per ${e.who} review, out of ${e.planted}`}
-              rows={[
-                { label: `Error-handling bugs: ${e.who}, ${e.reads.length} separate reviews`, dots: e.reads, domain: [0, e.planted], summary: `${e.reads.join(", ")} of ${e.planted}`, check: { value: e.check.found, label: `${e.check.name}: ${e.check.found}, every run` } },
-              ]}
-            />
-            <DotPlot
-              label={`Regressions found per set of ${r.reviewsPerDot} ${r.who} reviews, out of ${r.planted}`}
-              rows={[
-                { label: `Regressions: ${r.who}, ${r.perDot}`, dots: r.reads, dotLabel: "Set of reviews", domain: [0, r.planted], summary: `${r.reads.join(", ")} of ${r.planted}`, check: { value: r.check.found, label: `the test suite: ${r.check.found}` } },
-              ]}
-            />
-          </div>
+          <ReviewGrid who={e.who} planted={e.planted} reviews={errorsNoFullRead.byReview} checkName={e.check.name} checkFound={e.check.found} />
         </ChartFrame>
-        <p class="caption">Each orange dot is one {e.who} review (on the left) or the total of one set of {words(r.reviewsPerDot)} reviews (on the right); dots at the same number stack. Each blue ring is the automated check, which runs the same fixed checks every time. {Words(e.withKit)} of the error-handling reviews were made with <code>pnpm trial errors</code>, a command in the workshop folder that makes a copy of the full polling server with the same five bugs, for you to give to your own agent; the fourth came from an earlier run of the same experiment. How the test suite was built for the regressions, and two tests added after it was measured, is on the sources page.</p>
+        <p class="caption">Each row is one fresh {e.who} review; a tick means it found that bug. The bugs are numbered only, not described, because you can run this experiment yourself: {words(e.withKit)} of the reviews were made with <code>pnpm trial errors</code>, a command in the workshop folder that makes a copy of the full polling server with the same five bugs, for you to give to your own agent; the first came from an earlier run of the same experiment. The last row is <code>{e.check.name}</code>, which gives the same answer on every run.</p>
+        <p>A second, larger experiment showed the same variation. It used {r.planted} regressions, small changes that each break something that used to work, written by an agent that had never seen the server's tests. Each set of reviews split the {r.planted} among {words(r.reviewsPerDot)} fresh {r.who} reviews, {words(r.regressionsPerReview)} each; we ran three sets, and a dot is the number one set found together. The check was the server's improved test suite: its original tests, plus tests that mutation testing added (section 04 explains how), run once on each regression. A suite catches a regression when at least one of its tests fails on it.</p>
+        <ChartFrame
+          kind="measured"
+          title={`Regressions found, out of ${r.planted}: three sets of ${words(r.reviewsPerDot)} ${r.who} reviews, and the improved test suite`}
+          sources={[{ label: "the twenty regressions, and how the suite was built", href: sourceHref(r.readSource) }]}
+        >
+          <DotPlot
+            label={`Regressions found per set of ${r.reviewsPerDot} ${r.who} reviews, out of ${r.planted}`}
+            rows={[
+              { label: `${r.who}, three sets of ${words(r.reviewsPerDot)} reviews`, dots: r.reads, dotLabel: "Set of reviews", domain: [0, r.planted], summary: `${r.reads.join(", ")} of ${r.planted}`, check: { value: r.check.found, label: `improved test suite: ${r.check.found}` } },
+            ]}
+          />
+        </ChartFrame>
+        <p class="caption">Each orange dot is one set of reviews; the blue ring is the improved test suite. It did not catch all {r.planted}, but it gives the same {r.check.found} on every run. Two tests added after it was measured are explained on the sources page.</p>
       </PredictReveal>
     </Beat>
 

@@ -2,11 +2,9 @@
 import { url } from "../../lib/url.ts"
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Beat from "../../components/Beat.astro"
-import CodePanel from "../../components/CodePanel.astro"
 import PredictReveal from "../../components/PredictReveal.tsx"
 import ConceptQuestion from "../../components/ConceptQuestion.tsx"
 import SilentBugs from "../../sections/01/SilentBugs.astro"
-import TwoLanes from "../../sections/01/TwoLanes.tsx"
 import SortErrors, { type ErrorCard } from "../../sections/01/SortErrors.tsx"
 import ErrorModels, { type ModelRow } from "../../sections/01/ErrorModels.tsx"
 import ErrorUnion, { type UnionView } from "../../sections/01/ErrorUnion.tsx"
@@ -30,15 +28,15 @@ const cards: ErrorCard[] = [
   { id: "oom", label: "Out of memory", answer: "defect", why: "Nothing near the failure can fix it." },
   { id: "index", label: "Index out of bounds", answer: "defect", why: "The code that computed the index has a bug." },
   { id: "email", label: "Invalid email", answer: null, why: "Expected when a person typed it. A defect when it comes from your own database, which should only hold valid ones." },
-  { id: "timeout", label: "Network timeout", answer: null, why: "Expected for a caller that can retry. A defect for a layer that knows retrying cannot help." },
+  { id: "timeout", label: "Network timeout", answer: null, why: "Expected while someone up the chain can act on it: the caller retries, or the customer tries later or pays another way. A defect only when nobody can, such as a timeout from a service your own code must always reach." },
   { id: "null", label: "Null dereference", answer: "defect", why: "A bug. No caller can answer it." },
   { id: "assert", label: "Assertion failed", answer: "defect", why: "The code broke a rule it set for itself." },
   { id: "declined", label: "Card declined", answer: "expected", why: "The buyer can try another card." },
 ]
 
 // Languages
-// Four contrasting rows: forced (Java), warns (Rust), one channel (TypeScript), and Effect.
-const keep = ["java", "rust", "typescript", "effect"]
+// Two rows: plain TypeScript's one channel, and Effect's two. Java is named in the lead.
+const keep = ["typescript", "effect"]
 const rows: ModelRow[] = keep.map((id) => errorModels.find((m) => m.id === id)!).map((m) => ({
   id: m.id,
   language: m.language,
@@ -105,24 +103,17 @@ const readE = await highlight(slice("01/read-e", "signatures").code)
     <p class="caption">Compare what each program reports with what actually happened. One catches too much, the other too little.</p>
   </Beat>
 
-  <Beat id="reading-effect" title="Reading Effect code" wide>
-    <p slot="lead">The rest of this section uses Effect, the TypeScript library the polling app is written in. An Effect is a description of work that has not run yet; its type says what it produces and how it can fail. These are the only names you need to read the examples. Three more, with code, are at the end of the page.</p>
-    <dl class="effect-read">
-      <div><dt><code>Effect.Effect&lt;A, E&gt;</code></dt><dd>Work that succeeds with a value of type <code>A</code> or fails with an expected error of type <code>E</code>. <code>Effect.Effect&lt;Quote&gt;</code>, with no <code>E</code>, cannot fail with an expected error.</dd></div>
-      <div><dt><code>Effect.succeed(x)</code> and <code>Effect.fail(e)</code></dt><dd>An Effect that succeeds with <code>x</code>, and one that fails with the expected error <code>e</code>, which goes into <code>E</code>.</dd></div>
-      <div><dt><code>Effect.sync(() =&gt; …)</code></dt><dd>Runs a plain function. If the function throws, that is a defect (a programming fault, not a failure the caller is expected to handle; the next part explains), so it stays out of <code>E</code>.</dd></div>
-      <div><dt><code>Data.TaggedError("Name")</code></dt><dd>Defines an error class whose tag is <code>Name</code>. <code>catchTag</code> matches on that tag.</dd></div>
-      <div><dt><code>x.pipe(f, g)</code></dt><dd>Applies <code>f</code> to <code>x</code>, then <code>g</code> to the result. Handlers are added this way.</dd></div>
-      <div><dt><code>Effect.catchTag("Name", handler)</code></dt><dd>Handles the expected error whose tag is <code>Name</code>, and removes it from <code>E</code>.</dd></div>
-      <div><dt><code>Effect.orDie</code></dt><dd>Turns every expected error left in <code>E</code> into a defect, so <code>E</code> becomes empty.</dd></div>
-      <div><dt><code>Effect.gen(function* () {"{ … }"})</code></dt><dd>Runs steps in order. Inside it, <code>yield* x</code> runs the Effect <code>x</code> and gives its result.</dd></div>
+  <Beat id="two-lanes" title="Two kinds of failure, and where each stops" wide>
+    <p slot="lead">The rest of this section uses Effect, the TypeScript library the polling app is written in. In a shop written with it, a sold-out item is an expected failure, and a programming fault is a defect. Effect sends the two kinds through different channels; expected errors go through <code>E</code>, its error channel. The shop has four layers, from the inside out: the domain, the services, the HTTP handler and the process edge. Play three runs and compare where each failure stops, what the user sees and what the logs say.</p>
+    <dl class="lanes-defs">
+      <div><dt>Expected error</dt><dd>A failure the caller can respond to, such as <code>OutOfStock</code>. It is in the Effect error type <code>E</code>.</dd></div>
+      <div><dt>Defect</dt><dd>A programming fault, such as a <code>TypeError</code> from reading a price table that returned null, or an environmental failure that this operation cannot recover from. It is outside <code>E</code>.</dd></div>
+      <div><dt><code>catchTag</code> and <code>catchTags</code></dt><dd>Effect's handlers for named expected errors, one or several. Here the services layer and the HTTP handler use them.</dd></div>
+      <div><dt><code>catchCause</code></dt><dd>A catch-all: it catches every failure, expected errors and defects alike (Effect calls the record of a failure its cause).</dd></div>
+      <div><dt>Process edge</dt><dd>The outermost code of the program, which logs anything that reaches it and reports an error.</dd></div>
     </dl>
-  </Beat>
-
-  <Beat id="two-lanes" title="Two kinds of failure, two channels" wide>
-    <p slot="lead">In a shop, a sold-out item is an expected failure that checkout can handle. A programming fault needs to reach the process edge, the outermost handler, for logging and an error response. Effect sends the two kinds through different channels: expected errors through <code>E</code>, its error channel, and defects through a separate channel that typed handlers do not see. Send both failures through this diagram and compare their routes.</p>
-    <TwoLanes client:visible />
-    <p class="caption">Send an expected failure, then a defect. This scripted diagram shows which handlers process each failure; it does not execute a shop server.</p>
+    <DefectEdge client:visible />
+    <p class="caption">Play the three runs in order. The third is the catch-all from the start of this section, moved into the services layer.</p>
   </Beat>
 
   <Beat id="sort-the-errors" title="Sort the errors" kicker="Try it" wide>
@@ -131,10 +122,23 @@ const readE = await highlight(slice("01/read-e", "signatures").code)
     <p class="caption">Sort every card, then check.</p>
   </Beat>
 
-  <Beat id="languages" title="How other languages split them" wide>
-    <p slot="lead">Most languages give the two kinds different mechanisms, and some make you handle the expected kind. Plain TypeScript has one mechanism for both. Four rows show the range: Java makes you handle expected errors, Rust warns you, TypeScript does neither, and Effect adds the missing channel to TypeScript.</p>
+  <Beat id="languages" title="One channel, or two" wide>
+    <p slot="lead">Plain TypeScript has one mechanism for both kinds: anything can throw, and no signature says what. Java's checked exceptions are the familiar alternative, where the compiler makes you handle the declared kind. Effect gives TypeScript the same second channel.</p>
     <ErrorModels rows={rows} sourcesHref={url("/sources/#language-documentation")} />
-    <p class="caption">Effect represents expected failures in its error type, so TypeScript can check which remain unhandled, as Java's compiler does for checked exceptions.</p>
+  </Beat>
+
+  <Beat id="reading-effect" title="Reading Effect code" wide>
+    <p slot="lead">The next examples are Effect code. An Effect is a description of work that has not run yet; its type says what it produces and how it can fail. These names are all you need to read them.</p>
+    <dl class="effect-read">
+      <div><dt><code>Effect.Effect&lt;A, E&gt;</code></dt><dd>Work that succeeds with a value of type <code>A</code> or fails with an expected error of type <code>E</code>. <code>Effect.Effect&lt;Quote&gt;</code>, with no <code>E</code>, cannot fail with an expected error.</dd></div>
+      <div><dt><code>Effect.succeed(x)</code> and <code>Effect.fail(e)</code></dt><dd>An Effect that succeeds with <code>x</code>, and one that fails with the expected error <code>e</code>, which goes into <code>E</code>.</dd></div>
+      <div><dt><code>Effect.sync(() =&gt; …)</code></dt><dd>Runs a plain function. If the function throws, that is a defect, so it stays out of <code>E</code>.</dd></div>
+      <div><dt><code>Data.TaggedError("Name")</code></dt><dd>Defines an error class whose tag is <code>Name</code>. <code>catchTag</code> matches on that tag.</dd></div>
+      <div><dt><code>x.pipe(f, g)</code></dt><dd>Applies <code>f</code> to <code>x</code>, then <code>g</code> to the result. Handlers are added this way.</dd></div>
+      <div><dt><code>Effect.catchTag("Name", handler)</code></dt><dd>Handles the expected error whose tag is <code>Name</code>, and removes it from <code>E</code>.</dd></div>
+      <div><dt><code>Effect.orDie</code></dt><dd>Turns every expected error left in <code>E</code> into a defect, so <code>E</code> becomes empty.</dd></div>
+      <div><dt><code>Effect.gen(function* () {"{ … }"})</code></dt><dd>Runs steps in order. Inside it, <code>yield* x</code> runs the Effect <code>x</code> and gives its result.</dd></div>
+    </dl>
   </Beat>
 
   <Beat id="error-union" title="The compiler tracks the union" kicker="Try it" wide>
@@ -147,14 +151,14 @@ const readE = await highlight(slice("01/read-e", "signatures").code)
     <p slot="lead">With <code>E</code> in the type, a signature tells you which expected errors a caller must handle, before you read the body. Three declarations, each a function that returns an Effect:</p>
     <div class="read-e" set:html={readE} />
     <PredictReveal client:visible prompt="For each function, which expected errors must a caller handle? And which one can fail only with a defect?" label="Show the answer">
-      <p class="reveal-answer">Read <code>E</code>, the second type argument. <code>loadConfig</code>'s caller must handle <code>ConfigMissing</code>. <code>readText</code>'s caller must handle two errors, <code>FileNotFound</code> and <code>PermissionDenied</code>, the union in its <code>E</code>. <code>quote</code> has no <code>E</code>: it cannot fail with an expected error, so anything that goes wrong inside it is a defect, and a caller has nothing to handle.</p>
+      <p class="reveal-answer"><code>loadConfig</code>: <code>ConfigMissing</code>. <code>readText</code>: <code>FileNotFound</code> and <code>PermissionDenied</code>, the union in its <code>E</code>. <code>quote</code>: nothing; it can fail only with a defect. You read each one from <code>E</code>, the second type argument: <code>quote</code> has no <code>E</code>, so anything that goes wrong inside it is a defect, and a caller has nothing to handle.</p>
     </PredictReveal>
   </Beat>
 
   <Beat id="layers" title="The same error at different layers" kicker="Try it" wide>
     <p slot="lead">Consider a server that cannot start without its configuration file. A missing file can mean different things to <code>readFile</code>, <code>loadConfig</code>, and <code>startServer</code>; select each function to see what it knows.</p>
     <SameError client:visible layers={layers} readHtml={readHtml} domainHtml={domainHtml} defectHtml={defectHtml} />
-    <p class="caption">Select <code>loadConfig</code> and compare the two conversions. Which one gives <code>startServer</code>, and through it the person running the server, enough information to create the missing file? This settles the "File not found" card from the sort: expected, at the layer that knows what the file is.</p>
+    <p class="caption">Select <code>loadConfig</code> and compare the two conversions. Which one gives <code>startServer</code>, and through it the person running the server, enough information to create the missing file? Decide before you open the second conversion.</p>
   </Beat>
 
   <Beat id="concept-question" title="A timeout after three retries" kicker="Vote">
@@ -165,35 +169,8 @@ const readE = await highlight(slice("01/read-e", "signatures").code)
       question="What should the checkout service turn NetworkTimeout into?"
       options={options}
       answer="b"
-      why="B. The customer can act on it, by trying later or paying another way, so it stays an expected error; and checkout is the layer that knows a timeout here means the payment is unavailable. A leaks a network detail that the HTTP handler cannot turn into a useful answer. C: chargeCard has already retried three times, so a fourth try only makes the customer wait longer. D reports something the customer can act on as a crash with a stack trace."
+      why="B. As the sort's Network timeout card said, a timeout stays expected while someone up the chain can act on it. Retrying no longer helps, but the customer can still try later or pay another way, so it stays expected; and checkout, the layer that knows what the timeout means here, names it PaymentUnavailable. A leaks a network detail that the HTTP handler cannot turn into a useful answer. C: chargeCard has already retried three times, so a fourth try only makes the customer wait longer. D reports something the customer can act on as a crash with a stack trace."
     />
-  </Beat>
-
-  <Beat id="defects-at-the-edge" title="Catch defects at the edge, and only there" wide>
-    <p slot="lead">A shop has four layers, from the inside out: the domain, the services, the HTTP handler and the process edge. In the domain, a price table returns null, so reading a price from it throws a <code>TypeError</code>: a defect. The services layer and the HTTP handler have typed error handlers for expected errors. Play two versions of this shop: one where only the process edge catches defects, and one with a catch-all in the services layer (<code>catchCause</code>, which catches every failure, expected errors and defects alike). Compare what the user sees with what the logs say.</p>
-    <DefectEdge client:visible />
-    <p class="caption">Play both runs, and compare what the user sees with what the logs say.</p>
-  </Beat>
-
-  <Beat id="vocabulary" title="Three more words in Effect" kicker="Reference" wide>
-    <p slot="lead">The names in "Reading Effect code", at the start of this section, cover the examples. The exercise also uses these three. Together with that list, they are the whole vocabulary the exercise needs.</p>
-    <div class="vocab">
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Effect.die</code></p>
-        <p class="vocab-def">Creates a defect, outside <code>E</code>, where <code>Effect.fail</code> creates an expected failure in it.</p>
-        <CodePanel snippet="01/vocabulary" region="fail-die" title="shop.ts" static />
-      </div>
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Effect.catchTags</code></p>
-        <p class="vocab-def">Handles several tags at once.</p>
-        <CodePanel snippet="01/vocabulary" region="catch-tags" title="shop.ts" static />
-      </div>
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Cause</code></p>
-        <p class="vocab-def">Describes expected errors, defects, and interruptions (work cancelled before it finished, such as a request whose client disconnected; this workshop does not use them). The outer request or process handler can inspect it when reporting a failure.</p>
-        <CodePanel snippet="01/vocabulary" region="cause" title="shop.ts" static />
-      </div>
-    </div>
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise">

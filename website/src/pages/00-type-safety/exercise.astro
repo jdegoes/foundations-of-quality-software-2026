@@ -55,7 +55,13 @@ import { url } from "../../lib/url.ts"
 type OrderId = Brand.Branded<number, "OrderId">
 const OrderId = Brand.nominal<OrderId>()
 const id: OrderId = OrderId(7) // still the number 7 at run time`}</code></pre>
-      <p>This example uses orders, not the exercise's ids. For a brand that names its owner, with a type parameter and <code>NoInfer</code>, see the fifth type in <a href={url("/00-type-safety/#precision")}>"Say more in the type"</a>.</p>
+      <p>This example uses orders, not the exercise's ids.</p>
+      <p>A brand that names its owner, from the fifth type in <a href={url("/00-type-safety/#precision")}>"Say more in the type"</a>, where each ticket belongs to a queue: the queue's name is a type parameter inside the reply's brand, and <code>NoInfer</code> takes it from the ticket alone.</p>
+      <pre class="ex-snippet"><code>{`type ReplyId<Queue extends string = string> =
+  string & { readonly [brand]: \`ReplyId of \${Queue}\` }
+
+declare function reopenWith<Queue extends string>(
+  ticket: Ticket<Queue>, reply: ReplyId<NoInfer<Queue>>): Ticket<Queue>`}</code></pre>
     </div>
   </ExerciseScreen>
 </SectionLayout>

@@ -1,6 +1,7 @@
-// Where to catch defects. Concentric layers of a server; a defect starts in the middle and moves
-// out. Run 1: typed handlers cannot touch it, and the edge logs it and answers 500. Run 2: a
-// catch-all in the services layer swallows it, and the request "succeeds". A scripted simulation.
+// Two kinds of failure, and where each stops. Concentric layers of a server; a failure starts in the
+// middle and moves out. Run 1: an expected error stops at the typed handler that names it. Run 2: a
+// defect passes every typed handler, and the edge logs it and answers 500. Run 3: a catch-all in the
+// services layer swallows the defect, and the request "succeeds". A scripted simulation.
 import { useEffect, useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
@@ -15,6 +16,17 @@ interface Step {
 }
 
 const runs = {
+  expected: {
+    label: "An expected failure",
+    prompt: "reserve() in the domain fails with OutOfStock, an expected error in E. The services layer has catchTag(\"OutOfStock\"). Where does it stop?",
+    steps: [
+      { ring: 0, text: "domain: reserve() fails with OutOfStock, in E.", tone: "err" },
+      { ring: 1, text: "services: catchTag(\"OutOfStock\") matches it and answers \"Sold out.\"", tone: "ok" },
+    ],
+    outcome: "It stops at the services layer: the handler that names it answers, and the request goes on. Nothing reaches the edge.",
+    caughtAt: 1,
+    good: true,
+  },
   edge: {
     label: "Catch at the edge",
     prompt: "The services layer has catchTag handlers. Does the defect get past them?",
@@ -24,7 +36,9 @@ const runs = {
       { ring: 2, text: "HTTP handler: catchTags({ ... }) does not match it either.", tone: "muted" },
       { ring: 3, text: "edge: defect logged with its stack trace. Response: 500.", tone: "ok" },
     ],
-    outcome: "Logged once, with the stack. The user sees an error, and someone can fix the table.",
+    outcome: "Yes: it passes the services' and the HTTP handler's typed handlers, and the edge logs it once, with the stack. The user sees an error, and someone can fix the table.",
+    caughtAt: 3,
+    good: true,
   },
   sandbox: {
     label: "Catch-all in the middle",
@@ -36,15 +50,17 @@ const runs = {
       { ring: 3, text: "edge: response 200, an empty cart. Nothing logged.", tone: "muted" },
     ],
     outcome: "The request succeeds, the cart is empty, and no log line says why.",
+    caughtAt: 1,
+    good: false,
   },
-} as const satisfies Record<string, { label: string; prompt: string; steps: ReadonlyArray<Step>; outcome: string }>
+} as const satisfies Record<string, { label: string; prompt: string; steps: ReadonlyArray<Step>; outcome: string; caughtAt: number; good: boolean }>
 
 type RunId = keyof typeof runs
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default function DefectEdge() {
-  const [run, setRun] = useState<RunId>("edge")
+  const [run, setRun] = useState<RunId>("expected")
   const [shown, setShown] = useState(0)
   const [playing, setPlaying] = useState(false)
   const steps = runs[run].steps
@@ -60,7 +76,8 @@ export default function DefectEdge() {
   }, [playing, shown, steps.length])
 
   const current = shown > 0 ? steps[shown - 1] : undefined
-  const caughtAt = run === "edge" ? 3 : 1
+  const caughtAt = runs[run].caughtAt
+  const good = runs[run].good
   const finished = shown >= steps.length
   const pick = (id: RunId) => {
     setRun(id)
@@ -85,14 +102,14 @@ export default function DefectEdge() {
             const lit = current?.ring === i
             const catches = finished && i === caughtAt
             return (
-              <g key={name} class={`edge-ring ${lit ? "is-lit" : ""} ${catches ? (run === "edge" ? "is-good" : "is-bad") : ""}`}>
+              <g key={name} class={`edge-ring ${lit ? "is-lit" : ""} ${catches ? (good ? "is-good" : "is-bad") : ""}`}>
                 <circle cx="160" cy="160" r={r} />
                 <text x="160" y={160 - r + 16} text-anchor="middle">{name}</text>
               </g>
             )
           })}
           {current && (
-            <circle class={`edge-dot ${run === "sandbox" && shown > 1 ? "is-swallowed" : ""}`} cx={160 + 40 + Math.min(current.ring, run === "sandbox" ? 1 : 3) * 36 - 18} cy="160" r="9" />
+            <circle class={`edge-dot ${run === "sandbox" && shown > 1 ? "is-swallowed" : ""}`} cx={160 + 40 + Math.min(current.ring, run === "edge" ? 3 : 1) * 36 - 18} cy="160" r="9" />
           )}
         </svg>
         <div class="edge-log">
@@ -103,8 +120,8 @@ export default function DefectEdge() {
             {shown === 0 && <span class="run-line tone-muted">Not run yet</span>}
           </pre></div>
           {finished && (
-            <p class={`edge-outcome ${run === "edge" ? "is-good" : "is-bad"}`}>
-              <Icon name={run === "edge" ? "check" : "cross"} />
+            <p class={`edge-outcome ${good ? "is-good" : "is-bad"}`}>
+              <Icon name={good ? "check" : "cross"} />
               {runs[run].outcome}
             </p>
           )}

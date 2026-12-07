@@ -8,6 +8,7 @@ import PageNav from "../components/PageNav.astro"
 import PickYourRungs from "../sections/closing/PickYourRungs.tsx"
 import FullLadder from "../sections/closing/FullLadder.astro"
 import LadderPicture from "../sections/closing/LadderPicture.astro"
+import TableGate from "../sections/closing/TableGate.tsx"
 import PredictReveal from "../components/PredictReveal.tsx"
 import { rungs } from "../data/ladder.ts"
 import { judgeRatio, opusRatioSpan } from "../sections/closing/costs.ts"
@@ -35,9 +36,9 @@ const k = (n: number) => n.toLocaleString("en-US")
     </header>
 
     <Beat id="which-check" title="Which check catches it?" kicker="Try it" wide>
-      <p slot="lead">Each kind of defect below has one check built to catch it; other checks may catch some cases. The first column, Reading, is a person or an AI agent reading the code. After it, the columns run in ladder order (the order of the opening's “What catches what” rungs, which is also the order of the sections). Broadly, the first checks run in about a second with no model tokens, and the later ones take longer or need someone to investigate. Each answer shows the measured cost of the checks involved and the code each was timed on. Choose a defect, click the column of the check you think is built for it, then press Show it to compare your answer with the workshop's recommendation.</p>
+      <p slot="lead">Each kind of defect below has one check built to catch it; other checks may catch some cases. The first column, Reading, is a person or an AI agent reading the code. After it, the columns run in ladder order (the order of the opening's “What catches what” rungs, which is also the order of the sections). Broadly, the first checks run in about a second with no model tokens, and the later ones take longer or need someone to investigate. Each answer shows the measured cost of the checks involved and the code each was timed on. Choose a defect, click the column of the check you think is built for it, then press Show it to compare your answer with the workshop's recommendation. Answer every row before you scroll: the ladder at the bottom of the page is the answer key, and it stays closed until the table is done.</p>
       <PickYourRungs client:visible />
-      <p class="caption">The suggested checks reflect this workshop's judgement about each problem. The cost table below links to the measurements; code review remains useful for problems your checks do not cover.</p>
+      <p class="caption">The suggested checks reflect this workshop's judgement about each problem. “What catches what, with costs”, below, links to the measurements; code review remains useful for problems your checks do not cover.</p>
     </Beat>
 
     <Beat id="full-ladder" title="What catches what, with costs" kicker="Reference" wide>
@@ -50,8 +51,11 @@ const k = (n: number) => n.toLocaleString("en-US")
     </Beat>
 
     <Beat id="the-ladder" title="The whole ladder, with costs" kicker="Summary" wide>
-      <p slot="lead">The day as one picture. Each rung is a check, in the order you met them, labelled with the kind of defect it is built for, what one run costs, and what it takes to write. Click a rung to go back to its section.</p>
-      <LadderPicture />
+      <p slot="lead">The day as one picture. Each rung is a check, in the order you met them, labelled with the kind of defect it is built for, what one run costs, and what it takes to write. Where the authors also timed an AI review on the same bugs, the rung shows what each found and how long each took. Click a rung to go back to its section.</p>
+      <TableGate client:visible>
+        <LadderPicture />
+      </TableGate>
+      <PredictReveal client:visible mode="discuss" prompt="Pick one rung your team does not have. What would it cost to write, and how many AI or human reviews would it replace in a month?" />
       <p class="caption"><a href={url("/")}>The opening</a> · <a href={url("/sources/")}>Where every number comes from</a></p>
     </Beat>
     <footer class="closing-foot"><PageNav href={url("/closing/")} /></footer>

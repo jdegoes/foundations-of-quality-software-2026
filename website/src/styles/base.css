@@ -103,6 +103,23 @@ samp {
   white-space: nowrap;
 }
 
+/* Drop-downs look like the site's text fields, with a drawn chevron, instead of the system's own
+   control (which ignored the theme's surfaces in some browsers). */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.2rem !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.1rem) 52%,
+    calc(100% - 0.8rem) 52%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
 /* On a phone, a long inline snippet may wrap at its spaces rather than widen the page. */
 @media (max-width: 560px) {
   :not(pre) > code {
@@ -178,6 +195,18 @@ svg {
   white-space: nowrap;
   cursor: pointer;
   transition: background 120ms var(--ease), border-color 120ms var(--ease), color 120ms var(--ease), transform 120ms var(--ease);
+}
+
+/* On a phone a long label ("Run the version that generates …") wraps inside its button instead
+   of running out of it. Short labels are unchanged. */
+@media (max-width: 560px) {
+  .btn {
+    max-width: 100%;
+    padding-block: 0.45rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 .btn:hover:not(:disabled) {

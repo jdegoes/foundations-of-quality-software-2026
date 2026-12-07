@@ -1,13 +1,9 @@
-// The shop from "An attack is a test that fails", for the claim-to-attack widget, which runs the
-// attendee's attacks in the browser. It must behave exactly like the original in
-// src/snippets/06/attack.ts; the 06 page checks that against the snippet's captured output at
-// build time and fails the build if they differ.
-export interface Shop {
-  readonly shipping: (subtotalCents: number) => number
-  readonly accepts: (items: number) => boolean
-}
-
-export const original: Shop = {
-  shipping: (subtotalCents) => (subtotalCents > 5000 ? 0 : 499),
-  accepts: (items) => items <= 10,
+// The coupon rule for the claim-to-attack widget, which runs the attendee's attacks in the browser.
+// The rules: SAVE10 takes 10% off an order of $20.00 or more; a code counts once per order, however
+// often it is entered; any other code gives nothing. This implementation breaks two of them on
+// purpose: these are the teaching example's own mistakes, for the attacks to find.
+export const discountCents = (subtotalCents: number, codes: ReadonlyArray<string>): number => {
+  let off = 0
+  for (const code of codes) if (code === "SAVE10") off += Math.round(subtotalCents / 10)
+  return Math.min(off, subtotalCents)
 }

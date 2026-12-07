@@ -20,9 +20,11 @@ export interface CompilesWrongProps {
   tscCount: number
   /** What `node` printed. */
   output: ReadonlyArray<string>
+  /** What each rule checks, by rule name, shown beside its message after the run. */
+  notes?: Readonly<Record<string, string>>
 }
 
-export default function CompilesWrong({ fileName, parts, tscCount, output }: CompilesWrongProps) {
+export default function CompilesWrong({ fileName, parts, tscCount, output, notes = {} }: CompilesWrongProps) {
   const lint = parts.flatMap((p) => p.lint.map((d) => ({ ...d, where: p.name })))
   const [ran, setRan] = useState(false)
   return (
@@ -68,6 +70,7 @@ export default function CompilesWrong({ fileName, parts, tscCount, output }: Com
                     <span class="code-problem-code">{d.code}</span>
                     <span class="code-problem-msg">{d.message.split("\n")[0]}</span>
                   </span>
+                  {notes[d.code.replace(/^.*\//, "")] && <span class="cw-rule-note">The rule: {notes[d.code.replace(/^.*\//, "")]}</span>}
                 </li>
               ))}
             </ol>

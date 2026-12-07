@@ -3,14 +3,18 @@ import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
 import RoomTally from "../../components/RoomTally.tsx"
 import { liveReportTrial as t } from "../../data/trials.ts"
+import { section, sectionHref } from "../../data/sections.ts"
+
+const s = section("09")
 import "../../styles/sections/09.css"
 ---
 <SectionLayout num="09" page="debrief" description="Live report debrief.">
   <Debrief
     question="How sure was each agent, and why?"
     more={["What could you establish from the user's sentence alone, before you had a report?"]}
+    prompts={["Which line of the request log did your agent cite, and was it the first bad reply?"]}
   >
-    <p class="debrief-lead">For comparison, the teaching page's separate experiment used this exercise's booth, which as handed out has the one bug you looked for, with a second bug added by the authors, so its code had exactly two bugs that look the same to a user. Two users sent the same sentence, word for word (“I was in the workshop and then it said I wasn't signed in, but my vote still showed up on the slide.”); each had hit a different bug. Reviewers given only the sentence named the bug that user hit in {t.sentence.right} of {t.sentence.of} answers; reviewers given the recorded report did in {t.report.right} of {t.report.of}, at {t.report.confidence[0]}–{t.report.confidence[1]}% stated confidence.</p>
+    <p class="debrief-lead">The user's sentence was: “I was in the workshop and then it said I wasn't signed in, but my vote still showed up on the slide.” In the teaching page's <a href={`${sectionHref(s)}#sentence-against-report`}>experiment</a>, reviewers given only that sentence were right in {t.sentence.right} of {t.sentence.of} answers, and reviewers given a report in {t.report.right} of {t.report.of}. Here is the room's own split:</p>
     <RoomTally
       client:visible
       id="09-report"

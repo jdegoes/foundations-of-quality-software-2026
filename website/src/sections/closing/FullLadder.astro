@@ -38,6 +38,9 @@ const rows = rungs.map((r, i) => {
           {c.readWithout && <span class="full-read-2"><a href={c.readWithout.href}>{c.readWithout.text}</a>, {c.readWithout.tokens} <span class="full-what">({c.readWithout.what})</span></span>}
         </p>
       )}
+      {c.found && (
+        <p class="full-ratio"><span class="full-tag">Found, same bugs</span> <span>the check {c.found.check}; Opus reviews {c.found.review} <span class="full-what">(one number per review)</span></span></p>
+      )}
       {c.ratio ? (
         <p class="full-ratio"><span class="full-tag">Times as long</span> <span>The {c.reviewer ?? "AI review"} took {c.ratio[0]}–{c.ratio[1]} times as long as the check <span class="full-what">(computed)</span></span></p>
       ) : i > 0 && !c.read ? (

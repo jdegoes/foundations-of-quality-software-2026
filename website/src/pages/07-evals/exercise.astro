@@ -39,7 +39,7 @@ const s = section("07")
       { path: "check/truth.json", why: "What each attempt really does. Leave it closed until your grader has judged them." },
     ]}
     testYourself={[
-      "`pnpm trial evals`, run from the workshop folder, sets up two copies of the polling server and a ticket: a written task for your agent, the same results-cache change as \"Our experiment: ten trials\" on this section's teaching page. One copy has a visible grader your agent can run while it works (the copy's `pnpm eval` command), and the other does not. (`trial` is just the script's name; in Anthropic's terms each run of your agent is one trial.)",
+      "`pnpm trial evals`, run from the workshop folder, sets up two copies of the polling server and a ticket: a written task for your agent, the same results-cache change as \"Who sees the grader: our experiment, ten trials\" on this section's teaching page. One copy has a visible grader your agent can run while it works (the copy's `pnpm eval` command), and the other does not. (`trial` is just the script's name; in Anthropic's terms each run of your agent is one trial.)",
       "Run your agent on the ticket in both, in fresh sessions, as many times as you can afford. Grade the results with `pnpm trial evals --grade <folder>`, which uses tests neither copy contains. `<folder>` is the copy your agent worked in, one of the two paths `pnpm trial evals` printed; run it once per finished attempt. Compare the pass rate, and whether every run passed. This takes longer than the exercise, so it suits after the workshop.",
     ]}
   >

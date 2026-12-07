@@ -35,14 +35,27 @@ const marked = markedRun()
 const moves = await scoreMoves()
 const lit = literature
 const s = section("04")
+// The opening guess: five candidate changes to canRenew, each checked against StrykerJS's captured
+// mutants for suite A, so "made" is never typed by hand.
+const mutantsA = run("a").mutants
+const has = (original: string, replacement: string) => mutantsA.some((m) => m.original === original && m.replacement === replacement)
+const candidates = [
+  { text: "`loan.renewals >= 2` becomes `loan.renewals > 2`", made: has("loan.renewals >= 2", "loan.renewals > 2"), why: "EqualityOperator" },
+  { text: "`loan.daysOverdue <= 7` becomes `true`", made: has("loan.daysOverdue <= 7", "true"), why: "ConditionalExpression" },
+  { text: "`return false` becomes `return true`", made: has("false", "true"), why: "BooleanLiteral" },
+  { text: "`7` becomes `8`", made: mutantsA.some((m) => m.replacement.includes("8")), why: "number literals are not mutated" },
+  { text: "`loan.holds` and `loan.renewals` swap places", made: mutantsA.some((m) => m.replacement.includes("loan.renewals > 0")), why: "no operator reorders or swaps names" },
+]
+if (!candidates[0]?.made || !candidates[1]?.made || !candidates[2]?.made || candidates[3]?.made || candidates[4]?.made) throw new Error("04: the opening candidates no longer match StrykerJS's captured mutants.")
 // The coupling step: two single mutants of canRenew and their combination, run against suite B.
 const versionsHtml = await highlight(slice("04/coupling", "versions").code)
 const couplingLines = (snippet("04/coupling").run?.stdout ?? "").split("\n").filter(Boolean)
-// The survivor an agent would be handed, as StrykerJS printed it: the block for the target line.
+// The survivor an agent would be handed, as StrykerJS printed it: the one still alive after the test
+// added in "Reading a StrykerJS report", where `>= 2` became `> 2`.
 const survivorBlock = (() => {
-  const texts = reportA.map((l) => l.text)
-  const start = texts.findIndex((t, i) => t.startsWith("[Survived]") && (texts[i + 1] ?? "").includes(`:${target.line}:`) && (texts[i + 3] ?? "").includes(target.replacement))
-  if (start < 0) throw new Error("No StrykerJS block for the boundary survivor in suite A's report.")
+  const texts = reportPlus.map((l) => l.text)
+  const start = texts.findIndex((t, i) => t.startsWith("[Survived]") && (texts[i + 3] ?? "").includes("loan.renewals > 2"))
+  if (start < 0) throw new Error("No StrykerJS block for the renewals survivor in the suite A plus one test report.")
   const end = texts.findIndex((t, i) => i > start && t.trim() === "")
   return texts.slice(start, end < 0 ? undefined : end)
 })()
@@ -52,8 +65,11 @@ const survivorBlock = (() => {
     <p slot="lead">In section 03, you trusted a test once you had seen it fail on a broken version of the code. A person wrote every broken version there: {recall.mutants.length} mutants of <code>lateFee</code> in the demo, and one broken overlay function in the exercise's check. In this section a tool, StrykerJS, writes them. Below is the function it will break: <code>canRenew</code>, a library-renewal rule with three conditions.</p>
     <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <CodePanel snippet="04/renew" region="fn" title="renew.ts" static />
-    <PredictReveal client:visible prompt="How many broken versions of canRenew will StrykerJS make, and how long will it take to run the tests on every one of them?" label="Show them">
-      <p class="m4-answer"><strong>StrykerJS made {a.total} broken versions of <code>canRenew</code> and ran the tests on each, in {run("a").seconds} s: {Math.round(a.total / recall.mutants.length)} times as many as the {recall.mutants.length} that a person wrote by hand for <code>lateFee</code> in section 03.</strong></p>
+    <p>A tool does not invent bugs. It applies <strong>mutation operators</strong>: fixed rules for one kind of small change, applied wherever the rule fits. Here are five small changes someone could make to <code>canRenew</code>:</p>
+    <ol class="m4-candidates">{candidates.map((c) => <li set:html={inline(c.text)} />)}</ol>
+    <PredictReveal client:visible prompt="Which of these five changes will StrykerJS make? And in all, how many broken versions of canRenew do you expect?" label="Show them">
+      <p class="m4-answer"><strong>StrykerJS makes {candidates.filter((c) => c.made).length} of the five: {candidates.map((c, i) => (c.made ? i + 1 : null)).filter((x) => x !== null).join(", ")}. In all it made {a.total} broken versions of <code>canRenew</code> and ran the tests on each, in {run("a").seconds} s, {Math.round(a.total / recall.mutants.length)} times as many as the {recall.mutants.length} a person wrote by hand for <code>lateFee</code> in section 03.</strong></p>
+      <ol class="m4-candidates">{candidates.map((c) => <li><span set:html={inline(c.text)} /> <strong>{c.made ? `made (${c.why})` : `not made: ${c.why}`}</strong></li>)}</ol>
       <div class="m4-recall">
         <div class="card m4-recall-card">
           <p class="eyebrow">03, the mutation demo</p>
@@ -72,7 +88,7 @@ const survivorBlock = (() => {
           <p class="m4-who">Written by a tool.</p>
         </div>
       </div>
-      <p class="caption">Compare the hand-written mutations with StrykerJS's generated mutations. The tool applies its <strong>mutation operators</strong>: fixed rules for one kind of small change, such as turning <code>&lt;=</code> into <code>&lt;</code> or deleting a call, applied wherever the rule fits in the files you tell it to mutate. StrykerJS calls them mutators; the Reference at the end of this page lists every one.</p>
+      <p class="caption">StrykerJS calls its operators mutators; the Reference at the end of this page lists every one. It does not change number literals or reorder code, so a bug like change 4 or 5 needs a test you think of yourself.</p>
     </PredictReveal>
   </Beat>
 
@@ -84,7 +100,7 @@ const survivorBlock = (() => {
 
   <Beat id="hardened" title="What a stronger score caught" kicker="Measured" core wide>
     <p slot="lead">The page now leaves <code>canRenew</code> for a measured experiment on the full polling server, the workshop's application, which came with its own test suite. One agent added tests to that suite until mutation testing left no surviving mutant except ones it judged equivalent: mutants that behave exactly like the original, so no test can kill them (the part of this page titled "Kill it, mark it, or let it go" shows one). It worked only from the server's code, its comments and its public API (the HTTP requests it accepts), with a mutation tool it wrote for this server rather than StrykerJS.</p>
-    <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite before running any regression against it, and did not change it to fit them. (Two tests were added later, after the measurement, to cover the two regressions this suite missed; the section 03 debrief has the details. The result below is for the suite as committed, without them.) Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
+    <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite before running any regression against it, and did not change it to fit them. (The result below is for the suite as committed. Two tests were added after the measurement, to cover the two regressions it missed, both about requests that overlap in time; they do not count here. Section 03's debrief reports this same improved suite on a different set of six regressions, where it caught all six: two sets of regressions, two results for one suite.) Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
     <PredictReveal client:visible prompt={`The original suite caught ${hardening.original.caught} of the ${hardening.regressions} regressions. How many did the improved suite catch?`} label="Show the results">
       <p class="m4-answer"><strong>{hardening.answer}</strong></p>
       <ChartFrame kind="measured" title="The polling server's test suite, before and after tests were added with mutation testing" sources={hardening.sources} note={hardening.note}>
@@ -98,21 +114,7 @@ const survivorBlock = (() => {
       </ChartFrame>
       <p class="caption">{hardening.caption}</p>
     </PredictReveal>
-  </Beat>
-
-  <Beat id="literature" title="The same effect, in published studies" wide>
-    <p slot="lead">Two studies, two ways of asking whether coverage tells you how good a suite is.</p>
-    <div class="m4-cards">
-      {lit.coverage.map((c) => (
-        <article class="card m4-paper">
-          <p class="eyebrow">Cited</p>
-          <h3 set:html={inline(c.claim)} />
-          <p set:html={inline(c.detail)} />
-          <p class="m4-cite"><a href={c.href}>{c.cite}</a></p>
-        </article>
-      ))}
-    </div>
-    <p class="caption">Compare what these studies measured with our polling-server experiment. Coverage identifies code exercised by tests; mutation testing asks whether those tests detect selected changes.</p>
+    <p class="caption">Published work finds the same pattern: across {lit.inozemtseva.suites} test suites for {lit.inozemtseva.systems} Java systems, coverage was only weakly to moderately correlated with how many mutants a suite killed, once suite size was controlled (<a href={lit.inozemtseva.href}>{lit.inozemtseva.cite}</a>).</p>
   </Beat>
 
   <Beat id="premise" title="Why test with small changes?" wide>
@@ -168,7 +170,7 @@ const survivorBlock = (() => {
   </Beat>
 
   <Beat id="cost" title="What it costs, and when to run it" kicker="Try it" wide>
-    <p slot="lead">With the workshop's settings, StrykerJS runs the whole test suite once per mutant, so the cost grows with the number of mutants. On this section's exercise module, {cost.exerciseMutants} mutants take {cost.exerciseSeconds}. The real question is the full polling server. Switch between mutating the whole server and mutating only the lines one change touched, and see where each run belongs.</p>
+    <p slot="lead">With the workshop's settings, StrykerJS runs the whole test suite once per mutant, so the cost grows with the number of mutants. On this section's exercise module, {cost.exerciseMutants} mutants (one of them marked equivalent in the source, so {cost.exerciseMutants - 1} count toward the score) take {cost.exerciseSeconds}. The real question is the full polling server. Switch between mutating the whole server and mutating only the lines one change touched, and see where each run belongs.</p>
     <CostSwitch client:visible {...cost} />
     <p class="caption">Mutate only the changed lines, on every change; mutate everything on a schedule. Google does the first part in code review: it mutates only the lines a change touched, at most one mutant per line. StrykerJS can too: its <code>mutate</code> setting (see the Reference at the end of this page) lists the files to change, or line ranges in them, such as <code>src/room.ts:40-70</code>, and its <code>--incremental</code> option reuses the last run's results.</p>
   </Beat>
@@ -195,11 +197,13 @@ const survivorBlock = (() => {
       <article class="card m4-paper m4-ours">
         <p class="eyebrow">What the feedback looks like</p>
         <h3>A survivor in, a behaviour test out</h3>
-        <p>Hand an agent the survivor exactly as StrykerJS printed it for suite A:</p>
+        <p>This survivor is still alive after the test added in "Reading a StrykerJS report". Hand it to an agent, or to yourself, exactly as StrykerJS printed it:</p>
         <pre class="pm-out">{survivorBlock.join("\n")}</pre>
-        <p>A good answer is a test of behaviour at that boundary, not of how the code is written. Here is the one this page added in "Reading a StrykerJS report", which kills it:</p>
-        <CodePanel snippet="04/renew-a-plus.test" region="added" title="renew-a-plus.test.ts, one test added" static />
-        <p>Judge what comes back the way "When the score is the target" showed: it should pass on a correct rewrite and fail on a bug the agent never saw.</p>
+        <PredictReveal client:visible prompt="Be the agent: which test, on which input, kills this survivor?" label="Show a test that kills it">
+          <p><strong>A loan with exactly two renewals: the original refuses it, the mutant renews it.</strong> Suite B already has this test of behaviour at the boundary, which is why suite B scored 100%:</p>
+          <CodePanel snippet="04/renew-b.test" region="renewals" title="renew-b.test.ts" static />
+        </PredictReveal>
+        <p>Judge what an agent sends back the way "When the score is the target" showed: it should pass on a correct rewrite and fail on a bug the agent never saw.</p>
       </article>
     </div>
   </Beat>
@@ -221,7 +225,9 @@ const survivorBlock = (() => {
   </Beat>
 
   <Beat id="reference" title="StrykerJS on node:test and TypeScript 7" kicker="Reference" wide>
-    <p slot="lead">Everything you need to run it on your own code. These are the main settings of the workshop's runner, <code>tools/mutation.mjs</code> in the workshop folder.</p>
+    <p slot="lead">Everything you need to run it on your own code, collapsed until you need it. These are the main settings of the workshop's runner, <code>tools/mutation.mjs</code> in the workshop folder.</p>
+    <details class="card m4-explain m4-ref-details">
+    <summary>Show the config, the settings and the mutators</summary>
     <h3 class="m4-ref-head">A minimal stryker.config.json</h3>
     <CodePanel code={reference.config} lang="json" title="stryker.config.json" static />
     <p class="m4-ref-note">Install <code>@stryker-mutator/core</code> and <code>@stryker-mutator/tap-runner</code>, change <code>mutate</code> to your files, and run <code>npx stryker run</code>. The table below gives the reason for each setting.</p>
@@ -250,6 +256,7 @@ const survivorBlock = (() => {
         <p class="m4-ref-note">Sources: {reference.sources.map((x, i) => <>{i > 0 && ", "}<a href={x.href}>{x.label}</a></>)}.</p>
       </div>
     </div>
+    </details>
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise" core>

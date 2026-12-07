@@ -13,10 +13,10 @@ export interface Rung {
 
 export const rungs: ReadonlyArray<Rung> = [
   { label: "Reading", catches: "Problems a person or AI agent identifies during code review.", example: "Whether the change is what the product needs at all: a requirement that no check states.", section: null },
-  { label: "Types", catches: "Values used where their types do not belong, before execution.", example: "`formatPrice(\"EUR\", orderTotal(order))`: two arguments in the wrong order, refused before the code runs.", section: "00" },
+  { label: "Types", catches: "Values used where their types do not belong, before execution.", example: "`reserve(guestId, seats)` with the two arguments swapped, refused before the code runs.", section: "00" },
   { label: "Typed errors", catches: "Unhandled expected failures and handlers for errors outside the declared error type.", example: "A catch-all that turns a typo, a permission error and a null into the same default settings.", section: "01" },
   { label: "Lint", catches: "Code that type-checks but misuses the language or the library.", example: "An async callback passed to `forEach`, so nothing waits for the saves.", section: "02" },
-  { label: "Tests", catches: "Incorrect behaviour for the inputs and expectations in your tests.", example: "A late fee with no cap: `lateFee(30)` returns 750 where the rule says 500.", section: "03" },
+  { label: "Tests", catches: "Incorrect behaviour for the inputs and expectations in your tests.", example: "A loan limit of five books that lets a sixth through, caught by a test that borrows six.", section: "03" },
   { label: "Mutants", catches: "Code mutations that the test suite fails to detect.", example: "A test suite with every line covered that still passes when the code is broken on purpose.", section: "04" },
   { label: "Properties", catches: "Violations of a stated property among generated inputs.", example: "A rule such as \"decoding what you encoded gives back the input\", checked on thousands of generated values.", section: "05" },
   { label: "Attacks", catches: "Deliberately chosen inputs that expose violations of the documented rules.", example: "A reviewer's claim that a function is safe, turned into a test that fails.", section: "06" },

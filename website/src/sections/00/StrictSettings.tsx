@@ -14,11 +14,17 @@ export interface Setting {
   readonly catches: string
   /** The escape hatch from "Four ways to make it compile" that this setting closes, if any: "!", "as", "any", "@ts-ignore". */
   readonly closes?: string
+  /** Shown before "more settings": the settings the page used. */
+  readonly primary?: boolean
   readonly off: { readonly html: string; readonly diagnostics: ReadonlyArray<Diagnostic> }
   readonly on: { readonly html: string; readonly diagnostics: ReadonlyArray<Diagnostic> }
 }
 
-export default function StrictSettings({ settings }: { settings: ReadonlyArray<Setting> }) {
+export default function StrictSettings({ settings: allSettings }: { settings: ReadonlyArray<Setting> }) {
+  const [showAll, setShowAll] = useState(false)
+  const ordered = [...allSettings.filter((s) => s.primary), ...allSettings.filter((s) => !s.primary)]
+  const hiddenCount = allSettings.filter((s) => !s.primary).length
+  const settings = showAll ? ordered : ordered.filter((s) => s.primary)
   const [selected, setSelected] = useState(settings[0]?.id ?? "")
   const [on, setOn] = useState<ReadonlyArray<string>>([])
   const current = settings.find((s) => s.id === selected) ?? settings[0]
@@ -42,7 +48,7 @@ export default function StrictSettings({ settings }: { settings: ReadonlyArray<S
             <button type="button" class="strict-pick" onClick={() => { setSelected(s.id); reveal() }}>
               <span class={`strict-kind kind-${s.kind}`}>{s.kind}</span>
               <code class="strict-name">{s.name}</code>
-              {s.closes && <span class="strict-closes">closes the <code>{s.closes}</code> hatch</span>}
+              {s.closes && <span class="strict-closes">closes the <code>{s.closes}</code> escape hatch</span>}
               <span class="strict-does" dangerouslySetInnerHTML={{ __html: s.does }} />
             </button>
             <button
@@ -57,6 +63,13 @@ export default function StrictSettings({ settings }: { settings: ReadonlyArray<S
             </button>
           </li>
         ))}
+        {hiddenCount > 0 && (
+          <li class="strict-more">
+            <button type="button" class="btn btn-quiet btn-sm" onClick={() => setShowAll(!showAll)} aria-expanded={showAll}>
+              {showAll ? "Show fewer settings" : `Show ${hiddenCount} more settings`}
+            </button>
+          </li>
+        )}
       </ul>
       <div class="strict-detail" ref={detail}>
         <div class="strict-detail-head">

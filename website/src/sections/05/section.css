@@ -1027,6 +1027,19 @@
   font-size: var(--step--1);
 }
 
+/* Captured output shown inside a reveal, already printed */
+.p4-out {
+  overflow-x: auto;
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  white-space: pre;
+}
+
 /* Rule to property */
 .rtp {
   display: grid;

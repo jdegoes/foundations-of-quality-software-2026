@@ -32,6 +32,8 @@ const examplesHtml = await region("05/chunk-law", "examples")
 const lawHtml = await region("05/chunk-law", "law")
 const propertyHtml = await highlight(`${slice("05/chunk-law", "law").code}\n\n${slice("05/chunk-law", "property").code}`)
 const lawRun = (snippet("05/chunk-law").run?.stdout ?? "").trim()
+const oracleOut = (snippet("05/oracle").run?.stdout ?? "").trim()
+if (!oracleOut.includes('"sorted": [1]') || !oracleOut.includes("after 6 run(s)")) throw new Error("05/oracle: its output changed; update the answer sentence.")
 // Rule to property: four candidates, each run on the faulty firstSeen.
 const rtpFnHtml = await region("05/rule-to-property", "fn")
 const rtpCandidatesHtml = await region("05/rule-to-property", "candidates")
@@ -73,8 +75,12 @@ const gotchas = {
   builtHtml: await region("05/filter", "built"),
   effectReport: filterOut.slice(0, 2).join("\n"),
   builtReport: filterOut.find((l) => l.startsWith("held")) ?? "",
-  flakyHtml: await region("05/gotchas", "flaky"),
-  steadyHtml: await region("05/gotchas", "steady"),
+  timeHtml: {
+    rule: await region("05/time", "rule"),
+    shop: await region("05/time", "shop"),
+    clock: await region("05/time", "clock"),
+    input: await region("05/time", "input"),
+  },
 }
 
 const t = trials.properties
@@ -95,7 +101,7 @@ const s = section("05")
         <PredictReveal client:visible prompt="The three examples pass. Is chunk right for every list? If it is not, which list would a fourth example need, to make it fail?" label="Ask for every list instead">
           <p class="caption">How to read the code: <code>Arbitrary</code> is Effect's module of generators. <code>Arbitrary.schema(Schema.Int)</code> makes random integers, <code>Arbitrary.array</code> makes lists of them, and <code>Arbitrary.checkEffect</code> checks the property on each generated list. <code>Effect.runPromise</code> runs that check, like <code>Effect.runSync</code> from section 02, but it returns a promise, so it can wait for work that finishes later. <code>Arbitrary.formatCheckFailure</code> turns a failure into the text below.</p>
           <CodePanel snippet="05/chunk" region="property" title="chunk.property.ts" static />
-          <RunPanel client:visible title="chunk.property.ts" lines={propertyLines} label="Run the property" note="Effect's property checker, run with Node when the site was built." />
+          <pre class="p4-out" aria-label="Output of chunk.property.ts, from Effect's property checker, run with Node when the site was built">{propertyLines.map((l) => (l.tone === "cmd" ? `$ ${l.text}` : l.text)).join("\n")}</pre>
           <p class="caption">A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires the groups, joined back together, to be the input itself: every element, in the same order. Its helper <code>same(a, b)</code> compares two values by their JSON.</p>
           <p class="caption">How to read the output: a <strong>run</strong> is one generated input checked against the property, so the eighth input failed. <strong>Shrinking</strong> is the checker's search for a smaller input that still fails; here the first failing input, <code>[0]</code>, was already as small as it could be, so it took 0 shrinks and the shrunk input is that same <code>[0]</code>. The <strong>Replay</strong> line is a token that reruns exactly this case. Both come back, with more detail, in "Shrink and reproduce a failing input" below.</p>
         </PredictReveal>
@@ -127,13 +133,25 @@ const s = section("05")
         </li>
       ))}
     </ul>
-    <p class="caption">The laws you tested above fit these cards: sorting twice is the same as sorting once, which is card 4 (mathematicians call it idempotence); decode after encode is card 2, there and back again.</p>
+    <p class="caption">The laws you tested above fit these cards. In "Find the law": sorting keeps the length is card 3; sorting twice is the same as sorting once is card 4 (mathematicians call it idempotence); decode after encode is card 2, there and back again. The opening's <code>chunk</code> law, joined groups give back the input, is card 2 as well. Card 7, the test oracle, is run below in "Compare with a slow, obviously correct version".</p>
   </Beat>
 
   <Beat id="rule-to-property" title="From a written rule to a property" kicker="Try it" wide>
     <p slot="lead">In the exercise you start from rules written in English, not from laws someone hands you. Here is a small function, <code>firstSeen</code>, with two written rules, and an implementation that breaks one of them. Read the rules, then the four candidate properties, and decide which one says what the rules say.</p>
     <RuleToProperty client:visible fnHtml={rtpFnHtml} candidatesHtml={rtpCandidatesHtml} results={rtpResults} />
     <p class="caption">Each candidate ran with Effect's checker in Node, seed 5, when the site was built. The values come from a small set, 0 to 3, so that lists repeat values, as "Biased generators" below explains.</p>
+  </Beat>
+
+  <Beat id="oracle" title="Compare with a slow, obviously correct version" kicker="Try it" wide>
+    <p slot="lead">The other fair way to write a property, and the last card above: when the code is fast and clever, compare it with a version too slow to ship but obviously correct, the <strong>test oracle</strong>. Here <code>contains</code> searches a sorted list by halving it; the oracle is <code>includes</code>, which looks at every element. The fast version has a mistake on purpose, this example's own.</p>
+    <div class="p4-pair">
+      <CodePanel snippet="05/oracle" region="fast" title="oracle.ts: the fast version" static />
+      <CodePanel snippet="05/oracle" region="property" title="oracle.ts: the oracle and the property" static />
+    </div>
+    <PredictReveal client:visible prompt="Effect's checker compares the two on generated sorted lists and numbers, seed 2. Will it find a case where they disagree, and how small will it shrink to?" label="Show the output">
+      <p class="caption"><strong>Yes: they disagree on the list <code>[1]</code> and the number 1, after 6 runs.</strong> The fast version never looks at the last element: with one element, <code>lo</code> and <code>hi</code> start equal, so the loop never runs and it answers false. Nobody had to predict that case: the oracle knows the right answer for every input, so the property needs no rule beyond "agree with it".</p>
+      <pre class="p4-out" aria-label="Output, captured from Node when the site was built">{oracleOut}</pre>
+    </PredictReveal>
   </Beat>
 
   <Beat id="generate-a-record" title="A generator explores corners" kicker="Try it" wide>
@@ -172,8 +190,9 @@ const s = section("05")
       <div>
         <CodePanel snippet="05/machines" region="small" title="the small generators" static />
         <PredictReveal client:visible prompt="The script prints three values from each combined generator, with seed 4 and size 6. sized draws n from 0 to 3, then uses n to choose the next generator. How long will each list it prints be?" label="Show the output">
-          <RunPanel client:visible title="generators.ts" lines={machineLines} note="Output captured from Node when the site was built. Press Run to play it." />
+          <pre class="p4-out" aria-label="Output of generators.ts, captured from Node when the site was built">{machineLines.map((l) => (l.tone === "cmd" ? `$ ${l.text}` : l.text)).join("\n")}</pre>
           <p class="caption">{sizedAnswer}</p>
+          <p class="caption">The last line draws from a fixed set of three names with <code>Schema.Literals</code>, so most lists repeat a value. A rule about repeated values can only fail if the generator repeats values; "Biased generators", below, shows how rarely a wide generator does.</p>
           <p class="caption">The skus are not product codes either: <code>Schema.String</code> says only "a string", so it produces any string, including the empty string and <code>"\udc00"</code>, half of an emoji's UTF-16 pair. That is useful for finding bugs in code that handles strings. For realistic skus, describe them in the schema, for example with a pattern check.</p>
         </PredictReveal>
       </div>
@@ -189,7 +208,7 @@ const s = section("05")
     <div class="p4-replay">
       <CodePanel views={[{ snippet: "05/replay", region: "first", label: "replay.ts: first run" }, { snippet: "05/replay", region: "replay", label: "replay.ts: the replay" }]} />
       <PredictReveal client:visible prompt={'The first run (tab "replay.ts: first run") searches from seed 8. The second run (open the tab "replay.ts: the replay" to see its call) passes back only the replay token the first run printed. The first run found its failure on run 26 and shrank it in 3 steps. What does the second run print, and after how many runs?'} label="Show the output">
-        <RunPanel client:visible title="replay.ts" lines={replayLines} note="Effect's checker, run with Node when the site was built. Press Run to play it." />
+        <pre class="p4-out" aria-label="Output of replay.ts, from Effect's checker, run with Node when the site was built">{replayLines.map((l) => (l.tone === "cmd" ? `$ ${l.text}` : l.text)).join("\n")}</pre>
         <p class="caption">The replay prints the same failure, shrunk input <code>[-2, -1]</code>, after 1 run instead of 26. It still reports 3 shrinks, because it repeats the first run's three shrink steps rather than searching for new ones: the token holds the seed (8), the number of the failing run and the path the shrinker took, so the checker goes straight to the failing input and the same small one.</p>
       </PredictReveal>
     </div>
@@ -226,7 +245,7 @@ const s = section("05")
   <Beat id="steps" title="Steps as data" kicker="Comes back in 08" wide>
     <p slot="lead">Properties also test code with state. Generate a list of operations, such as <code>View(item)</code> and <code>Clear</code> on a "recently viewed" list that should move a viewed item to the front, apply it to the real code and to a <strong>model</strong> (a slow but obviously correct version), and compare the two after every step. When they differ, the list of steps shrinks like any other input.</p>
     <Steps client:visible />
-    <p class="caption">In the last row, the step views an item that is already in the list: the model moves it to the front, and the real list leaves it where it was. Section 08 builds this technique in full, for state machines.</p>
+    <p class="caption">Step through the rows, then predict the last one. Section 08 builds this technique in full, for state machines.</p>
   </Beat>
 
 

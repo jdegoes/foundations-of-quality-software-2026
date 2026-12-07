@@ -17,14 +17,10 @@ const decodeLines = [
 ]
 ---
 <div class="erased">
-  <div class="erased-emit">
-    <p class="erased-effect">Switch to "What runs" to see the JavaScript tsc emits for this file: the type annotations are gone, and nothing is left to check a value when the program runs.</p>
-    <CodePanel views={[{ snippet: "00/erased", label: "user.ts" }, { snippet: "00/erased", emit: true, label: "What runs (tsc output)" }]} />
-  </div>
-
   <div class="erased-runs">
     <div>
-      <CodePanel snippet="00/cast" title="cast.ts" static />
+      <p class="erased-effect">Switch to "What runs" to see the JavaScript tsc emits for cast.ts: the type annotations and the cast are gone, and nothing is left to check the value when the program runs.</p>
+      <CodePanel views={[{ snippet: "00/cast", label: "cast.ts" }, { snippet: "00/cast", emit: true, label: "What runs (tsc output)" }]} />
       <RunPanel client:visible title="cast.ts" label="Run cast.ts" lines={castLines} prompt="1. The JSON has no email. What happens on the last line of cast.ts?" answer="It crashes with a TypeError. The cast told the compiler there was an email, but nothing checked, and user.email is undefined when the program runs." note="Output captured from Node when the site was built." />
     </div>
     <div>

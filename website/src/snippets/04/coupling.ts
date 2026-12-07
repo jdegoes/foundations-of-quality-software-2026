@@ -4,9 +4,11 @@
 // larger bug made by combining them. The page shows the versions and this file's output.
 
 type Loan = Readonly<{ renewals: number; daysOverdue: number; holds: number }>
-type Version = (loan: Loan) => boolean
 
 // #region versions
+// A Version is one version of canRenew: a loan in, a yes or no out.
+type Version = (loan: Loan) => boolean
+
 // Mutant 1: ">= 2" became "> 2", so a third renewal is allowed.
 const mutant1: Version = (loan) => !(loan.holds > 0) && !(loan.renewals > 2) && loan.daysOverdue <= 7
 // Mutant 2: "<= 7" became "< 7", so a loan exactly 7 days overdue is refused.

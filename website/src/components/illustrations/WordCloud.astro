@@ -1,46 +1,55 @@
 ---
-// Section 06's scene: a word cloud on a screen at the end of a talk, phones sending words, and one
-// bubble with nothing in it, and below them a sign pointing at the rules to attack, which are
-// written at the top of src/entry.ts. Line art on a 2px stroke. The words are drawn as lines; no
-// rule and no bug is named.
+// Section 06's scene: the word cloud as `pnpm start` shows it, several bubbles and one blank, with
+// no hint why, and beside it the headings of the four rules at the top of src/entry.ts, without
+// their details. The words are made up for the picture; no bug is drawn or named.
 ---
-<svg class="illo" viewBox="0 0 360 260" role="img" aria-label="A word cloud on a screen, with one empty bubble, and two phones sending words. Below, a sign: the rules to attack are at the top of src/entry.ts.">
-  <!-- the rules sign -->
-  <rect x="14" y="204" width="332" height="46" rx="8" class="illo-paper" />
-  <text x="30" y="224" class="wc-sign">The rules to attack: top of src/entry.ts</text>
-  <path d="M30 237h70M110 237h90M210 237h60" class="illo-thin" />
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A word cloud on a screen: bubbles reading effect, types, tests, agents and evals, and one blank bubble. Beside it, the four rule headings from the top of src/entry.ts: whitespace, case, length, entries per participant.">
   <!-- screen -->
-  <rect x="14" y="16" width="232" height="150" rx="10" class="illo-line" />
-  <path d="M130 166v18M104 184h52" class="illo-line" />
+  <rect x="14" y="16" width="210" height="160" rx="10" class="illo-line" />
+  <path d="M119 176v18M94 194h50" class="illo-line" />
   <!-- bubbles -->
-  <rect x="34" y="36" width="96" height="34" rx="17" class="illo-line" />
-  <path d="M50 53h64" class="illo-bar" />
-  <rect x="142" y="34" width="84" height="26" rx="13" class="illo-line" />
-  <path d="M156 47h56" class="illo-bar illo-bar-2" />
-  <rect x="46" y="84" width="70" height="24" rx="12" class="illo-line" />
-  <path d="M58 96h46" class="illo-bar illo-bar-2" />
-  <rect x="128" y="74" width="100" height="38" rx="19" class="illo-line" />
-  <path d="M146 93h64" class="illo-bar" />
-  <rect x="36" y="122" width="62" height="24" rx="12" class="illo-line" />
-  <path d="M48 134h38" class="illo-bar illo-bar-2" />
+  <rect x="30" y="34" width="92" height="32" rx="16" class="illo-line" />
+  <text x="76" y="55" text-anchor="middle" class="wc-word wc-big">effect</text>
+  <rect x="132" y="38" width="76" height="26" rx="13" class="illo-line" />
+  <text x="170" y="56" text-anchor="middle" class="wc-word">types</text>
+  <rect x="36" y="80" width="68" height="24" rx="12" class="illo-line" />
+  <text x="70" y="97" text-anchor="middle" class="wc-word">tests</text>
+  <rect x="114" y="76" width="94" height="32" rx="16" class="illo-line" />
+  <text x="161" y="97" text-anchor="middle" class="wc-word wc-big">agents</text>
+  <rect x="40" y="122" width="66" height="24" rx="12" class="illo-line" />
+  <text x="73" y="139" text-anchor="middle" class="wc-word">evals</text>
   <!-- the blank bubble -->
-  <rect x="112" y="122" width="72" height="28" rx="14" class="illo-ripple" />
-  <circle cx="196" cy="136" r="13" class="illo-badge" />
-  <text x="196" y="143" text-anchor="middle" class="illo-q">?</text>
-  <!-- phones -->
-  <rect x="268" y="30" width="44" height="78" rx="8" class="illo-line" />
-  <path d="M282 38h16" class="illo-thin" />
-  <rect x="276" y="60" width="28" height="10" rx="3" class="illo-fill" />
-  <rect x="290" y="120" width="44" height="78" rx="8" class="illo-line" />
-  <path d="M304 128h16" class="illo-thin" />
-  <rect x="298" y="150" width="28" height="10" rx="3" class="illo-thin" />
-  <path d="M262 66c-6 0-10 3-12 8M284 156c-14 0-24-4-32-12" class="illo-thin" />
+  <rect x="120" y="120" width="72" height="28" rx="14" class="illo-ripple" />
+  <!-- the rule headings -->
+  <rect x="240" y="16" width="108" height="160" rx="8" class="illo-paper" />
+  <text x="252" y="38" class="wc-head">src/entry.ts</text>
+  <text x="252" y="54" class="wc-head">rules:</text>
+  <text x="252" y="80" class="wc-rule">· whitespace</text>
+  <text x="252" y="102" class="wc-rule">· case</text>
+  <text x="252" y="124" class="wc-rule">· length</text>
+  <text x="252" y="146" class="wc-rule">· entries per</text>
+  <text x="262" y="160" class="wc-rule">participant</text>
 </svg>
 <style>
-  .wc-sign {
+  .wc-word {
     fill: var(--ink);
     font-family: var(--font-sans);
-    font-size: 12px;
-    font-weight: 650;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .wc-big {
+    font-size: 13px;
+  }
+  .wc-head {
+    fill: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .wc-rule {
+    fill: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
   }
 </style>

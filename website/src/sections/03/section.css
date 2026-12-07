@@ -928,10 +928,18 @@
   margin: 0 0 var(--space-3);
   font-weight: 700;
 }
+.dbl-side {
+  min-width: 0;
+}
 .dbl-side dl {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin: 0;
+}
+.dbl-side dl > div,
+.dbl-side dd {
+  min-width: 0;
 }
 .dbl-side dt {
   font-weight: 650;
@@ -940,6 +948,10 @@
   margin: var(--space-1) 0 0;
   color: var(--ink-2);
   font-size: var(--step--1);
+}
+.dbl-code {
+  margin-top: var(--space-2);
+  overflow-x: auto;
 }
 .dbl-mislead {
   display: block;

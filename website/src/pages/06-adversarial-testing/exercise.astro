@@ -12,7 +12,7 @@ const s = section("06")
     folder="06-adversarial-testing"
     minutes={s.minutes}
     question="Compare two ways to ask an agent to find bugs: review the code, or produce tests that fail because the code violates its documented rules. Does requiring a reproducible test change the number of real bugs and false alarms?"
-    situation="At the end of a talk, the room sends words to a word cloud. `pnpm start` shows it: one bubble is blank. The examples in `pnpm test` are green. The rules are at the top of `src/entry.ts`."
+    situation="At the end of a talk, the room sends words to a word cloud. `pnpm start` shows it: one bubble is blank. The examples in `pnpm test` are green. The rules are at the top of `src/entry.ts`. The blank bubble is one symptom; attack every rule there, not only the one that seems to explain it."
     commands={[
       { cmd: "pnpm start", does: "Shows the word cloud." },
       { cmd: "pnpm test", does: "Runs the examples. They are green." },

@@ -74,7 +74,7 @@ export default function Mutation({ originalHtml, mutantHtml, labels }: MutationP
                 {candidates
                   .filter((c) => !added.includes(c.id))
                   .map((c) => (
-                    <button key={c.id} type="button" class="btn" onClick={() => setAdded([...added, c.id])}>
+                    <button key={c.id} type="button" class="btn" disabled={!ran} title={ran ? undefined : "Run the mutants against the one test first"} onClick={() => setAdded([...added, c.id])}>
                       + <code>lateFee({c.daysLate}) is {c.expected}</code>
                     </button>
                   ))}
@@ -120,7 +120,7 @@ export default function Mutation({ originalHtml, mutantHtml, labels }: MutationP
           {!ran ? (
             <>
               <p class="mut-hint">Click a mutant to see its code before you predict. A mutant survives when every test still passes on it, and is killed when a test fails on it.</p>
-              <PredictButton prompt="The suite has one test, lateFee(3) is 75, and it passes on the original. Which mutants survive it?" label="Run the mutants" onReveal={() => setRan(true)} />
+              <PredictButton prompt="The suite has one test, lateFee(3) is 75, and it passes on the original. Which mutants survive it?" label="Run the mutants against lateFee(3) alone" onReveal={() => setRan(true)} />
             </>
           ) : (
             <>
