@@ -44,6 +44,8 @@ export interface Trial {
   readonly bugs: string
   /** Displayed: what each AI review was given to read. Every copy had its tests removed. */
   readonly sees: string
+  /** Displayed: what the automated check ran on. */
+  readonly checkSees: string
   readonly planted: number
   readonly read: {
     readonly who: string
@@ -82,6 +84,7 @@ export const trials = {
   types: {
     id: "types",
     sees: "a JavaScript copy of the server, with its types and its tests removed",
+    checkSees: "the TypeScript version of the same code, with the same bugs",
     technique: "Type safety",
     bugs: "type errors: values that do not match the types the code declares",
     planted: 8,
@@ -91,6 +94,7 @@ export const trials = {
   errors: {
     id: "errors",
     sees: "the TypeScript code, with its tests removed",
+    checkSees: "the same TypeScript code, with the same bugs",
     technique: "Typed errors",
     bugs: "error-handling mistakes: a failure not handled, or handled the wrong way",
     planted: 5,
@@ -100,6 +104,7 @@ export const trials = {
   lint: {
     id: "lint",
     sees: "the TypeScript code, with its tests removed",
+    checkSees: "the same TypeScript code, with the same bugs",
     technique: "Linting",
     bugs: "mistakes that compile but that a lint rule detects",
     planted: 5,
@@ -109,6 +114,7 @@ export const trials = {
   properties: {
     id: "properties",
     sees: "the TypeScript code, with its tests removed",
+    checkSees: "the same code, with the same bugs",
     technique: "Property tests",
     bugs: "mistakes in edge cases and in state that changes over time, in code that passes the compiler and the linter",
     planted: 4,
@@ -118,6 +124,7 @@ export const trials = {
   testing: {
     id: "testing",
     sees: "the TypeScript code, with its tests removed, so the only statement of the broken rules was gone",
+    checkSees: "the same code, with the same regressions",
     technique: "Standard testing",
     bugs: "regressions: changes that break a rule only the existing tests state, with no comment in the code",
     planted: 6,
@@ -366,12 +373,12 @@ export const publishedSources: ReadonlyArray<{ readonly source: Published; reado
   {
     source: curlBounty.source,
     lines: [
-      `The bounty ran from ${curlBounty.started} to ${curlBounty.ended}: ${curlBounty.confirmedVulnerabilities} confirmed vulnerabilities and over $${curlBounty.paidUsd.toLocaleString("en-US")} paid.`,
+      `Section 06: the bounty ran from ${curlBounty.started} to ${curlBounty.ended}: ${curlBounty.confirmedVulnerabilities} confirmed vulnerabilities and over $${curlBounty.paidUsd.toLocaleString("en-US")} paid.`,
       `Confirmed reports: "somewhere north of ${curlBounty.confirmedBeforePct}%" in earlier years, "below ${curlBounty.confirmed2025Pct}%" from 2025.`,
     ],
   },
-  { source: agenticPbt.source, lines: [`An agent wrote and ran property tests on over ${agenticPbt.packages} Python packages and wrote ${agenticPbt.reports} bug reports, each after a test of its own failed. Of ${agenticPbt.reviewed} checked by hand, ${agenticPbt.validPct}% were real bugs and ${agenticPbt.reportablePct}% were worth sending to maintainers.`] },
-  { source: agenticPbt.paper, lines: ["The paper behind the post, with the same figures."] },
+  { source: agenticPbt.source, lines: [`Section 06: an agent wrote and ran property tests on over ${agenticPbt.packages} Python packages and wrote ${agenticPbt.reports} bug reports, each after a test of its own failed. Of ${agenticPbt.reviewed} checked by hand, ${agenticPbt.validPct}% were real bugs and ${agenticPbt.reportablePct}% were worth sending to maintainers.`] },
+  { source: agenticPbt.paper, lines: ["Section 06: the paper behind the post, with the same figures."] },
   { source: metrRewardHacking.source, lines: [`Reward hacking in ${metrRewardHacking.reBench.hacked} of ${metrRewardHacking.reBench.runs} ${metrRewardHacking.reBench.model} runs on RE-Bench. The behaviours on the cheat cards are the ones this post reports.`] },
   { source: evalsGuide.source, lines: ["The terms task, trial, grader, transcript, outcome and eval suite, and the definitions of pass@k and pass^k."] },
   { source: testingWorks.stewart, lines: ["Google's small, medium and large test sizes, shown in section 03 as the post's table gives them."] },

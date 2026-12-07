@@ -53,7 +53,9 @@ import ThreeScreens from "../../components/illustrations/ThreeScreens.astro"
         <li><code>Layer.provide(other)</code>: feeds one layer into another, so the first gets the service the second builds.</li>
         <li><code>Effect.provide(layer)</code>: gives a program the services it needs. Then run it with <code>Effect.runPromise</code>.</li>
       </ul>
-      <pre class="ex-snippet"><code>{`const live = Mailer.layer.pipe(Layer.provide(Smtp.memory))
+      <pre class="ex-snippet"><code>{`// Mailer.layer builds a Mailer and needs an Smtp service;
+// Smtp.memory builds an in-memory Smtp. program needs a Mailer.
+const live = Mailer.layer.pipe(Layer.provide(Smtp.memory))
 const sent = await Effect.runPromise(
   program.pipe(Effect.provide(live))
 )`}</code></pre>

@@ -2358,6 +2358,13 @@ input[type="range"] {
   color: var(--ink-2);
 }
 
+.debrief-key {
+  max-width: 72ch;
+  margin: var(--space-4) 0;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
 /* A closing line after the evidence. */
 .debrief-note {
   margin: var(--space-4) 0 0;

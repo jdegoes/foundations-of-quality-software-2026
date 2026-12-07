@@ -45,7 +45,7 @@ const patternCards = await Promise.all(patterns.map(async ([id, name, text]) => 
 
 // Generators
 const orderHtml = await region("05/order", "schema")
-const machineLines = [{ text: "node machines.ts", tone: "cmd" as const }, ...out("05/machines").map((text) => ({ text, tone: "out" as const }))]
+const machineLines = [{ text: "node generators.ts", tone: "cmd" as const }, ...out("05/machines").map((text) => ({ text, tone: "out" as const }))]
 
 // Shrinking and replay
 const replayOut = out("05/replay")
@@ -119,7 +119,7 @@ const s = section("05")
   </Beat>
 
   <Beat id="generate-a-record" title="A generator explores corners" kicker="Try it" wide>
-    <p slot="lead">Effect derives a generator from a schema. This one makes orders: each has a customer, a status and a list of lines. Press Generate a few times and watch for the values marked in the margin.</p>
+    <p slot="lead">Effect derives a generator from a schema. Its generators live in the <code>Arbitrary</code> module ("an arbitrary" is the usual property-testing word for a generator of random values); <code>Arbitrary.schema</code> turns a schema into one. This one makes orders: each has a customer, a status and a list of lines. Press Generate a few times and watch for the values marked in the margin.</p>
     <p>The slider sets the generator's <strong>size</strong>, which caps how big a generated value may get. Here it caps the length of arrays: at size 10, an order has 0 to 10 lines. Within that cap, Effect's generator does not pick lengths evenly.</p>
     <GenerateRecord client:visible schemaHtml={orderHtml} />
     <p class="caption">Empty strings, lone surrogates (half of an emoji's UTF-16 pair), <code>__proto__</code>, <code>-0</code>: few people write these by hand. Effect 4.2's own generator, running in your browser.</p>
@@ -150,12 +150,12 @@ const s = section("05")
       </div>
     </div>
     <div class="p4-pair">
-      <CodePanel snippet="05/machines" region="combine" title="machines.ts" static />
+      <CodePanel snippet="05/machines" region="combine" title="generators.ts" static />
       <div>
         <CodePanel snippet="05/machines" region="small" title="the small generators" static />
         <p class="caption"><code>Schema.String</code> says only "a string": it puts no limit on which characters, or how many.</p>
         <PredictReveal client:visible prompt="The script prints three values from each combined generator, with seed 4 and size 6. Will the skus look like real product codes?" label="Show the output">
-          <RunPanel client:visible title="machines.ts" lines={machineLines} note="Output captured from Node when the site was built. Press Run to play it." />
+          <RunPanel client:visible title="generators.ts" lines={machineLines} note="Output captured from Node when the site was built. Press Run to play it." />
           <p class="caption">No. <code>Schema.String</code> produces any string, including the empty string and <code>"\udc00"</code>, half of an emoji's UTF-16 pair. That is useful for finding bugs in code that handles strings, but it is not a product code. For realistic skus, describe them in the schema, for example with a pattern check.</p>
         </PredictReveal>
       </div>
@@ -200,9 +200,9 @@ const s = section("05")
   </Beat>
 
   <Beat id="scoreboard" title="Properties compared with Opus review" kicker="Measured" wide>
-    <p slot="lead">The page now leaves the teaching examples for a measured experiment on the full polling server, the workshop's application. We inserted {word[t.planted]} bugs on purpose into its code; every one still passes the compiler and the linter. Then three separate Opus sessions (Opus is Anthropic's Claude Opus model) were each asked to review the code and name its bugs, without running anything, and without being told how many bugs there were or what kind. Separately, two property tests ran on the same code. This expands the property-tests row from the opening page's table.</p>
+    <p slot="lead">The page now leaves the teaching examples for a measured experiment on the full polling server, the workshop's application. We inserted {word[t.planted]} bugs on purpose into its code; every one still passes the compiler and the linter. Then three separate Opus sessions (Opus is Anthropic's Claude Opus model) were each asked to review the code and name its bugs, without running anything, and without being told how many bugs there were or what kind. Separately, two property tests ran on the same code. This expands the property-tests row of the opening page's scoreboard, "AI review compared with automated checks".</p>
     <Scoreboard trial="properties" />
-    <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three reviews missed the same two bugs. The two property tests found all {word[t.planted]} on every run. A reviewer checks the cases it thinks to check; a property is checked on every input its generator produces, including inputs nobody thought of. We do not describe the bugs here, because the exercise page shows how to rerun this experiment yourself on the same code. The command named in the card above, under its timing, <code>pnpm trial properties --check</code>, is that script: it lives in the workshop folder and rebuilds this experiment on your machine.</p>
+    <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three reviews missed the same two bugs. The two property tests found all {word[t.planted]} on every run. A reviewer checks the cases it thinks to check; a property is checked on every input its generator produces, including inputs nobody thought of. We do not describe the bugs here, because the exercise page shows how to rerun this experiment yourself on the same code. Two commands in the workshop folder rerun it: <code>pnpm trial properties</code> sets up a copy of the server with these four bugs and prints a review prompt for your agent, and <code>pnpm trial properties --check</code>, the command named in the card above, runs the two property tests on that copy. The exercise page's "Test it yourself" walks through both.</p>
   </Beat>
 
   <Beat id="steps" title="Steps as data" kicker="Comes back in 08" wide>

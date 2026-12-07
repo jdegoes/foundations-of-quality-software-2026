@@ -103,7 +103,7 @@ function GoldenDemo() {
   return (
     <div class="gal-demo gal-golden">
       <label class="gal-field gal-wide">
-        <span>Template. Change a word.</span>
+        <span>The overdue notice's template, which the code fills in. Change a word, and the output stops matching the golden file: approve the change or reject it.</span>
         <textarea rows={3} value={template} onInput={(e) => setTemplate(e.currentTarget.value)} spellcheck={false} />
       </label>
       <div class="gal-diff" aria-live="polite">
@@ -177,7 +177,7 @@ function CharacterizationDemo() {
 }`}</pre>
         </div>
         <div>
-          <p class="gal-sub">The refactor: <code>lateFee</code></p>
+          <p class="gal-sub">The change: <code>lateFee</code>, a rewrite that also adds a guard and a cap</p>
           <pre class="gal-json">{`function lateFee(daysLate: number): number {
   if (daysLate <= 0) return 0      // the guard
   const fee = daysLate * 25
@@ -203,7 +203,7 @@ function CharacterizationDemo() {
       </table>
       <div class="gal-row">
         <button type="button" class="btn" disabled={pinned} onClick={() => setPinned(true)}>Pin today’s behaviour</button>
-        {pinned && !refactored && <PredictButton prompt="The refactor replaces legacyFee with lateFee: no fee for zero or negative days (the guard), and never more than 500 cents (the cap). How many of the four pinned rows change?" label="Refactor" onReveal={() => setRefactored(true)} />}
+        {pinned && !refactored && <PredictButton prompt="The rewrite replaces legacyFee with lateFee: no fee for zero or negative days (the guard), and never more than 500 cents (the cap). How many of the four pinned rows change?" label="Apply the rewrite" onReveal={() => setRefactored(true)} />}
         {refactored && <button type="button" class="btn btn-quiet" onClick={() => { setRefactored(false); setPinned(false) }}><Icon name="restart" /> Start again</button>}
       </div>
       {refactored && (

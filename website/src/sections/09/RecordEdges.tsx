@@ -8,6 +8,8 @@ type Mode = "record" | "replay"
 const EDGES: ReadonlyArray<{ readonly edge: string; readonly world: string }> = [
   { edge: "Clock", world: "the real time" },
   { edge: "Random", world: "a random number" },
+  { edge: "Ids", world: "a freshly generated id" },
+  { edge: "Arrival order", world: "which request finishes first" },
   { edge: "Network", world: "another server's reply" },
   { edge: "Environment", world: "time zone, locale, settings" },
 ]

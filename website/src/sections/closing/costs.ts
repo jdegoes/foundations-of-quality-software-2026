@@ -65,6 +65,11 @@ const ratioOf = (review: readonly [number, number], check: readonly [number, num
   Math.round(review[0] / check[1]),
   Math.round(review[1] / check[0]),
 ]
+/** The same, to one decimal, for ratios too small to round to whole numbers honestly. */
+const ratioOf1 = (review: readonly [number, number], check: readonly [number, number]): readonly [number, number] => [
+  Math.round((review[0] / check[1]) * 10) / 10,
+  Math.round((review[1] / check[0]) * 10) / 10,
+]
 const timed = (t: { read: { seconds: readonly [number, number] }; check: { seconds: readonly [number, number] } }) => ratioOf(t.read.seconds, t.check.seconds)
 
 export const costs: ReadonlyArray<RungCost> = [
@@ -100,7 +105,7 @@ export const costs: ReadonlyArray<RungCost> = [
     when: "On every agent's attempt.",
     check: { what: evalJudges.check.name, text: `about ${evalJudges.check.seconds} s`, tokens: "no tokens", href: sourceHref(evalJudges.source) },
     read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
-    ratio: ratioOf(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
+    ratio: ratioOf1(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
     reviewer: "AI reviewer",
     where: "the hidden tests from section 07, judging agents' attempts at one task on the full polling server",
   },
@@ -144,7 +149,7 @@ export function opusRatioSpan(): { low: number; high: number; tokens: readonly [
 }
 
 /** The eval judges' ratio to the hidden tests. */
-export const judgeRatio = ratioOf(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds])
+export const judgeRatio = ratioOf1(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds])
 
 /** Reading's range over every timed reader-against-check trial, for the Reading rung. */
 export function readingSpan(): { seconds: string; tokens: string } {

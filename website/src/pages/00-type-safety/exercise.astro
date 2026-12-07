@@ -21,7 +21,8 @@ import CodePanel from "../../components/CodePanel.astro"
       "Rename the files in `src/` to `.ts`, and their imports with them.",
       "Make a poll id, a presenter token id and an option id three different types to the compiler, even when all three are `1`. (A presenter token is what lets one device, such as the stage screen or a phone, run the session as the presenter; the report revokes the token of a lost phone.) A brand exists only for the compiler: the running program still sees `1`.",
       "Use `Brand` from `effect` (see \"The words you need\"). Make each id in one place, with `Brand.nominal` or a single cast there. Either works.",
-      "An option belongs to one poll. Give the poll a type parameter and use it in the brand of its options. The step is about the function in `src/room.ts` that takes a poll and one of its options. With `NoInfer` on the option's type, TypeScript takes the poll's name from the poll alone, so an option from another poll is refused and the error points at that option, which is the real mistake. Without `NoInfer`, TypeScript also infers the name from the option. With Effect's `Brand` the call is still refused, but the error lands on the poll argument instead. With a hand-written string brand, TypeScript widens the name to both polls and accepts the mistake. \"A brand that names its owner\", under \"The words you need\", shows the same pattern with orders and their lines.",
+      "An option belongs to one poll. Each poll has a name, given when `poll` makes it (`\"editor\"`, `\"indent\"`). Make that name the poll's type parameter, and use it in the brand of the poll's options, as `Order<Name>` and `LineId<Name>` do in \"A brand that names its owner\", under \"The words you need\".",
+      "Then `credit` in `src/room.ts`, which takes a poll and one of its options, must refuse an option from another poll. Put `NoInfer` on the option's type: TypeScript then takes the poll's name from the poll alone, and the error points at the option, which is the real mistake. Without `NoInfer`, TypeScript also infers the name from the option. With Effect's `Brand` the call is still refused, but the error lands on the poll argument instead. With a hand-written string brand, TypeScript widens the name (infers a broader type than you meant, here the union of both polls' names) and accepts the mistake.",
       "Run `pnpm exec tsc` and fix what it names. Then run `pnpm check`.",
     ]}
     rules={[
@@ -32,7 +33,7 @@ import CodePanel from "../../components/CodePanel.astro"
     ]}
     gates={[
       { name: "`src/` is TypeScript", detail: "No `.js` file is left in `src/`." },
-      { name: "No escape hatch", detail: "No `any`, `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck` in `src/`." },
+      { name: "No escape hatch", detail: "No `any`, `@ts-ignore`, `@ts-expect-error` or `@ts-nocheck` in `src/`. (`@ts-expect-error` tells tsc that the next line must fail to compile, and is itself an error if it does not; `@ts-nocheck` turns off checking for a whole file.)" },
       { name: "`tsc` in strict mode", detail: "Accepts `src/`, and refuses every marked line in `check/types.ts`. Each line that must be refused is marked with a `// @ts-expect-error` comment above it; if your types accept the line, tsc reports \"Unused '@ts-expect-error' directive\"." },
       { name: "The report is right", detail: "`pnpm start` prints the correct closing report." },
     ]}

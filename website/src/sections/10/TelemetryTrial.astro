@@ -46,7 +46,7 @@ const secs = (r: readonly [number, number] | undefined) => (r ? r[1] : 0)
     </div>
   </ChartFrame>
 ) : (
-  <ChartFrame kind="measured" title={`${a.label}: AI reviews that named the actual bug`} sources={[{ label: `the authors' record of this experiment, on the sources page under “${a.source.section} · ${a.source.row}” (the second app is the polling server)`, href: sourceHref(a.source) }, { label: "the authors' words explained", href: url("/sources/#words-in-the-records") }]} note={`${a.with.of} AI reviews in each group: ${a.readers}. A small sample. Time was not recorded for these reviews.`}>
+  <ChartFrame kind="measured" title={`${a.label}: AI reviews that named the actual bug`} sources={[{ label: `the authors' record of this experiment, on the sources page under “${a.source.section} · ${a.source.row}” (the second app is the polling server)`, href: sourceHref(a.source) }, { label: "what the authors' term “second app” means, under “Words in the records”", href: url("/sources/#words-in-the-records") }]} note={`${a.with.of} AI reviews in each group: ${a.readers}. A small sample. Time was not recorded for these reviews.`}>
     <BarChart
       label="AI reviews that named the actual bug"
       domain={[0, a.with.of]}

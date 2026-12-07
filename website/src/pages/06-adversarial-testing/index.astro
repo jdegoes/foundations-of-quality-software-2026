@@ -131,7 +131,7 @@ const options = [
   <Beat id="anatomy" title="An attack is a test that fails" wide>
     <p slot="lead">A bug-reproducing test specifies an input and the result required by a documented rule. It must fail on the faulty implementation. Compare four proposed tests of a shop's rules, then run them against the original code and a repair.</p>
     <CodePanel views={[{ snippet: "06/attack", region: "original", label: "shop.ts" }, { snippet: "06/attack", region: "repair", label: "The repair" }]} />
-    <AttackAnatomy client:visible attacks={attacks} after={'Look at where D landed. Its author read "or more" as "more than", so the test passed on the bug and fails on the fix.'} />
+    <AttackAnatomy client:visible attacks={attacks} after={'Look at where D landed. Its author read "or more" as "more than", so the test passed on the bug and fails on the fix. B landed in "Not fixed yet" for the other reason: its expectation is right, but the repair changed only shipping, so accepts(0) is still true. The rule "1 to 10 items" needs its own repair.'} />
     <p class="caption">Output captured from Node when this site was built.</p>
   </Beat>
 
@@ -148,7 +148,7 @@ const options = [
   </Beat>
 
   <Beat id="overfitting" title="Two repairs, both green" wide>
-    <p slot="lead">The shop accepts quantities written as digits representing a whole number from 1 to 10. Three tests fail on the original implementation. Compare two repairs that pass those tests, then evaluate them on seven more attacks. Those seven are <strong>held out</strong>: written in advance and kept from both repairers until the end, so neither repair could be fitted to them.</p>
+    <p slot="lead">The shop accepts quantities written as digits representing a whole number from 1 to 10. Three tests fail on the original implementation. A <strong>repairer</strong> is whoever fixes the code, a person or an agent; here two repairers, each told only to make the three failing tests pass, wrote the two repairs below (we wrote both as a teaching example). The next part, "Give the two jobs to two agents", describes the role when an agent plays it. Compare the two repairs, then evaluate them on seven more attacks. Those seven are <strong>held out</strong>: written in advance and kept from both repairers until the end, so neither repair could be fitted to them.</p>
     <CodePanel snippet="06/overfit" region="original" title="quantity.ts, as it was" />
     <Overfit client:visible repairers={repairers} />
     <p class="caption">Additional tests help distinguish an implementation of the rule from a fix for just the demonstrated inputs. The displayed output was captured from Node at build time.</p>

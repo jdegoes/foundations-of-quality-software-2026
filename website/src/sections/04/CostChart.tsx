@@ -31,7 +31,7 @@ export default function CostChart({ startup, perMutant, strykerPerLine, anchor, 
       kind="computed"
       title="How long one StrykerJS run takes"
       formula="time ≈ start-up + mutants × seconds per mutant ÷ workers, where mutants = lines × mutants per line"
-      note={`Start-up and seconds per mutant were measured on ${anchor}. A slower test suite multiplies the second term.`}
+      note={`Start-up and seconds per mutant were measured on ${anchor}. ${strykerPerLine.toFixed(1)} mutants per line is what StrykerJS made on that module, counting only non-blank, non-comment lines; Google's tool makes at most 1. A slower test suite multiplies the second term.`}
       sources={sources}
     >
       <div class="cost">
@@ -54,6 +54,7 @@ export default function CostChart({ startup, perMutant, strykerPerLine, anchor, 
           <input id="cost-workers" type="range" min={1} max={16} step={1} value={workers} onInput={(e) => setWorkers(Number(e.currentTarget.value))} />
           <span class="slider-value">{workers}</span>
         </div>
+        <p class="slider-label">Time for one run (logarithmic scale: each tick is 6 to 10 times the one before). The bar ends at the estimated time for one StrykerJS run.</p>
         <div class="cost-meter" role="img" aria-label={`About ${fmt(seconds)}`}>
           <span style={{ width: `${pos(seconds)}%` }} />
           {scale.map((s) => (

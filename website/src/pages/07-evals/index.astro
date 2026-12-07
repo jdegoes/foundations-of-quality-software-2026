@@ -209,9 +209,9 @@ const options = [
   </Beat>
 
   <Beat id="pass-k" title="One success is not enough" wide>
-    <p slot="lead">A trial, as defined above, is one attempt at a task. Sometimes you can choose one successful result from several trials; other workflows need every trial to succeed. Compare the probability that at least one trial succeeds with the probability that every trial does.</p>
+    <p slot="lead">A trial, as defined above, is one attempt at a task. Sometimes you can choose one successful result from several trials; other workflows need every trial to succeed. Compare the probability that at least one trial succeeds with the probability that every trial does. Anthropic's guide names the two: <strong>pass@k</strong>, the chance that at least one of k trials passes, and <strong>pass^k</strong>, the chance that all k pass. In the chart, p is the chance that one trial passes and k is the number of trials.</p>
     <PassK client:visible source={guide} example={evalsGuide.example} />
-    <p class="caption">Predict first. Then move p and k. pass@k is the chance that at least one of k trials passes. pass^k is the chance that all of them do.</p>
+    <p class="caption">Predict first. Then move p and k and watch the gap between pass@k and pass^k grow.</p>
   </Beat>
 
   <Beat id="our-trial" title="Our experiment: ten trials" kicker="Measured" wide>

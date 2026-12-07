@@ -8,7 +8,7 @@ interface Props {
   where?: "teach" | "exercise"
 }
 const { title = "Same idea, different names", where = "teach" } = Astro.props
-const decider = where === "teach" ? "this page" : "this section's main page"
+const decider = where === "teach" ? "this page" : "the teaching page"
 ---
 <figure class="nm card">
   <figcaption class="nm-title">{title}</figcaption>

@@ -122,15 +122,15 @@ const s = section("03")
 ---
 <SectionLayout num="03" page="teach" description="Standard testing: levels, test doubles, what each level costs, and tests that can fail.">
   <Beat id="what-holds-behaviour" title="Types and lint pass. Is it right?" kicker="From last time" wide>
-    <p slot="lead">This library late-fee function passes type checking and lint. Read the rule in its comment, then decide whether the example test checks that rule.</p>
+    <p slot="lead">This late-fee function, from a lending library's app, passes type checking and lint. A test runs the code on an input and compares the result with an expectation. Read the rule in the function's comment, then decide whether the example test checks that rule, and whether it passes.</p>
     <div class="t3-recall">
       <CodePanel snippet="03/recall" region="fn" title="late-fee.ts" static />
       <div>
         <CodePanel snippet="03/recall" region="test" title="late-fee.test.ts" static />
-        <RunPanel client:visible title="late-fee.test.ts" lines={recallLines} prompt="A book comes back a month late. Does the test pass?" answer="No. lateFee(30) returns 750, because the function never applies the cap of $5 (500 cents) that its comment states. The test expects 500, so it fails, and it has caught the bug." note="Output captured from Node when the site was built. The page shows the function and its test as two files; the site runs them together as one file, recall.ts, which is the name on the command line." />
+        <RunPanel client:visible title="late-fee.test.ts" lines={recallLines} prompt="A book comes back a month late. Does the test pass?" answer="No, it fails, and that means it does check the rule. lateFee(30) returns 750, because the function never applies the cap of $5 (500 cents) that its comment states. The test expects 500, so it fails: it has caught the bug." note="Output captured from Node when the site was built. The page shows the function and its test as two files; the site runs them together as one file, recall.ts, which is the name on the command line." />
       </div>
     </div>
-    <p class="caption">A test runs the code on an input and compares the result with an expectation. Check whether the assertion would notice an incorrect late fee.</p>
+    <p class="caption">Check whether the assertion would notice an incorrect late fee. From here on, green means a test passes and red means it fails.</p>
   </Beat>
 
   <Beat id="levels" title="Test levels: which components run?" kicker="Try it" wide>
@@ -162,7 +162,7 @@ const s = section("03")
     </div>
     <PredictReveal client:visible mode="discuss" prompt="Run both first. The two tests check the same case, yet one passes and the other fails. Talk with your neighbour about why, and about which of the two results you would trust.">
       <p>The mock test passes because the mock accepts exactly the call it was told to expect, so it agrees with whatever <code>lend</code> does. The fake test fails because <code>FakeLoans</code> applies the store's rule: <code>lend</code> saves a loan for Dune without checking, the fake throws because Ada already has Dune, and the member is never told the book is out.</p>
-      <p class="caption">Only the fake's test shows that <code>lend</code> breaks the rule. The mock's green result came from the belief written into the mock, not from the rule.</p>
+      <p class="caption">Only the fake's test shows that <code>lend</code> breaks the rule. The mock's green (passing) result came from the belief written into the mock, not from the rule.</p>
     </PredictReveal>
   </Beat>
 
@@ -204,7 +204,7 @@ const s = section("03")
   </Beat>
 
   <Beat id="kinds" title="Kinds of tests" kicker="Try it" wide>
-    <p slot="lead">Explore six kinds of tests using library-app examples. Each tab has a small demo that runs in this page.</p>
+    <p slot="lead">Explore six kinds of tests using examples from a lending library's app. Each tab has a small demo that runs in this page.</p>
     <Gallery client:visible kinds={kinds} />
   </Beat>
 

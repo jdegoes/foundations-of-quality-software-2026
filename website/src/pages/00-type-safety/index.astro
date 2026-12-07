@@ -169,7 +169,7 @@ const s = section("00")
 ---
 <SectionLayout num="00" page="teach" description="Type safety: what the compiler proves, the escape hatches that forge a proof, and where types stop.">
   <Beat id="be-the-compiler" title="Be the compiler" kicker="Try it">
-    <p slot="lead"><code>tsc</code> is the TypeScript compiler: it checks a program's types without running it, and reports the places where a value does not match its declared type. This file has type errors in it. Find them by reading. In the room, call out line numbers and the instructor flags them. On your own, start the clock and click the lines yourself.</p>
+    <p slot="lead"><code>tsc</code> is the TypeScript compiler: it checks a program's types without running it, and reports the places where a value does not match its declared type. This file has type errors in it. Find them by reading. Count bugs, not messages: one mistake can involve two wrong values but produce one message, because tsc stops at the first place it notices; two arguments passed in the wrong order count as one bug. In the room, call out line numbers and the instructor flags them. On your own, start the clock and click the lines yourself.</p>
     <BeTheCompiler
       client:visible
       html={btcHtml}
@@ -257,7 +257,7 @@ const s = section("00")
   </Beat>
 
   <Beat id="favor-avoid" title="Favour and avoid" kicker="Reference" wide>
-    <p slot="lead">Habits to favour and habits to avoid when you write TypeScript. Click a card to turn it over and see the code it means.</p>
+    <p slot="lead">Habits to favour and habits to avoid when you write TypeScript. Click a card to turn it over and see the code it means. Two cards mention widening: TypeScript inferring a broader type than you meant, such as <code>string</code> where you meant <code>"light" | "dark"</code>.</p>
     <FavorAvoid client:visible favor={favor} avoid={avoid} />
   </Beat>
 

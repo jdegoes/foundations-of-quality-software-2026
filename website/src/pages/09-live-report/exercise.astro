@@ -10,7 +10,7 @@ import "../../styles/sections/09.css"
 // The booth's intended behaviour. The tests in test/ and the comments in src/booth.ts state parts
 // of it; this list states all of it, without saying where the code departs from it.
 const boothRules = [
-  "The facilitator shows a join code (`Rotate`, reply `Code`). Showing a new code signs everyone out: everyone has to join again with the new code.",
+  "The presenter, who runs the session, shows a join code (`Rotate`, reply `Code`). Showing a new code signs everyone out: everyone has to join again with the new code.",
   "`Join` with the current code signs the person in and starts a new session for them (reply `Joined`, with the session's id). Any other code is refused (reply `WrongCode`).",
   "A session started before the latest code is signed out for good. Every `Look` or `Vote` on it replies `SignedOut`, and none of its votes counts. The person must join again.",
   "`Look` is a phone coming back from the lock screen and asking where it is. On a current session it replies `SignedIn` with the person's name.",
@@ -29,21 +29,21 @@ const boothRules = [
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Implement recording and replay in `src/report.ts`. `instrument` wraps a booth and returns its `send` and a `report` function, which exports the recorded activity as JSON; `replay` applies that activity to a fresh booth and returns every reply. Their signatures are below. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. `MakeBooth`, in `src/report.ts`, is a function that builds a fresh booth. Include external inputs such as randomly generated join codes.",
+      "Implement recording and replay in `src/report.ts`. `instrument` wraps a booth and returns its `send` and a `report` function, which exports the recorded activity as JSON; `replay` applies that activity to a fresh booth and returns every reply. Their signatures are below. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. `MakeBooth`, in `src/report.ts`, is a function that builds a fresh booth from a `newCode` function. `newCode` is the booth's source of random join codes: the edge your recording must capture, so that replay can hand the same codes to the fresh booth. Record any other external inputs the same way.",
       "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to identify the first reply that breaks one of the booth's rules, listed below under “The booth's rules”.",
       "Repair `src/booth.ts`.",
       "Discuss what you would tell the person who reported the problem and how you would address any affected votes. You are responsible for those decisions and that communication.",
     ]}
     rules={[
       "Your `replay` function must reproduce the recorded replies from `report.json` on a fresh booth.",
-      "Here the booth is one plain function. In an Effect service the same recording would be a layer wrapped around the services the requests go through.",
+      "Here the booth is a plain object with one method, `send`, built by a plain function (`makeBooth` in `src/booth.ts`). In an Effect service the same recording would be a layer wrapped around the services the requests go through.",
       "The report may contain activity from all forty participants. In production, remove unnecessary personal data before sharing it and define how long to retain it.",
       "A real log grows without bound, so real systems record from a snapshot: the state at some moment, plus every request since.",
     ]}
     gates={[
       { name: "`tsc` in strict mode", detail: "The project type-checks." },
       { name: "Lint", detail: "The type-aware linter accepts `src/`." },
-      { name: "The examples still pass", detail: "`test/examples.test.ts` is green." },
+      { name: "The examples still pass", detail: "`test/examples.test.ts`, the tests `pnpm test` runs, is still green." },
       { name: "A report reproduces what happened", detail: "`replay` reproduces the recorded replies using only the report." },
       { name: "It no longer happens", detail: "The repaired booth passes the checks for the reported failure." },
     ]}

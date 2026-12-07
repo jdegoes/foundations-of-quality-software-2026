@@ -4,7 +4,7 @@ import Debrief from "../../components/Debrief.astro"
 import Scoreboard from "../../components/Scoreboard.astro"
 ---
 <SectionLayout num="00" page="debrief" description="Type safety debrief.">
-  <Debrief question="Did your agent find the mix-ups by reading, and how long did it take?">
+  <Debrief question="Did your agent find the id mix-ups (a poll id, a presenter token id or an option id passed where another belongs) by reading, and how long did it take?">
     <p class="debrief-lead">For comparison, a separate experiment inserted eight type errors on purpose into the full polling server. Here are the AI-review and compiler results:</p>
     <Scoreboard trial="types" />
   </Debrief>

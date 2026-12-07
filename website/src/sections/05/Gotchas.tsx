@@ -178,7 +178,7 @@ function TimeDemo({ flakyHtml, steadyHtml }: GotchasProps) {
         <div class="code got-code"><div class="code-head"><span class="code-file">Reads the clock</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: flakyHtml }} /></div>
         <div class="code got-code"><div class="code-head"><span class="code-file">Takes the time as input</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: steadyHtml }} /></div>
       </div>
-      <p class="got-text">A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code> does this for code that waits.</p>
+      <p class="got-text">A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code>, a clock a test controls and moves forward by hand, does this for code that waits.</p>
     </div>
   )
 }

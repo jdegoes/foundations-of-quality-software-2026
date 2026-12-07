@@ -25,6 +25,7 @@ const shown = prompts ? prompts.map((text, i) => ({ n: String(i + 1), text })) :
     ))}
     <li class="debrief-own"><span class="debrief-n" aria-hidden="true">4</span><span set:html={inline(question)} /></li>
   </ol>
+  <p class="debrief-key">This page does not say how many mistakes the exercise contained. The site has no answer key, so that the exercises still work for anyone who reads ahead. Check your work against <code>pnpm check</code> instead: when every step it runs is green (passing), the exercise is done.</p>
   {Astro.slots.has("default") && (
     <div class="debrief-evidence">
       <slot />

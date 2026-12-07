@@ -113,7 +113,7 @@ const options = [
   </Beat>
 
   <Beat id="two-lanes" title="Two kinds of failure, two channels" wide>
-    <p slot="lead">In a shop, a sold-out item is an expected failure that checkout can handle. A programming fault needs to reach the process edge, the outermost handler, for logging and an error response. Send both failures through this diagram and compare their routes.</p>
+    <p slot="lead">In a shop, a sold-out item is an expected failure that checkout can handle. A programming fault needs to reach the process edge, the outermost handler, for logging and an error response. Effect sends the two kinds through different channels: expected errors through <code>E</code>, its error channel, and defects through a separate channel that typed handlers do not see. Send both failures through this diagram and compare their routes.</p>
     <TwoLanes client:visible />
     <p class="caption">Send an expected failure, then a defect. This scripted diagram shows which handlers process each failure; it does not execute a shop server.</p>
   </Beat>
@@ -137,7 +137,7 @@ const options = [
   </Beat>
 
   <Beat id="concept-question" title="What should loadConfig do?" kicker="Vote">
-    <p slot="lead">A new example, not the config.ts from the start of the section. A server cannot start without its configuration file. Three functions are involved, each knowing something different: <code>readFile</code> knows only that a path does not exist; <code>loadConfig</code> knows that the file is the configuration and that the server needs it; <code>startServer</code> knows only that startup failed. <code>readFile</code> fails with <code>FileNotFound</code> inside <code>loadConfig</code>.</p>
+    <p slot="lead">A new example, not the config.ts from the start of the section. A server cannot start without its configuration file. Three functions are involved, each knowing something different: <code>readFile</code> knows only that a path does not exist; <code>loadConfig</code> knows that the file is the configuration and that the server needs it; <code>startServer</code> knows only that startup failed. <code>loadConfig</code> can pass an error up unchanged, turn it into a new expected error such as <code>ConfigMissing</code>, recover with a default, or turn it into a defect.</p>
     <ConceptQuestion
       client:visible
       id="01-load-config"
@@ -202,7 +202,7 @@ const options = [
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise">
-    <p slot="lead">The exercise currently gives every failed vote the same response. Represent recoverable failures as typed errors, handle each appropriately, and use the compiler to identify unhandled cases.</p>
+    <p slot="lead">The exercise currently gives every failed vote the same response. Represent the expected failures, those a voter can do something about, as typed errors, handle each appropriately, and use the compiler to identify unhandled cases.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>
 </SectionLayout>

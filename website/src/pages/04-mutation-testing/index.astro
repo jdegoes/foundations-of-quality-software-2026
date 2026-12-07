@@ -38,6 +38,7 @@ const s = section("04")
 <SectionLayout num="04" page="teach" description="Mutation testing: coverage against the mutation score, a real StrykerJS report, triaging survivors, what it costs, and the score as an agent's target.">
   <Beat id="who-writes-them" title="Who writes the broken versions?" kicker="From last time" core wide>
     <p slot="lead">In section 03, you trusted a test once you had seen it fail on a broken version of the code.</p>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <PredictReveal client:visible prompt="Who wrote each broken version in section 03?" label="Show them">
       <p class="m4-answer"><strong>A person wrote every one: the {recall.mutants.length} mutants of <code>lateFee</code> in the demo, and the one broken overlay function in the exercise's check. In this section, a tool writes them.</strong></p>
       <div class="m4-recall">
@@ -58,7 +59,7 @@ const s = section("04")
           <p class="m4-who">Written by a tool.</p>
         </div>
       </div>
-      <p class="caption">Compare the hand-written mutations with StrykerJS's generated mutations. The tool applies its mutation operators systematically across the selected code.</p>
+      <p class="caption">Compare the hand-written mutations with StrykerJS's generated mutations. The tool applies its <strong>mutation operators</strong>: fixed rules for one kind of small change, such as turning <code>&lt;=</code> into <code>&lt;</code> or deleting a call, applied wherever the rule fits in the files you tell it to mutate. StrykerJS calls them mutators; the Reference at the end of this page lists every one.</p>
     </PredictReveal>
   </Beat>
 
@@ -70,7 +71,7 @@ const s = section("04")
 
   <Beat id="hardened" title="What a stronger score caught" kicker="Measured" core wide>
     <p slot="lead">The page now leaves <code>canRenew</code> for a measured experiment on the full polling server, the workshop's application, which came with its own test suite. One agent added tests to that suite until mutation testing left no surviving mutant except ones it judged equivalent: mutants that behave exactly like the original, so no test can kill them (the part of this page titled "Kill it, mark it, or let it go" shows one). It worked only from the code, its comments and its API, with a mutation tool it wrote for this server rather than StrykerJS.</p>
-    <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite before running any regression against it, and did not change it to fit them. (Two tests were added later, after the measurement; section 03 explains. The result below is for the suite as committed.) Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
+    <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite before running any regression against it, and did not change it to fit them. (Two tests were added later, after the measurement, to cover the two regressions this suite missed; the section 03 debrief has the details. The result below is for the suite as committed, without them.) Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
     <PredictReveal client:visible prompt={`The original suite caught ${hardening.original.caught} of the ${hardening.regressions} regressions. How many did the improved suite catch?`} label="Show the results">
       <p class="m4-answer"><strong>{hardening.answer}</strong></p>
       <ChartFrame kind="measured" title="The polling server's test suite, before and after tests were added with mutation testing" sources={hardening.sources} note={hardening.note}>
@@ -108,14 +109,13 @@ const s = section("04")
   </Beat>
 
   <Beat id="report" title="Reading a StrykerJS report" kicker="Try it" core wide>
-    <p slot="lead">Suite A again, with StrykerJS's own report. Each survivor names a file, a line, and the change no test noticed.</p>
-    <p class="caption">How to read the table: <strong># killed</strong> and <strong># survived</strong> count the changes the tests noticed and missed, and the score is killed ÷ (killed + survived), counting a timeout as killed. The panel "How the score and the table's columns work", below, explains every column.</p>
+    <p slot="lead">Suite A again. StrykerJS prints one block for each mutant that no test noticed, then a table of totals.</p>
+    <p class="caption">Each block is tagged with the <strong>mutator</strong> that made the mutant, StrykerJS's word for a mutation operator: <code>EqualityOperator</code> changes a comparison, <code>ConditionalExpression</code> replaces a condition with true or false, <code>CallExpression</code> deletes a call, and <code>StringLiteral</code> empties a string. The Reference at the end of this page lists them all. How to read the table: <strong># killed</strong> and <strong># survived</strong> count the changes the tests noticed and missed, and the score is killed ÷ (killed + survived), counting a timeout as killed and a mutant no test ran (<strong># no cov</strong>) as survived. In these tables # no cov is 0, so the short form gives the same number. The panel "How the score and the table's columns work", below, explains every column.</p>
     <div class="m4-report">
-      <RunPanel client:visible title="Suite A, StrykerJS" lines={reportA} prompt="How will StrykerJS show a change that no test noticed?" note={capturedNote} />
+      <RunPanel client:visible title="Suite A, StrykerJS" lines={reportA} prompt="How will StrykerJS show a change that no test noticed?" note={capturedNote} answer="Each survivor gets its own block: the file, the line and column, the mutator that made it, and the change as a two-line diff, the original line and the changed one. The table at the end gives the totals and the score." />
       <PredictReveal client:visible prompt={`Take the survivor at line ${target.line}, where ${changeLabel(target).replaceAll("`", "")}. Which single input kills it?`} label="Show the test">
         <CodePanel snippet="04/renew-a-plus.test" region="added" title="renew-a-plus.test.ts, one test added" static />
-        <RunPanel client:visible title="Suite A plus one test" lines={reportPlus} prompt={`Does the score go above ${pct(a.score)}?`} note={capturedNote} />
-        <p class="caption">Yes: {pct(a.score)} becomes {pct(plus.score)}, {plus.detected} of {plus.valid} changes noticed. One test at the boundary kills that survivor. The other survivors are still there for the next test.</p>
+        <RunPanel client:visible title="Suite A plus one test" lines={reportPlus} prompt={`Does the score go above ${pct(a.score)}?`} note={capturedNote} answer={`Yes: ${pct(a.score)} becomes ${pct(plus.score)}, ${plus.detected} of ${plus.valid} changes noticed. One test at the boundary kills the survivor at line ${target.line}, where ${changeLabel(target).replaceAll("`", "")}. The other survivors are still there for the next test.`} />
       </PredictReveal>
     </div>
     <p class="caption">For each survivor, identify the changed behaviour and an input that would distinguish it from the original. First check whether the change affects observable behaviour at all.</p>
