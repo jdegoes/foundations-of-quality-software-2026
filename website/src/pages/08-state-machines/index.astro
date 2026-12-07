@@ -62,7 +62,8 @@ const conceptOptions = [
 ]
 ---
 <SectionLayout num="08" page="teach" description="State machines: a race is an interleaving, the rules as pure decide and evolve functions, property tests over whole histories, and linearizability.">
-  <Beat id="recall" title="Steps as data" kicker="From last time">
+  <Beat id="recall" title="Steps as data" kicker="From last time" core>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <p slot="lead">From section 05. There you tested a list of recently viewed items by turning each call into a value. What did that let the test do?</p>
     <p>Here is that example in full. Each call becomes a <code>Step</code> value, <code>View(item)</code> or <code>Clear</code>. The harness, <code>play</code>, applies the same steps to the real code and to a simple model, and reports the first step after which their lists differ. The real code keeps the three most recent distinct items, newest first; the model is the obviously right version, too slow to ship. The last tab plays three views: lamp, desk, lamp.</p>
     <div class="sm-two sm-two-wide">
@@ -80,7 +81,7 @@ const conceptOptions = [
     <p class="caption">The previous section was <a href={sectionHref(evals)}>07, evals</a>. This question goes back further, to <a href={sectionHref(properties)}>section 05, property tests</a>, where you turned each call into a step in a list. Look there if you need a reminder.</p>
   </Beat>
 
-  <Beat id="drag-until-it-breaks" title="Two people, one seat" kicker="Try it" wide>
+  <Beat id="drag-until-it-breaks" title="Two people, one seat" kicker="Try it" wide core>
     <p slot="lead">Ana and Ben both try to hold seat 12A. Each request reads the seat, spends 10 ms on a trip to the payment service, then writes. Ana's request reads at 45 ms and writes at 55 ms, and stays put. Ben's slider runs from 0 to 86 ms. If a read and the other request's write happen at the same millisecond, the write lands first. Drag Ben's request until something goes wrong.</p>
     <Lanes client:visible />
     <p class="caption">Ana's request stays put. Mark each start time you try, and find the edges of the window. The outcome comes from the seat's real rules; the times are made up.</p>
@@ -98,7 +99,7 @@ const conceptOptions = [
     <p class="caption">Try Ben paying for a seat Ana holds, or cancelling a free seat. A refused command leaves the seat where it was.</p>
   </Beat>
 
-  <Beat id="decide-and-evolve" title="Decide, then evolve" wide>
+  <Beat id="decide-and-evolve" title="Decide, then evolve" wide core>
     <p slot="lead">The same rules as two pure functions. <code>decide</code> takes the state and a command and says what happened, as events. <code>evolve</code> takes the state and one event and returns the next state. This is the Decider pattern. The stepper beside the code works through seven commands; each Step also plays its command on the state picture above, so the arrow it takes lights up there, the picture and the code telling the same story.</p>
     <div class="sm-two sm-two-wide">
       <CodePanel views={[{ snippet: "08/seat", region: "decide", label: "decide" }, { snippet: "08/seat", region: "evolve", label: "evolve" }, { snippet: "08/seat", region: "types", label: "types" }, { snippet: "08/seat", region: "step", label: "step" }]} />
@@ -119,7 +120,7 @@ const conceptOptions = [
     <p class="caption">Run the rules as written first, then the loosened version. When a history fails, the test shrinks it, as in section 05, to a short history where removing any one command makes it pass, and its seed replays it exactly.</p>
   </Beat>
 
-  <Beat id="linearizability" title="Some order that explains every reply" wide>
+  <Beat id="linearizability" title="Some order that explains every reply" wide core>
     <p slot="lead">To understand overlapping requests, switch to a bank-account example. From here on, a <em>history</em> is a record of overlapping operations, each with the time it was called and the time it replied; in the seat demo above, a history was a plain sequence of commands, run one at a time. Each bar shows an operation from call to reply. A history is <strong>linearizable</strong> if you can place a dot inside each bar and run the operations one at a time in dot order to obtain the recorded replies. Because each dot sits inside its own bar, the order respects <strong>real time</strong>: if one operation replied before another was called, it must come first. The list under the bars gives each operation's call and reply times.</p>
     <Linearizability client:visible />
     <p>The checker below works the same way, by trying every order. With n operations it tries n! orders, the same explosion as in “The orders multiply”, which is why real checkers such as Porcupine prune the search. In it, an <code>Op</code> is one operation: its <code>input</code>, its <code>output</code> (the recorded reply), and <code>call</code> and <code>ret</code>, the times it was called and replied. A <code>Model</code> is the account run one operation at a time: <code>init</code> is its starting state, and <code>step</code> returns the next state and the reply. Both types are in the “types” tab.</p>
@@ -183,7 +184,7 @@ const conceptOptions = [
     </PredictReveal>
   </Beat>
 
-  <Beat id="concept-question" title="Two operations, one account" kicker="Vote">
+  <Beat id="concept-question" title="Two operations, one account" kicker="Vote" core>
     <div class="sm-cq card" aria-label="A deposit from client A from time 1 to 6, and a balance read from client B from time 4 to 9 that returns 0">
       <div class="sm-cq-row"><span>Client A</span><span class="sm-cq-track"><span class="sm-cq-bar" style="left:10%;width:50%">deposit 10 → ok</span></span></div>
       <div class="sm-cq-row"><span>Client B</span><span class="sm-cq-track"><span class="sm-cq-bar" style="left:40%;width:50%">balance → 0</span></span></div>
@@ -203,7 +204,7 @@ const conceptOptions = [
     />
   </Beat>
 
-  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+  <Beat id="your-turn" title="Your turn" kicker="Exercise" core>
     <p slot="lead">The exercise manages two polls in one session. Its current tests pass. Implement the session rules with <code>decide</code> and <code>evolve</code>, then compare the server's concurrent behaviour with that pure model.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>

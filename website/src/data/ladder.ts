@@ -23,5 +23,5 @@ export const rungs: ReadonlyArray<Rung> = [
   { label: "Evals", catches: "Agent attempts that fail the task requirements despite appearing complete.", example: "An agent that patched the evaluator to judge every submission successful, instead of doing the task.", section: "07" },
   { label: "State machines", catches: "State transitions and operation histories that violate a model of the allowed states, written as code.", example: "Ana and Ben both get seat 12A, because their requests overlap.", section: "08" },
   { label: "Replay", catches: "Recorded inputs that reproduce a reported failure.", example: "A one-sentence complaint, \"I was told the book would be held for me, and then it wasn't\", reproduced from the recorded requests.", section: "09" },
-  { label: "Telemetry", catches: "Recorded evidence for investigating failures in a running system.", example: "Every failed checkout since 13:00 shares one card type and one version, found by asking the traces.", section: "10" },
+  { label: "Telemetry", catches: "Recorded evidence for investigating failures in a running system.", example: "Every checkout that crashed since 13:00 shares one way to pay and one release, found by asking the traces.", section: "10" },
 ]

@@ -4,7 +4,6 @@
 import {
   evalJudges,
   exerciseStryker,
-  mutationCost,
   range,
   sourceHref,
   stateMachineCheck,
@@ -98,7 +97,7 @@ export const costs: ReadonlyArray<RungCost> = [
   {
     rung: 5,
     when: "On changed files before completing a task or during review.",
-    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers (eight test processes running mutants in parallel); section 04's cost chart, from a separate set of runs, shows ${range(mutationCost.eightWorkers, "s", 1)}`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source), high: exerciseStryker.seconds[1] },
+    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers (eight test processes running mutants in parallel)`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source), high: exerciseStryker.seconds[1] },
     where: "section 04's exercise module",
     read: null,
   },

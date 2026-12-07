@@ -59,7 +59,8 @@ const options = [
 ]
 ---
 <SectionLayout num="10" page="teach" description="Observability: one symptom with several causes, how to read a trace, which attributes to record, and how to slice traces until the cause stands out.">
-  <Beat id="recall" title="What did the replay record?" kicker="From last time">
+  <Beat id="recall" title="What did the replay record?" kicker="From last time" core>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <p slot="lead">Thirty seconds. In section 09, one person pressed “Something went wrong” and the report carried what you needed to replay it. Now picture forty failures, and nobody pressed the button.</p>
     <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: forty failures, nobody pressed the button. What do you have?">
       <div class="recall card">
@@ -77,7 +78,7 @@ const options = [
     <OneNumber />
   </Beat>
 
-  <Beat id="several-causes" title="One symptom, several causes" wide>
+  <Beat id="several-causes" title="One symptom, several causes" wide core>
     <p slot="lead">Today the dashboard shows fewer orders than checkouts, and fewer than usual: in this teaching example, about 34 of 250 checkouts fail on an ordinary day (declined cards, sold-out items, expired coupons), and today {sum.failed} did. Here are three possible causes. Some checkouts fail on an ordinary day too, so more than one of these can be present at once. Other ordinary refusals, such as expired coupons, also happen every day; they are not among the suspects. The question is which one is <strong>new today</strong>: the one that explains why today is worse than usual.</p>
     <OneSymptom />
     <VoteCause client:visible />
@@ -93,7 +94,7 @@ const options = [
     </PredictReveal>
   </Beat>
 
-  <Beat id="anatomy" title="What a trace is" wide>
+  <Beat id="anatomy" title="What a trace is" wide core>
     <p slot="lead">Return to the shop example. A trace groups the work done for one checkout request. Each timed operation is a span, with a name, timing, parent, kind, status, and attributes describing the operation. Select a span to inspect it.</p>
     <p><strong>OpenTelemetry</strong> (OTel) is the open standard for recording traces; attributes tagged OTel use its standard names. A span's <strong>kind</strong> says what it did: <code>server</code> handled an incoming request, <code>client</code> called another service, <code>internal</code> is work inside the program. Its <strong>status</strong> is <code>error</code> when the step failed; otherwise it is left <code>unset</code>, OpenTelemetry's word for “no error recorded”.</p>
     <TraceWaterfall client:visible />
@@ -126,13 +127,13 @@ const options = [
     <p class="caption">Compare the trace with and without attributes such as payment method and coupon. These fields let you distinguish requests whose timings and HTTP status look alike. The trace's other spans, such as <code>cart.load</code> and <code>payment.authorize</code>, are recorded the same way elsewhere in the shop's code.</p>
   </Beat>
 
-  <Beat id="ask-the-traces" title="Ask the traces" kicker="Try it" wide>
+  <Beat id="ask-the-traces" title="Ask the traces" kicker="Try it" wide core>
     <p slot="lead">These are the {sum.total} simulated checkouts behind the shop dashboard. Filter a group, compare its attributes with the remaining requests, and use the differences to evaluate your earlier explanation.</p>
     <AskTheTraces client:visible />
     <p class="caption">Choose “Status 500 or above” under “Where”. Group by one attribute to look at it; or, after the room has guessed, press the compare button to rank them all at once. Then reveal the answer to the room's vote below. If you recorded <code>user.id</code>, group by it: almost every value appears once, with “more values” trailing off. On a span that costs one field; as a metric label, each of those values would be a separate stored line of numbers, a time series, which is why ids belong on spans and never on metrics. Honeycomb, a tracing service, offers the same comparison under the name <a href="https://docs.honeycomb.io/investigate/analyze/identify-outliers/">BubbleUp</a>. The data is the made-up teaching set, seed {SEED}.</p>
   </Beat>
 
-  <Beat id="which-was-new" title="Which cause was new today?" kicker="Answer">
+  <Beat id="which-was-new" title="Which cause was new today?" kicker="Answer" core>
     <p slot="lead">Earlier, the room voted on which of the three causes is new today. Try the comparison above first, then reveal the answer.</p>
     <PredictReveal client:visible prompt="Which cause is new today: 1, 2 or 3?" label="Show the answer">
       <div class="cause-answer card">
@@ -183,18 +184,18 @@ const options = [
     <p class="caption">Step through both investigations and compare the evidence available at each point. This is a scripted example, not a measured cost comparison.</p>
   </Beat>
 
-  <Beat id="concept-question" title="Which attribute tells them apart?" kicker="Vote">
+  <Beat id="concept-question" title="Which attribute tells them apart?" kicker="Vote" core>
     <ConceptQuestion
       client:visible
       id="10-three-suspects"
       question="Another shop, another bad afternoon, three suspects. One: on release 3.1, gift-card payments crash with a 500. Two: on both releases, a bank declines more cards with a 402. Three: on release 3.1, orders with a coupon are dropped silently: they reply 200, but no order is saved. All three take the usual time. Take the failing checkouts, meaning every checkout that did not end with a saved order, and group them by one attribute. Which single attribute puts each suspect's orders in a group of its own?"
       options={options}
       answer="b"
-      why="B. The three suspects reply 500, 402 and 200, so the status code alone splits them. C splits suspect two from the others, but one and three share release 3.1. D splits gift cards from cards, but coupon orders can be paid either way. A is the same for all three. Domain attributes are often the answer, but not always: choose the attribute in which the suspects actually differ."
+      why="B. The three suspects reply 500, 402 and 200, so the status code alone splits them. C puts suspects one and three together on release 3.1, and suspect two on both releases. D splits gift cards from cards, but coupon orders can be paid either way. A is the same for all three. Domain attributes are often the answer, but not always: choose the attribute in which the suspects actually differ."
     />
   </Beat>
 
-  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+  <Beat id="your-turn" title="Your turn" kicker="Exercise" core>
     <p slot="lead">The exercise uses a small version of the polling app, written for this exercise; it is not the full server the experiments above use. Some submitted votes are missing from the displayed totals, although no crash or error is reported. Compare the uninstrumented app with a version containing recorded traces, then diagnose and repair the failure.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>

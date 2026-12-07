@@ -36,9 +36,9 @@ export default function CostSwitch({ serverMutants, suiteSeconds, startup, perLi
   return (
     <ChartFrame
       kind="computed"
-      title="One StrykerJS run on the polling server: the whole server, or only the lines one change touched"
+      title="One mutation-testing run on the polling server: the whole server, or only the lines one change touched"
       formula="time ≈ start-up + mutants × one run of the server's suite ÷ workers"
-      note={`The server's ${serverMutants.toLocaleString("en-US")} mutants and its whole-suite time (${suiteSeconds} s) were measured on the polling server; the start-up (${startup} s) and ${perLine} mutants per changed line were measured on this section's exercise module. With the workshop's settings StrykerJS runs the whole suite once per mutant, on ${workers} workers (test runs at once).`}
+      note={`The server's ${serverMutants.toLocaleString("en-US")} mutants (counted by the agent's own mutation tool, which skips log and error text) and its whole-suite time (${suiteSeconds} s) were measured on the polling server; the start-up (${startup} s) and ${perLine} mutants per changed line were measured on this section's exercise module. With the workshop's settings StrykerJS runs the whole suite once per mutant, on ${workers} workers (test runs at once).`}
       sources={sources}
     >
       <div class="csw">

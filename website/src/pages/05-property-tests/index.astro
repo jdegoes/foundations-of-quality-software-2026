@@ -88,8 +88,9 @@ const word = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
 const s = section("05")
 ---
 <SectionLayout num="05" page="teach" description="Property tests: from examples to laws, generators, shrinking and replay, and the gotchas.">
-  <Beat id="how-many-examples" title="How many examples are enough?" kicker="From last time" wide>
+  <Beat id="how-many-examples" core title="How many examples are enough?" kicker="From last time" wide>
     <p slot="lead">In sections 03 and 04 you wrote example tests, and checked them with mutants. The <code>chunk</code> function below splits a list into groups; its three example tests all pass.</p>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <div class="p4-pair">
       <div>
         <CodePanel snippet="05/chunk" region="fn" title="chunk.ts" static />
@@ -136,7 +137,7 @@ const s = section("05")
     <p class="caption">The laws you tested above fit these cards. In "Find the law": sorting keeps the length is card 3; sorting twice is the same as sorting once is card 4 (mathematicians call it idempotence); decode after encode is card 2, there and back again. The opening's <code>chunk</code> law, joined groups give back the input, is card 2 as well. Card 7, the test oracle, is run below in "Compare with a slow, obviously correct version".</p>
   </Beat>
 
-  <Beat id="rule-to-property" title="From a written rule to a property" kicker="Try it" wide>
+  <Beat id="rule-to-property" core title="From a written rule to a property" kicker="Try it" wide>
     <p slot="lead">In the exercise you start from rules written in English, not from laws someone hands you. Here is a small function, <code>firstSeen</code>, with two written rules, and an implementation that breaks one of them. Read the rules, then the four candidate properties, and decide which one says what the rules say.</p>
     <RuleToProperty client:visible fnHtml={rtpFnHtml} candidatesHtml={rtpCandidatesHtml} results={rtpResults} />
     <p class="caption">Each candidate ran with Effect's checker in Node, seed 5, when the site was built. The values come from a small set, 0 to 3, so that lists repeat values, as "Biased generators" below explains.</p>
@@ -200,7 +201,7 @@ const s = section("05")
     <p class="caption"><code>Arbitrary.schema</code> builds this whole combination for you from a schema: <code>all</code> for a struct, <code>array</code> for an array, and so on. Write the combinators yourself only for what a schema cannot say, such as a length that depends on another value. <code>Arbitrary</code> is marked unstable in Effect 4.2, so pin the version.</p>
   </Beat>
 
-  <Beat id="shrinking" title="Shrink and reproduce a failing input" kicker="Try it" wide>
+  <Beat id="shrinking" core title="Shrink and reproduce a failing input" kicker="Try it" wide>
     <p slot="lead">Shrinking searches for a smaller input that still fails. Record the run's seed or replay token so you can reproduce its result.</p>
     <Shrink client:visible />
     <h3 class="p4-sub">The same idea in Effect</h3>
@@ -215,7 +216,7 @@ const s = section("05")
     <p class="caption">Different seed and shrinker, different small failure. Both come from the same cause: <code>toSorted()</code> compares numbers as text.</p>
   </Beat>
 
-  <Beat id="concept-question" title="Primes over a thousand" kicker="Vote">
+  <Beat id="concept-question" core title="Primes over a thousand" kicker="Vote">
     <ConceptQuestion
       client:visible
       id="05-prime-filter"
@@ -242,14 +243,14 @@ const s = section("05")
     <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three missed the same two; the property tests found all {word[t.planted]} on every run. The difference is the one this page has shown on its own examples: a reviewer checks the inputs it thinks of, while a generator also produces the ones nobody writes down, such as the one-element list <code>[0]</code> that broke <code>chunk</code>, or the pair <code>[10, 2]</code> that broke a numeric sort. We do not describe the four bugs, so that you can rerun the experiment: <code>pnpm trial properties</code> in the workshop folder (see the exercise page's "Test it yourself").</p>
   </Beat>
 
-  <Beat id="steps" title="Steps as data" kicker="Comes back in 08" wide>
+  <Beat id="steps" core title="Steps as data" kicker="Comes back in 08" wide>
     <p slot="lead">Properties also test code with state. Generate a list of operations, such as <code>View(item)</code> and <code>Clear</code> on a "recently viewed" list that should move a viewed item to the front, apply it to the real code and to a <strong>model</strong> (a slow but obviously correct version), and compare the two after every step. When they differ, the list of steps shrinks like any other input.</p>
     <Steps client:visible />
     <p class="caption">Step through the rows, then predict the last one. Notice what the counterexample is: not one input but a short history of steps, shrunk to the fewest that still go wrong. That is how section 08 reads every failure, when it builds this technique in full for state machines.</p>
   </Beat>
 
 
-  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+  <Beat id="your-turn" core title="Your turn" kicker="Exercise">
     <p slot="lead">The exercise ranks phrases for a word cloud. Its five example tests pass; write a property that checks the ranking rules across generated inputs.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>

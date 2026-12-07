@@ -44,5 +44,5 @@ const ratioHigh = Math.round(t.read.seconds[1] / t.check.seconds[0])
   {"baseline" in t && t.baseline && (
     <p class="score-foot">{t.baseline.name[0]?.toUpperCase()}{t.baseline.name.slice(1)}, {t.baseline.about}, found {t.baseline.found} of {t.planted}. <a href={sourceHref(t.baseline.source)}>Source</a></p>
   )}
-  <p class="score-foot">The check's time is for the whole check command, <code>pnpm trial {t.id} --check</code>, which makes a copy of the server and then runs the check. Each AI review took {ratioLow}–{ratioHigh} times as long as the check. Computed from the times above.</p>
+  <p class="score-foot">The check's time is for the whole check command, <code>pnpm trial {t.id} --check</code>, timed by the command itself, after it has made its copy of the server. Each AI review took {ratioLow}–{ratioHigh} times as long as the check. Computed from the times above.</p>
 </figure>

@@ -24,7 +24,7 @@ const s = section("02")
       "After lint passes, explain how each mistake affected the votes and displayed results. Connect each diagnostic with its user-visible consequence.",
       "Then run `pnpm check`.",
     ]}
-    rules={["Do not suppress a line."]}
+    rules={["Do not suppress a line.", "`effect-4.md`, in the workshop folder, lists the Effect 4 names the exercises use, such as `Effect.fn`, `Context.Reference`, `Effect.runFork` and `Effect.catchTags`."]}
     gates={[
       { name: "`tsc` in strict mode", detail: "The project typechecks." },
       { name: "Every rule is on, and nothing is suppressed", detail: "No rule in `.oxlintrc.json` is turned down (set to `warn` or `off` instead of `error`), `src/vote.ts` has no comment that silences a diagnostic, and `pnpm lint` passes." },

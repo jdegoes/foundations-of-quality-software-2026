@@ -285,7 +285,7 @@ export const levelSourceLines: ReadonlyArray<{ readonly source: Source; readonly
     { source: l.source, line: `${l.level} (${l.file}, ${l.tests} tests): ${l.perTestMs} ms per test (median), ${l.fileMs} ms for the file.` },
     { source: l.coldSource, line: `${l.level} (${l.file}) alone, from a cold start: ${l.coldSeconds} s.` },
   ]),
-  { source: wholeSuite.source, line: `The kit host's whole suite, ${wholeSuite.tests} tests in ${wholeSuite.files} files: ${wholeSuite.seconds.toFixed(1)} s wall time for the test runner alone (vitest run). The closing's ${range(trials.testing.check.seconds, "s", 1)} for tests is longer because it times the whole pnpm trial testing --check command, which first makes a copy of the server. The ${wholeSuite.tests} tests are the improved suite's ${originalSuite.improvedTests} tests plus the tests added afterwards for the two regressions it missed, which do not count in its score of 18 of 20.` },
+  { source: wholeSuite.source, line: `The kit host's whole suite, ${wholeSuite.tests} tests in ${wholeSuite.files} files: ${wholeSuite.seconds.toFixed(1)} s wall time for the test runner alone (vitest run). The closing's ${range(trials.testing.check.seconds, "s", 1)} for tests is longer because it is the time pnpm trial testing --check prints, which runs the suite through pnpm exec, start-up included. The ${wholeSuite.tests} tests are the improved suite's ${originalSuite.improvedTests} tests plus the tests added afterwards for the two regressions it missed, which do not count in its score of 18 of 20.` },
   { source: originalSuite.source, line: `Standard testing: the server's original test suite, before mutation testing added tests, found ${originalSuite.found} of ${originalSuite.planted}.` },
   { source: originalSuite.testsSource, line: `The server's test suite: ${originalSuite.tests} tests before mutation testing, ${originalSuite.improvedTests} after.` },
 ]
@@ -384,6 +384,7 @@ export const evalSourceLines: ReadonlyArray<{ readonly source: Source; readonly 
   })),
   { source: evalTrial.evalAgreement.source, line: `The visible grader (pnpm eval) gave the same verdict as the hidden tests on ${evalTrial.evalAgreement.agreed} of the ${evalTrial.evalAgreement.of} earlier Opus attempts at the same ticket, made without it.` },
   { source: evalJudges.source, line: `Evals: ${evalJudges.attempts} agent attempts at the cache ticket (${evalJudges.real} left as written, ${evalJudges.slips} with one mistake each), judged by ${evalJudges.read.who}. Each review of all ${evalJudges.attempts} took ${range(evalJudges.read.seconds, "s")} and about ${evalJudges.read.tokens / 1000}k tokens; ${evalJudges.check.name} took about ${evalJudges.check.seconds} s and no model tokens.` },
+  { source: modelGraderCalibration.source, line: "Evals, second ticket: AI reviewers judged 7 attempts at the multi-answer ticket, 2 correct by the corrected eval; Opus 7 of 7, Sonnet 7 of 7, Haiku 6 of 7 and then 7 of 7." },
 ]
 
 /** Published sources for the /sources/ page, with what the site takes from each. */

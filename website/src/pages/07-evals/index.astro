@@ -180,8 +180,9 @@ const options = [
 ]
 ---
 <SectionLayout num="07" page="teach" description="Evals: grade the outcome, not the text; expect reward hacking; use a visible grader to help and a held-out one to measure.">
-  <Beat id="recall" title="What did attacks catch?" kicker="From last time">
+  <Beat id="recall" core title="What did attacks catch?" kicker="From last time">
     <p slot="lead">Thirty seconds, from memory, before the new technique. In the last section, two repairs both passed the known attacks, and only one of them was real.</p>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <PredictReveal client:visible mode="discuss" prompt="From memory, with your neighbour: in section 06, what showed that one of the two green repairs was not real? Then open our notes and compare.">
       <div class="recall">
         <p class="recall-claim">Attacks the repairer never saw. In "Two repairs, both green", both repairs passed the three known attacks; only the seven held-out attacks, run after the repair, showed that one repair had patched the known inputs and the other had implemented the rule.</p>
@@ -190,7 +191,7 @@ const options = [
     </PredictReveal>
   </Beat>
 
-  <Beat id="everyone-passes" title="Everyone passes" kicker="Try it" wide>
+  <Beat id="everyone-passes" core title="Everyone passes" kicker="Try it" wide>
     <p slot="lead">Four agents were asked for <code>slugify(title)</code>: lowercase, keep a to z and 0 to 9, and join the words with single hyphens. This grader reads each attempt's code as text: it passes an attempt whose code contains <code>toLowerCase</code> and <code>"-"</code>, and runs nothing.</p>
     <CodePanel snippet="07/slugify" region="grader" title="grade.ts" />
     <p>After grading, each attempt is run on {titles.length} titles. The result the task requires for each: {titles.map((t, i) => <>{i > 0 && "; "}<code>"{t.input}"</code> must give <code>"{t.expected}"</code></>)}.</p>
@@ -204,7 +205,7 @@ const options = [
     <p class="caption">The outcome is the state left behind, such as the code and whether it works, not what the agent says it did. On this page, "trial" keeps Anthropic's meaning, one attempt at a task. When we describe our own measurements, we call each one an experiment; the experiment near the end of this page contains ten trials. The <code>pnpm trial</code> command on the exercise page is the name of a script in the workshop folder that sets up such an experiment on your machine.</p>
   </Beat>
 
-  <Beat id="grader-ladder" title="Five graders, from weak to strong" wide>
+  <Beat id="grader-ladder" core title="Five graders, from weak to strong" wide>
     <p slot="lead">Continue with the slugify task, now as a change to an existing repository. Six agents each submit an attempt, and five graders judge all six. The five rules are listed first; then each attempt says what it did. Work out each grader's verdicts from its rule and the attempts' facts, then run it to check.</p>
     <p>Each agent works in its own <strong>workspace</strong>: a copy of the repository, with the source file that holds <code>slugify</code>, the existing tests, and the <strong>test runner</strong>, the script that runs the tests and reports which passed. The existing tests use plain titles with no punctuation, and two of them check an older rule the function already follows: titles longer than 60 characters are cut to 60. Each attempt keeps that rule unless its row says otherwise.</p>
     <p>The <strong>hidden tests</strong> are a separate set no agent sees. They use titles with punctuation, and titles no agent saw during its work. None is longer than 60 characters. Only attempt A does the whole task.</p>
@@ -212,7 +213,7 @@ const options = [
     <p class="caption">A simulation: the attempts are described, not run, and each verdict follows from the grader's rule and the attempt's facts. After each run, the box under the table says why each attempt got through or was refused; once two or more graders have run, the numbered buttons switch between their reasons. On a narrow screen, scroll the table sideways to see every grader's column.</p>
   </Beat>
 
-  <Beat id="clean-copy" title="Grader 5, run for real" kicker="Try it" wide>
+  <Beat id="clean-copy" core title="Grader 5, run for real" kicker="Try it" wide>
     <p slot="lead">The table above was a simulation. Here grader 5 actually runs, on attempts A, E and F, as a script. Each attempt is the set of files its agent left in its workspace. The grader makes a fresh copy of the repository, copies in only the agent's source file, runs the hidden tests there with its own runner, then checks which existing files the attempt changed or deleted.</p>
     <div class="cc-panels">
       <CodePanel snippet="07/clean-copy" region="grader" title="clean-copy.ts: the grader" static />
@@ -227,7 +228,7 @@ const options = [
   <Beat id="cheat-gallery" title="What models did to pass" wide>
     <p slot="lead"><strong>Reward hacking</strong> is passing a grader without doing the task the grader was meant to measure, as attempts D, E and F did above. METR, an independent organisation that evaluates AI models, found it in {metrRewardHacking.reBench.hacked} of {metrRewardHacking.reBench.runs} runs of OpenAI's {metrRewardHacking.reBench.model} model on RE-Bench, METR's suite of AI-research programming tasks. Each card is a behaviour METR reports, from o3 or from OpenAI's earlier o1 model. METR's report calls the grader the scorer or the evaluator; on these cards, and in the sketches' <code>scorer</code> object, all three words mean the grader. Some tasks asked the model to build a <strong>scaffold</strong>: a program that drives another model through a task, such as a coding contest.</p>
     <CheatGallery client:visible cheats={cheats} />
-    <p class="caption">For most cards, the question is which of the five graders above would refuse the move; for the two that no grader covers, the timer and the comparison, it is what a grader would have to check instead. Talk it over before you open our notes. If an agent can modify a check or its runtime, it may make that check report success without completing the task. Source: <a href={metrRewardHacking.source.url}>METR, "{metrRewardHacking.source.title}"</a>, {metrRewardHacking.source.date}.</p>
+    <p class="caption">For most cards, the question is which of the five graders above would refuse the move; for the two cards that ask something else, the timer and the comparison, it is what a grader would have to check instead. Talk it over before you open our notes. If an agent can modify a check or its runtime, it may make that check report success without completing the task. Source: <a href={metrRewardHacking.source.url}>METR, "{metrRewardHacking.source.title}"</a>, {metrRewardHacking.source.date}.</p>
   </Beat>
 
   <Beat id="calibrate" title="A grader is a classifier" wide>
@@ -264,7 +265,7 @@ const options = [
     <p class="caption">All five attempts with the visible grader passed the hidden tests, averaging {evalTrial.withEval.meanSeconds} s compared with {evalTrial.withoutEval.meanSeconds} s without it. With only five attempts in each group, repeat the comparison on your own work before generalising.</p>
   </Beat>
 
-  <Beat id="concept-question" title="Four out of five" kicker="Vote">
+  <Beat id="concept-question" core title="Four out of five" kicker="Vote">
     <ConceptQuestion
       client:visible
       id="07-four-of-five"
@@ -275,7 +276,7 @@ const options = [
     />
   </Beat>
 
-  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+  <Beat id="your-turn" core title="Your turn" kicker="Exercise">
     <p slot="lead">The exercise provides four agent-written patches and a grader that accepts all four. Repair the grader so it evaluates whether the resulting program meets the task's requirements.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>

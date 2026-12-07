@@ -36,7 +36,8 @@ const conceptOptions = [
 ]
 ---
 <SectionLayout num="09" page="teach" description="Reproduce a reported failure by recording requests and external inputs, then replaying the program.">
-  <Beat id="recall" title="What makes a run reproducible?" kicker="From last time">
+  <Beat id="recall" title="What makes a run reproducible?" kicker="From last time" core>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <p slot="lead">Thirty seconds. In section 08, a failing history came back exactly from its seed. What made that possible? A seed is the number the random generator starts from (section 05): the same seed gives the same inputs every time.</p>
     <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: why did the same seed bring back the same failing history, and what would a server need for the same to hold?">
       <div class="lr-recall card">
@@ -47,7 +48,7 @@ const conceptOptions = [
     <p class="caption"><a href={sectionHref(properties)}>Section 05</a> explains seeds, and <a href={sectionHref(machines)}>section 08</a> used one, if you need them.</p>
   </Beat>
 
-  <Beat id="something-went-wrong" title="Something went wrong" kicker="Try it" wide>
+  <Beat id="something-went-wrong" title="Something went wrong" kicker="Try it" wide core>
     <p slot="lead">A library app lets people reserve books and report problems. It has a “Something went wrong” button. Pressing it sends the user's sentence to the team's inbox, where an agent reads it. In the first inbox below, that sentence is all the agent gets. The second inbox, hidden for now, shows the same report when the app also attaches a recording of what happened. Consider what an agent can establish from the sentence alone before you reveal the second inbox.</p>
     <SentenceInbox client:visible sentence={sentence} />
     <p class="caption">Which facts would the agent need to reproduce this reservation failure? Reveal the recorded report and compare it with the sentence alone.</p>
@@ -69,7 +70,7 @@ const conceptOptions = [
     <p class="caption">The six kinds of edge are marked in the code with “← edge”; the focus button dims every other line. The program really runs in your browser. Name each source of difference before you show the switches. A source can match by chance; run both again.</p>
   </Beat>
 
-  <Beat id="record-at-the-edges" title="Record at the edges" wide>
+  <Beat id="record-at-the-edges" title="Record at the edges" wide core>
     <p slot="lead">The checkout program reads time, random values, and service responses through interfaces. These are its external inputs. Record the returned values, then supply those same values through the interfaces during replay. The list of recorded values, in the order they were read, is called the <em>tape</em>. The recorded report a user's button sends is the tape plus the requests and their replies, and a snapshot of the state to start from.</p>
     <p>You have already seen this happen: in “Run it twice”, the list under the switches shows, for each edge, whether run 2 reads the world or the tape. The code below is how the dial does it.</p>
     <CodePanel views={[{ snippet: "09/edges", region: "edges", label: "The edges" }, { snippet: "09/edges", region: "record", label: "Record" }, { snippet: "09/edges", region: "replay", label: "Replay" }]} />
@@ -77,7 +78,7 @@ const conceptOptions = [
     <p class="caption">In Effect, each edge would be a service and the recording a layer around it; <code>effect-4.md</code>, in the workshop folder, shows how. This section's exercise uses plain functions.</p>
   </Beat>
 
-  <Beat id="the-tape" title="Find the first incorrect reply" wide>
+  <Beat id="the-tape" title="Find the first incorrect reply" wide core>
     <p slot="lead">Return to the library app. Reservations form a first-come queue: a returned book is held for the first person waiting, and another person cannot borrow it while it is held. Compare those rules with the requests and replies recorded below.</p>
     <Tape client:visible />
     <p class="caption">Predict where the replies first disagree, then search the log. Once it is found, compare what a log line can tell you about that request with what a replay shows. This is a simulated teaching example, separate from the polling-booth exercise.</p>
@@ -99,7 +100,7 @@ const conceptOptions = [
       <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> That is a decision about people, not code; talk it over below.</div></li>
       <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed: every recorded request must give the rules' reply.<ReplayTest client:visible /></div></li>
     </ol>
-    <PredictReveal client:visible mode="discuss" prompt="At request 14, the returned copy of Dune was held for ben, but cy had reserved it first, at 13:15. Ben may already have collected it. Whose hold counts now, and who tells the other person?">
+    <PredictReveal client:visible mode="discuss" prompt="At the first incorrect reply, the returned copy of Dune was held for ben, but cy had reserved it first, at 13:15. Ben may already have collected it. Whose hold counts now, and who tells the other person?">
       <div class="lr-recall card">
         <p>The code can now hand the next returned book to the right person, but it cannot decide this. Options include honouring ben's hold and moving cy to the front of the next return, or recalling the book. Either way, someone has to tell both people what happened and why.</p>
       </div>
@@ -122,10 +123,10 @@ const conceptOptions = [
         </ul>
       </div>
     </div>
-    <p class="caption">A log or a session recording shows the wrong reply; only a rerun shows the state that produced it, as the replay of request 14 above did.</p>
+    <p class="caption">A log or a session recording shows the wrong reply; only a rerun shows the state that produced it, as the replay above did.</p>
   </Beat>
 
-  <Beat id="concept-question" title="A replay that drifts" kicker="Vote">
+  <Beat id="concept-question" title="A replay that drifts" kicker="Vote" core>
     <ConceptQuestion
       client:visible
       id="09-diverges"
@@ -136,7 +137,7 @@ const conceptOptions = [
     />
   </Beat>
 
-  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+  <Beat id="your-turn" title="Your turn" kicker="Exercise" core>
     <p slot="lead">In the exercise, forty people use a polling booth app and one reports a failure. Record enough requests and external inputs to reproduce the behaviour, then use that report to help your agent diagnose and repair the app.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>

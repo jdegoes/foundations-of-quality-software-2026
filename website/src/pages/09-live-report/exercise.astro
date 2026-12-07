@@ -30,7 +30,7 @@ const boothRules = [
     ]}
     steps={[
       "Read the names first. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. `MakeBooth`, a type declared in `src/report.ts`, is the shape of `makeBooth`, the function in `src/booth.ts` that builds a fresh booth from a `newCode` function, the booth's source of random join codes. `newCode` is the edge your recording must capture.",
-      "Implement `instrument` in `src/report.ts`. It receives `makeBooth` and the real `newCode`. It passes `makeBooth` its own `newCode`, which calls the real one and writes down each code it hands out. It returns that booth's `send` and a `report` function, which exports the recorded requests, replies and codes as JSON. Record any other external inputs the same way.",
+      "Implement `instrument` in `src/report.ts`. It receives `makeBooth` and the real `newCode`. It passes `makeBooth` its own `newCode`, which calls the real one and writes down each code it hands out. It returns that booth's `send` and a `report` function, which exports the recorded requests, replies and codes as JSON. A report, once returned, must not change when later requests arrive. Record any other external inputs the same way.",
       "Implement `replay`. It takes a report, builds a fresh booth whose `newCode` hands back the recorded codes in order, sends it every recorded request, and returns every reply. The signatures are below.",
       "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to step through the recorded replies, and compare each with “The booth's rules” below to find the first that breaks one.",
       "Repair `src/booth.ts`.",

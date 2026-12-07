@@ -50,8 +50,9 @@ const options = [
 ]
 ---
 <SectionLayout num="06" page="teach" description="Adversarial testing: accept a bug claim only as a test that fails, aim attacks where bugs live, and judge a repair with attacks it has not seen.">
-  <Beat id="recall" title="What did properties catch?" kicker="From last time">
+  <Beat id="recall" core title="What did properties catch?" kicker="From last time">
     <p slot="lead">Thirty seconds, before the new technique. In section 05 a generator chose the inputs at random, with some bias towards edge cases. This section chooses inputs on purpose.</p>
+    <p class="caption">Parts of this page marked <strong>Core</strong> are the ones we keep when the session runs short; the others go deeper.</p>
     <PredictReveal client:visible mode="discuss" prompt="With your neighbour: a generator of whole numbers almost never draws exactly 5000, yet a subtotal of exactly $50.00 is where a shipping rule changes. Name another input like that, rare at random but obvious from the rules. Then open our notes and compare.">
       <div class="recall">
         <p class="recall-claim">An input that is rare at random but obvious to a person who reads the rules.</p>
@@ -72,21 +73,21 @@ const options = [
     <p class="caption">The total "Running and reading every claim as a failing test" assumes every claim arrives as a test, and still counts the minutes to read each one, because a failing test can be wrong, as the note shows.</p>
   </Beat>
 
-  <Beat id="anatomy" title="An attack is a test that fails" wide>
+  <Beat id="anatomy" core title="An attack is a test that fails" wide>
     <p slot="lead">A bug-reproducing test specifies an input and the result required by a documented rule. It must fail on the faulty implementation. Compare four proposed tests of a shop's rules, then run them against the original code and a repair. The repair, in the code panel's second tab, changes <code>&gt;</code> to <code>&gt;=</code> in <code>shipping</code> and leaves <code>accepts</code> as it was.</p>
     <CodePanel views={[{ snippet: "06/attack", region: "original", label: "shop.ts" }, { snippet: "06/attack", region: "repair", label: "The repair" }]} />
     <AttackAnatomy client:visible attacks={attacks} after={'Look at where D landed. Its author read "or more" as "more than", so the test passed on the bug and fails on the fix. B landed in "Not fixed yet" for the other reason: its expectation is right, but the repair changed only shipping, so accepts(0) is still true. The rule "1 to 10 items" needs its own repair.'} />
     <p class="caption">Output captured from Node when this site was built.</p>
   </Beat>
 
-  <Beat id="claim-to-attack" title="From a claim to an attack" kicker="Try it" wide>
+  <Beat id="claim-to-attack" core title="From a claim to an attack" kicker="Try it" wide>
     <p slot="lead">A new part of the shop: its coupon code, <code>discountCents(subtotal, codes)</code>. The rules: SAVE10 takes 10% off an order of $20.00 or more; a code counts once per order, however often it is entered; any other code gives nothing. A code review came back with three sentences about it, and a sentence is not yet evidence. For each one, write the attack: a subtotal, the codes entered, and the discount the rules require. Then run it on the code, in your browser. The widget checks your expected value against the rules first. A test with the right expectation that fails, on an input that tries the claim, demonstrates it; one that fails on an input that misses the claim is off target; one that passes shows no bug. (The code breaks some of these rules on purpose; that is this example's own doing.)</p>
     <ClaimToAttack client:visible />
     <p class="caption">Not every claim survives being written down: an attack that passes on the code means the claim is a false alarm, or the input misses the bug, and the rule decides which. That is the small-scale version of the note in "What a list of findings costs", where {100 - agenticPbt.validPct}% of the checked reports were not real bugs: a claim, even with a test attached, is worth only what the test shows when it runs.</p>
   </Beat>
 
   <Beat id="review-list" title="A review list, written as attacks" kicker="Try it" wide>
-    <p slot="lead">The exercise asks which works better: a reviewer's list of bugs, or the same claims as failing tests. Here is that comparison on the coupon code. A second reviewer handed in five new sentences, none of them the three above. Each is written below as an attack, with the discount the written rules give as its expectation, so only the code decides.</p>
+    <p slot="lead">The exercise asks which works better: a reviewer's list of bugs, or the same claims as failing tests. Here is that comparison on the coupon code. A second reviewer handed in five new sentences. Each is written below as an attack, with the discount the written rules give as its expectation, so only the code decides.</p>
     <ReviewList client:visible />
   </Beat>
 
@@ -108,7 +109,7 @@ const options = [
     </PredictReveal>
   </Beat>
 
-  <Beat id="overfitting" title="Two repairs, both green" wide>
+  <Beat id="overfitting" core title="Two repairs, both green" wide>
     <p slot="lead">The shop accepts quantities written as digits representing a whole number from 1 to 10. Three tests fail on the original implementation. A <strong>repairer</strong> is whoever fixes the code, a person or an agent; here two repairers, each told only to make the three failing tests pass, wrote the two repairs below (we wrote both as a teaching example). The next part, "Give the two jobs to two agents", describes the role when an agent plays it. Compare the two repairs, then evaluate them on seven more attacks. Those seven are <strong>held out</strong>: written in advance and kept from both repairers until the end, so neither repair could be fitted to them.</p>
     <CodePanel snippet="06/overfit" region="original" title="quantity.ts, as it was" />
     <Overfit client:visible repairers={repairers} />
@@ -121,7 +122,7 @@ const options = [
     <p class="caption">The split exists because of the last card: an agent that may both write the tests and change the code can always reach green by weakening the tests.</p>
   </Beat>
 
-  <Beat id="concept-question" title="An attack that passes" kicker="Vote">
+  <Beat id="concept-question" core title="An attack that passes" kicker="Vote">
     <ConceptQuestion
       client:visible
       id="06-passes-one-loan"
@@ -132,7 +133,7 @@ const options = [
     />
   </Beat>
 
-  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+  <Beat id="your-turn" core title="Your turn" kicker="Exercise">
     <p slot="lead">The exercise accepts words for an audience word cloud, but one displayed bubble is blank. Test the documented input rules, reproduce each bug with a failing test, then repair the implementation.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>

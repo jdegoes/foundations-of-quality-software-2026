@@ -28,7 +28,7 @@ const k = (n: number) => n.toLocaleString("en-US")
       <span>Present</span><kbd>P</kbd>
     </button>
   </Fragment>
-  <div class="ladder-wrap"><Ladder current={rungs.length - 1} /></div>
+  <div class="ladder-wrap"><Ladder current={rungs.length} /></div>
   <main id="main" class="opening closing">
     <header class="hero">
       <p class="eyebrow">Closing</p>
@@ -56,7 +56,7 @@ const k = (n: number) => n.toLocaleString("en-US")
       <TableGate client:load>
         <LadderPicture />
         <h3 class="bp-title">Build a pipeline under a budget</h3>
-        <p>Your team allows 10 seconds of checks on every commit and 30 seconds for the nightly run, with no model tokens. Measured on this page's code, all the timed checks together take more than both budgets combined, so something has to give. Schedule each check: on every commit, nightly, or off. A commit check catches its cases before the change is merged; a nightly check catches them the next morning, after the change is in. Checks that run during an investigation can only be “when needed”. Then see when each of the table's cases is caught.</p>
+        <p>Your team allows 10 seconds of checks on every commit and 30 seconds for the nightly run, with no model tokens. Added up from the times on this page, all the timed checks together take more than both budgets combined, so something has to give. Schedule each check: on every commit, nightly, or off. A commit check catches its cases before the change is merged; a nightly check catches them the next morning, after the change is in. Checks that run during an investigation can only be “when needed”. Then see when each of the table's cases is caught.</p>
         <BuildPipeline client:load />
       </TableGate>
       <PredictReveal client:visible mode="discuss" prompt="Pick one rung your team does not have. What would it cost to write, and how many AI or human reviews would it replace in a month?" />

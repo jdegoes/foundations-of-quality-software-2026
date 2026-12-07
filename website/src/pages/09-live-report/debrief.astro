@@ -14,7 +14,7 @@ import "../../styles/sections/09.css"
     more={["What could you establish from the user's sentence alone, before you had a report?"]}
     prompts={["Which line of the request log did your agent cite, and was it the first bad reply?"]}
   >
-    <p class="debrief-lead">The user's sentence was: “I was in the workshop and then it said I wasn't signed in, but my vote still showed up on the slide.” In the teaching page's <a href={`${sectionHref(s)}#sentence-against-report`}>experiment</a>, reviewers given only that sentence were right in {t.sentence.right} of {t.sentence.of} answers, and reviewers given a report in {t.report.right} of {t.report.of}. Here is the room's own split:</p>
+    <p class="debrief-lead">The user's sentence was: “I was in the workshop and then it said I wasn't signed in, but my vote still showed up on the slide.” In the teaching page's <a href={`${sectionHref(s)}#sentence-against-report`}>experiment</a>, reviewers given only that sentence were right in {t.sentence.right} of {t.sentence.of} answers, and reviewers given a report in {t.report.right} of {t.report.of}. That booth had two bugs that look alike to a user; yours has one, so the sentence alone points to it more easily. Here is the room's own split:</p>
     <RoomTally
       client:visible
       id="09-report"
