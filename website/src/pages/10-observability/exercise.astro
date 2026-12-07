@@ -11,23 +11,23 @@ const s = section("10")
     folder="10-observability"
     minutes={s.minutes}
     question="Some bugs have several causes that look the same from outside, and the evidence is gone by the time anyone looks. Can an agent with only the code and the symptom tell which cause it was? Or does it take telemetry recorded when the bug happened?"
-    situation="The polling app stores votes that do not all appear in its displayed totals. It reports no crash or error, and its existing tests pass. The folder has two copies of the app. `dark/` is the app as it runs today, with no telemetry. `traced/` is the same code with spans added. `pnpm start` starts `dark/` on your machine, as if deploying it, and runs simulated voting traffic against it for about fifteen seconds. Its output compares stored votes (`ballots`) with votes shown on the slides, the results screen the presenter shows the room (`counted`). Consider which facts that total leaves unknown. The spans `traced/` recorded during the same simulated session are provided, in `traced/telemetry.jsonl`."
+    situation="The polling app stores votes that do not all appear in its displayed totals. It reports no crash or error, and its existing tests pass. The folder has two copies of the app. `dark/` is the app as it runs today, with no telemetry. `traced/` is the same code with spans added. `pnpm start` starts `dark/` on your machine, as if deploying it, and runs simulated voting traffic against it for about fifteen seconds. Its output has two columns: `ballots`, the votes stored, and `counted`, the votes shown on the slides (the results screen the presenter shows the room). Consider which facts that total leaves unknown. The spans `traced/` recorded during the same simulated session are provided, in `traced/telemetry.jsonl`."
     commands={[
       { cmd: "pnpm start", does: "Starts `dark/`, the app without telemetry, and simulates voting traffic for about fifteen seconds." },
       { cmd: "pnpm traces", does: "Every kind of span, and how many ended in an error." },
-      { cmd: "pnpm traces vote.guard", does: "The traces in which that span failed." },
+      { cmd: "pnpm traces vote.guard", does: "The traces in which the span named `vote.guard` ended in an error. `vote.guard` is one of the span names `pnpm traces` lists; any other name works the same way." },
       { cmd: "pnpm traces t5", does: "One trace, as a tree. Trace ids such as `t5` are the first column of `pnpm traces <span>`." },
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Do not open `traced/src` yet. From the traces alone, write down which polls lose votes, which step loses them, and which number in that trace is wrong. An agent can do this too, under the same rule.",
+      "Do not open `traced/src` yet. From the traces alone, write down which polls lose votes, which step loses them, and, in one trace where a vote is lost, which attribute value is wrong. An agent can do this too, under the same rule.",
       "Now open the source and repair `traced/src`. Keep every refusal the code already makes; the check holds you to them.",
       "Say what you would have had to add to `dark/`, and how many deploys it would have taken, to write down the same three things. A deploy here means: add a log line, start the app again, and wait for the bug to happen again before you learn anything new.",
     ]}
     rules={[
       "An error in a trace is not always a bug. A vote on a closed poll is supposed to fail.",
       "This exercise records spans only, with attributes, and writes them to a file. In production the same instrumentation would go to an OpenTelemetry collector instead; only the exporter changes.",
-      "Attributes that OpenTelemetry already names keep its names, such as `http.response.status_code`. The domain ones, such as `poll.slug`, are the program's own.",
+      "Attributes that OpenTelemetry already names keep its names, such as `http.response.status_code`. The domain ones, such as `poll.slug` (a poll's short name, as used in its URL), are the program's own.",
     ]}
     gates={[
       { name: "`tsc` in strict mode", detail: "The exercise type-checks in strict mode." },

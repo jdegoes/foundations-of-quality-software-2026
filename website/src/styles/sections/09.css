@@ -975,3 +975,24 @@
   line-height: 1;
   transform: translateY(-50%);
 }
+
+/* The booth's rules, on the exercise page. */
+.lr-rules {
+  padding: var(--space-5);
+}
+.lr-rules h3 {
+  margin-bottom: var(--space-3);
+}
+.lr-rules p {
+  margin-bottom: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.lr-rules ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}

@@ -6,5 +6,5 @@ export const roomRules: ReadonlyArray<string> = [
   "Activating an active poll, or closing one that is not active, does nothing.",
   "A person has one vote on each poll. A second vote replaces the first. Voting again for the same option counts as a change.",
   "A vote is rejected, and stored nowhere, unless its poll is active and has that option.",
-  "Every event that changes anything adds exactly one to the room's revision, however much it changes.",
+  "Every request (an `Event` in the exercise) that changes anything adds exactly one to the room's revision, however much it changes.",
 ]

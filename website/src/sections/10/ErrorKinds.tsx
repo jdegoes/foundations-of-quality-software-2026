@@ -11,6 +11,9 @@ export default function ErrorKinds() {
   const counts = errorKinds.map((k) => ({ ...k, n: all.filter((t) => t.fields["failed.step"] === k.type).length }))
   const failed = counts.reduce((s, k) => s + k.n, 0)
   const max = Math.max(...counts.map((k) => k.n))
+  const bugs = counts.filter((k) => !k.expected).reduce((s, k) => s + k.n, 0)
+  const bugTypes = counts.filter((k) => !k.expected).map((k) => k.type).join(" and ")
+  const expectedNames = counts.filter((k) => k.expected).map((k) => `${k.n} ${k.type}`).join(", ")
   const rows = counts.filter((k) => !hideExpected || !k.expected).sort((a, b) => b.n - a.n)
 
   if (!shown) {
@@ -18,6 +21,7 @@ export default function ErrorKinds() {
   }
   return (
     <div class="ek card">
+      <p class="ek-answer"><strong>{bugs} of the {failed}: the {bugTypes} crashes.</strong> The other {failed - bugs} are the shop following its rules: {expectedNames}.</p>
       <div class="ek-head">
         <p class="ek-total"><strong>{hideExpected ? rows.reduce((s, k) => s + k.n, 0) : failed}</strong> failed checkouts{hideExpected ? ", with the expected refusals hidden" : ""}</p>
         <button type="button" class="btn" aria-pressed={hideExpected} onClick={() => setHideExpected(!hideExpected)}>Hide expected refusals</button>

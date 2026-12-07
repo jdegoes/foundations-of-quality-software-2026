@@ -110,7 +110,7 @@ export default function Histories() {
         {!started ? (
           <PredictButton
             key={machine}
-            prompt={machine === "rules" ? `${RUNS.toLocaleString("en-US")} random histories. Will any of them break a rule?` : "How many histories until one breaks a rule?"}
+            prompt={machine === "rules" ? `With the rules as written, ${RUNS.toLocaleString("en-US")} random histories. Will any of them break a rule?` : "How many histories until one breaks a rule?"}
             label="Run"
             onReveal={run}
           />

@@ -75,7 +75,7 @@ const options = [
   </Beat>
 
   <Beat id="several-causes" title="One symptom, several causes" wide>
-    <p slot="lead">Today the dashboard shows fewer orders than checkouts, and fewer than usual. Here are three possible causes. Some checkouts fail on an ordinary day too, so more than one of these can be present at once. The question is which one is <strong>new today</strong>: the one that explains why today is worse than usual.</p>
+    <p slot="lead">Today the dashboard shows fewer orders than checkouts, and fewer than usual. Here are three possible causes. Some checkouts fail on an ordinary day too, so more than one of these can be present at once. Other ordinary refusals, such as expired coupons, also happen every day; they are not among the suspects. The question is which one is <strong>new today</strong>: the one that explains why today is worse than usual.</p>
     <OneSymptom />
     <VoteCause client:visible />
     <p class="caption">Which of the three is new today? The number alone cannot tell you, so this vote is a hunch: pick the one you would bet on, and save the room's answer. “Ask the traces”, below, settles it with the recorded checkouts.</p>
@@ -123,14 +123,14 @@ const options = [
   <Beat id="ask-the-traces" title="Ask the traces" kicker="Try it" wide>
     <p slot="lead">These are the {sum.total} simulated checkouts behind the shop dashboard. Filter a group, compare its attributes with the remaining requests, and use the differences to evaluate your earlier explanation.</p>
     <AskTheTraces client:visible />
-    <p class="caption">Start with status 500 or above. Group by one attribute to look at it, or press Compare to rank every attribute at once. Then reveal the answer to the room's vote below. Honeycomb, a tracing service, offers the same comparison under the name <a href="https://docs.honeycomb.io/investigate/analyze/identify-outliers/">BubbleUp</a>. The data is the made-up teaching set, seed {SEED}.</p>
+    <p class="caption">Choose “Status 500 or above” under “Where”. Group by one attribute to look at it; or, after the room has guessed, press “Compare every attribute” to rank them all at once. Then reveal the answer to the room's vote below. Honeycomb, a tracing service, offers the same comparison under the name <a href="https://docs.honeycomb.io/investigate/analyze/identify-outliers/">BubbleUp</a>. The data is the made-up teaching set, seed {SEED}.</p>
   </Beat>
 
   <Beat id="which-was-new" title="Which cause was new today?" kicker="Answer">
     <p slot="lead">Earlier, the room voted on which of the three causes is new today. Try the comparison above first, then reveal the answer.</p>
     <PredictReveal client:visible prompt="Which cause is new today: 1, 2 or 3?" label="Show the answer">
       <div class="cause-answer card">
-        <p><strong>Cause 2: the 13:00 release broke one way to pay.</strong> All {sum.serverErrors} checkouts that failed with status 500 or above paid by gift card, on release 2.4.1, and all came after 13:00. None of the {sum.total} checkouts failed that way before the release.</p>
+        <p><strong>Cause 2: the 13:00 release broke one way to pay.</strong> All {sum.serverErrors} checkouts that failed with status 500 or above failed at the payment step, paid by gift card, on release 2.4.1, and all came after 13:00. None of the {sum.total} checkouts failed that way before the release.</p>
         <p>Causes 1 and 3 are in the data too, but they are not new. Declined cards and sold-out items appear before 13:00 as well as after it, so they were already happening before anything changed. They are the shop following its own rules, as “An error is not always a bug”, just below, shows, so they do not explain why today is worse than usual.</p>
         <VoteAnswer client:load answer={2} />
       </div>

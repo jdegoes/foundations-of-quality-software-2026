@@ -4,6 +4,7 @@
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 import BarChart from "../../components/charts/BarChart.tsx"
 import { range, sourceHref, telemetryTrials } from "../../data/trials.ts"
+import { url } from "../../lib/url.ts"
 
 interface Props {
   /** Which experiment to show. */
@@ -45,7 +46,7 @@ const secs = (r: readonly [number, number] | undefined) => (r ? r[1] : 0)
     </div>
   </ChartFrame>
 ) : (
-  <ChartFrame kind="measured" title={`${a.label}: AI reviews that named the actual bug`} sources={[{ label: `the authors' record of this experiment, on the sources page under “${a.source.section} · ${a.source.row}” (the second app is the polling server)`, href: sourceHref(a.source) }]} note={`${a.with.of} AI reviews in each group: ${a.readers}. A small sample. Time was not recorded for these reviews.`}>
+  <ChartFrame kind="measured" title={`${a.label}: AI reviews that named the actual bug`} sources={[{ label: `the authors' record of this experiment, on the sources page under “${a.source.section} · ${a.source.row}” (the second app is the polling server)`, href: sourceHref(a.source) }, { label: "the authors' words explained", href: url("/sources/#words-in-the-records") }]} note={`${a.with.of} AI reviews in each group: ${a.readers}. A small sample. Time was not recorded for these reviews.`}>
     <BarChart
       label="AI reviews that named the actual bug"
       domain={[0, a.with.of]}
@@ -56,4 +57,7 @@ const secs = (r: readonly [number, number] | undefined) => (r ? r[1] : 0)
       ]}
     />
   </ChartFrame>
+)}
+{which === "secondApp" && (
+  <p class="caption">With the spans, both reviews, Opus and Haiku, named the bug the incident triggered, and each used the spans to rule out the other two. Without them, one of the two did: Opus, from a double count it noticed in the incident report. Haiku blamed one of the other bugs. Two reviews per group is too few to call a difference; the experiment is shown because it asks the same kind of question on the polling server itself.</p>
 )}

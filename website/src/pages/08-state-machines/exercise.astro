@@ -22,7 +22,7 @@ import "../../styles/sections/08.css"
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Write the rules, and only the rules, in `src/machine.ts`, as the three functions below. `src/model.ts` has the types, including `Decision`.",
+      "Write the rules, and only the rules, in `src/machine.ts`, as the three functions below. `src/model.ts` has the types, including `Decision`. A `Room` is the state of the polling session everyone has joined; its rules are under “The rules of the room”.",
       "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Event`s (commands, in the words of this section's main page) through `step`.",
       "Then it overlaps `Event`s on the server, and asks whether your machine, running the same `Event`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
       "Rebuild the server around `step`, and keep the trips to the database. `makeServer` receives `io`, an effect that stands for one trip to the database or the network; keep running it where the server needs that trip. How you make it safe is up to you. Each way has a cost.",

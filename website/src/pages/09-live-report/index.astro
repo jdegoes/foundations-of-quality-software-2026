@@ -54,10 +54,10 @@ const conceptOptions = [
 
   <Beat id="sentence-against-report" title="Diagnosis from a sentence or a recorded report" kicker="Measured" wide>
     <p slot="lead">A separate, measured experiment used the small polling booth from this section's exercise, where people join with a code and vote from their phones, with a second bug added. The booth's code then contained exactly two bugs, and both look the same to a user. Two users each hit one of them, a different one each, and both sent the same sentence, word for word. Every AI reviewer got the booth's code. One group also got only the user's sentence; the other group got the recorded report for that user, with the request log. Each reviewer was asked which bug the user hit, and how sure it was.</p>
-    <PredictReveal client:visible prompt="Two agents got only the sentence, and each answered for both users. Of those four answers, how many named the bug that user actually hit?" label="Show the results">
+    <PredictReveal client:visible prompt="Two AI reviewers got only the sentence, and each answered for both users. Of those four answers, how many named the bug that user actually hit?" label="Show the results">
       <p><strong>Two of the four.</strong> Both sentence-only reviewers picked the same bug, so each was right for one user and wrong for the other. All three reviewers given a recorded report named the bug their user hit.</p>
       <SentenceVsReport />
-      <p class="caption">The sentence-only agents chose the same explanation for both users, making each right for one user and wrong for the other. Agents given recorded reports used the request log to distinguish the causes.</p>
+      <p class="caption">The sentence-only AI reviewers chose the same explanation for both users, making each right for one user and wrong for the other. AI reviewers given recorded reports used the request log to distinguish the causes.</p>
     </PredictReveal>
   </Beat>
 

@@ -4,13 +4,14 @@
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 import { Icon } from "../../components/Icon.tsx"
 import { liveReportTrial as t, sourceHref } from "../../data/trials.ts"
+import { url } from "../../lib/url.ts"
 
 const arms = [t.sentence, t.report].map((a) => ({
   ...a,
   marks: Array.from({ length: a.of }, (_, i) => i < a.right),
 }))
 ---
-<ChartFrame kind="measured" title="Did the agent name the bug this user hit?" sources={[{ label: `the authors' record of this experiment, on the sources page under “${t.source.section} · ${t.source.row}”. This is the second version of the experiment: the first used the booth with only one bug`, href: sourceHref(t.source) }]} note={`Each mark is one answer: a tick if it named the bug that user actually hit. “Confidence” is each reviewer's own stated certainty in its answer, from ${t.report.confidence[0]}% to ${t.report.confidence[1]}% across the three.`}>
+<ChartFrame kind="measured" title="Did the AI reviewer name the bug this user hit?" sources={[{ label: `the authors' record of this experiment, on the sources page under “${t.source.section} · ${t.source.row}” (“round 2” is the authors' name for this second version of the experiment; the first version used the booth with only one bug)`, href: sourceHref(t.source) }, { label: "the authors' words explained", href: url("/sources/#words-in-the-records") }]} note={`Each mark is one answer: a tick if it named the bug that user actually hit. “Confidence” is each reviewer's own stated certainty in its answer, from ${t.report.confidence[0]}% to ${t.report.confidence[1]}% across the three.`}>
   <div class="svr">
     {arms.map((a) => (
       <div class="svr-row">

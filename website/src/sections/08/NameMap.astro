@@ -22,5 +22,5 @@ const decider = where === "teach" ? "this page" : "this section's main page"
       <tr><td><code>Decision</code></td><td aria-hidden="true">→</td><td><strong>event</strong></td><td>what <code>decide</code> says happened</td></tr>
     </tbody>
   </table>
-  <p class="nm-note">Refusals differ too. In the exercise, a refusal is itself a <code>Decision</code>, <code>Ignored</code> or <code>Refused</code>, and <code>evolve</code> receives it. In the Decider on {decider}, a refusal is no events at all.</p>
+  <p class="nm-note">Refusals differ too. In the exercise, a refusal is itself a <code>Decision</code>, <code>Ignored</code> or <code>Refused</code>, and <code>evolve</code> receives it. In the Decider on {decider}, a refusal is no events at all. <code>Ignored</code> is for a request the rules say does nothing, such as activating a poll that is already active. <code>Refused</code> is for one the rules reject, such as a vote on a closed poll.</p>
 </figure>

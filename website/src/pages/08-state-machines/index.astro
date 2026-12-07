@@ -63,7 +63,7 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="drag-until-it-breaks" title="Two people, one seat" kicker="Try it" wide>
-    <p slot="lead">Ana and Ben both try to hold seat 12A. Each request reads the seat, spends 10 ms on a trip to the payment service, then writes. Drag Ben's request until something goes wrong.</p>
+    <p slot="lead">Ana and Ben both try to hold seat 12A. Each request reads the seat, spends 10 ms on a trip to the payment service, then writes. Ana's request reads at 45 ms and writes at 55 ms, and stays put. Ben's slider runs from 0 to 86 ms. If a read and the other request's write happen at the same millisecond, the write lands first. Drag Ben's request until something goes wrong.</p>
     <Lanes client:visible />
     <p class="caption">Ana's request stays put. Mark each start time you try, and find the edges of the window. The outcome comes from the seat's real rules; the times are made up.</p>
   </Beat>
@@ -148,7 +148,7 @@ const conceptOptions = [
       </ol>
     </section>
     <PredictReveal client:visible prompt={`Each review saw only those rules and the server. Will every one of the five reviews find all ${raceTrial.planted} races? If not, which model do you expect to miss one?`} label="Show the reviews">
-      <p><strong>No.</strong> The Opus review and the Sonnet review each found all {raceTrial.planted} races. Each of the three Haiku reviews found 2 of {raceTrial.planted}. The linearizability check found all {raceTrial.planted}, every run.</p>
+      <p><strong>No.</strong> The Opus review and the Sonnet review each found all {raceTrial.planted} races. Each of the three Haiku reviews found 2 of {raceTrial.planted}. The linearizability check found all {raceTrial.planted}.</p>
       <RaceReads group="rulesOnly" />
       <p class="caption">All three Haiku reviews noticed the third race, and each dismissed it as not a bug, because none of the six written rules says that behaviour is wrong. The rules imply it, but never state it. This page does not say which race it is, because finding it is part of the exercise. The point for now: a rule written as prose can leave a case unstated, and a reviewer may then decide the case is allowed. A state machine has no unstated cases: <code>decide</code> must return a decision for every command in every state, so every case is written down. So the check enforces the behaviour whether or not the prose mentions it.</p>
       <p class="rr-intro">A second group of reviews got the same server and the same rules, plus one more fact: that requests can overlap. This group had one Opus review and one Haiku review. Both found all {raceTrial.planted} races.</p>
@@ -163,6 +163,10 @@ const conceptOptions = [
       <div class="sm-cq-row"><span>Client B</span><span class="sm-cq-track"><span class="sm-cq-bar" style="left:40%;width:50%">balance → 0</span></span></div>
       <div class="sm-cq-row sm-cq-axis"><span>time</span><span class="sm-cq-track"><i style="left:0%">0</i><i style="left:20%">2</i><i style="left:40%">4</i><i style="left:60%">6</i><i style="left:80%">8</i><i style="left:100%">10</i></span></div>
     </div>
+    <ul class="lz-times">
+      <li>Client A: deposit 10, called at 1, replied ok at 6.</li>
+      <li>Client B: balance, called at 4, replied 0 at 9.</li>
+    </ul>
     <ConceptQuestion
       client:visible
       id="08-linearizable"

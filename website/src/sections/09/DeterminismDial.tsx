@@ -144,7 +144,7 @@ export default function DeterminismDial() {
 
   return (
     <div class="dd">
-      <p class="dd-note">An <em>edge</em> is any place the program reads something from outside its own code, such as the clock. Run 1 writes down every value it reads at an edge. Run 2 can be told to reuse those recorded values instead of reading fresh ones; until you switch an edge on below, it reuses none of them.</p>
+      <p class="dd-note">An <em>edge</em> is any place the program reads something from outside its own code, such as the clock. Run 1 writes down every value it reads at an edge. Run 2 can be told to reuse those recorded values instead of reading fresh ones; until you switch an edge on below, it reuses none of them. Run 1 uses your browser's own time zone and locale; run 2 pretends to be a laptop set to New York.</p>
       <div class="dd-runs">
         <RunTable title="Run 1: writes down every edge's value" lines={first} />
         <RunTable title="Run 2: reuses the values of the edges switched on (none at first)" lines={second} against={first} />
@@ -173,7 +173,7 @@ export default function DeterminismDial() {
       {named && (
         <div class="dd-switches card" role="group" aria-label="Edges to record and replay">
           <p class="eyebrow">Record and replay</p>
-          <p class="dd-note">The clock, random numbers, ids and timers are your browser's own. The exchange rate comes from a stand-in, because this page makes no network requests, and run 2 pretends to be a laptop set to New York.</p>
+          <p class="dd-note">The clock, random numbers, ids and the arrival order (which shopper's request finishes first) are your browser's own. The exchange rate comes from a stand-in, because this page makes no network requests, and run 2 pretends to be a laptop set to New York.</p>
           <div class="dd-grid">
             {EDGES.map((e) => (
               <button key={e.id} type="button" role="switch" aria-checked={on.has(e.id)} class={`dd-switch ${on.has(e.id) ? "is-on" : ""}`} onClick={() => toggle(e.id)}>

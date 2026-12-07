@@ -93,7 +93,7 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
     </section>
     {entries.map((e) => (
       <section class="source card" id={sourceAnchor(e.source)}>
-        <p class="source-doc"><code>{e.source.doc}</code></p>
+        <p class="source-doc">Authors' record, not in your workshop folder: <code>{e.source.doc}</code></p>
         <h2 class="source-where">{e.source.section} <span>· {e.source.row}</span></h2>
         <ul>{e.lines.map((l) => <li>{l}</li>)}</ul>
       </section>

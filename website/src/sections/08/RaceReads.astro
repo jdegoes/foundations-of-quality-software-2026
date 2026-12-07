@@ -27,5 +27,5 @@ const rows = names.map((who) => {
 ---
 <ChartFrame kind="measured" title={`${g.label}: races found in the exercise's server, out of ${t.planted}`} sources={src}>
   <DotPlot label={`Races found by each AI review, ${g.label.toLowerCase()}, against the check`} rows={rows} />
-  <p class="rr-foot"><span class="key key-reader" />One dot per AI review; dots at the same value stack. <span class="key key-check" />The ring is the {t.check.name}: {t.check.found} of {t.planted}, every run.</p>
+  <p class="rr-foot"><span class="key key-reader" />One dot per AI review; dots at the same value stack. <span class="key key-check" />The ring is the {t.check.name}'s result: {t.check.found} of {t.planted}.</p>
 </ChartFrame>

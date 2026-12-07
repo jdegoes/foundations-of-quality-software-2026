@@ -4,6 +4,7 @@
 import {
   evalJudges,
   exerciseStryker,
+  mutationCost,
   range,
   sourceHref,
   stateMachineCheck,
@@ -78,7 +79,7 @@ export const costs: ReadonlyArray<RungCost> = [
   {
     rung: 5,
     when: "On changed files before completing a task or during review.",
-    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source) },
+    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers; section 04's cost chart, from a separate set of runs, shows ${range(mutationCost.eightWorkers, "s", 1)}`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source) },
     read: null,
   },
   { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties) },
@@ -94,9 +95,9 @@ export const costs: ReadonlyArray<RungCost> = [
     rung: 8,
     when: "On every agent's attempt.",
     check: { what: evalJudges.check.name, text: `about ${evalJudges.check.seconds} s`, tokens: "no tokens", href: sourceHref(evalJudges.source) },
-    read: { what: "an AI judge reading each attempt: two Opus judges and one Haiku judge", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
+    read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
     ratio: ratioOf(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
-    reviewer: "AI judge",
+    reviewer: "AI reviewer",
   },
   {
     rung: 9,

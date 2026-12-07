@@ -934,3 +934,6 @@
   margin-top: var(--space-4);
   font-weight: 600;
 }
+.ek-answer {
+  margin-bottom: var(--space-3);
+}

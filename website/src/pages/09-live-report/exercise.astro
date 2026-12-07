@@ -3,7 +3,19 @@ import SectionLayout from "../../layouts/SectionLayout.astro"
 import ExerciseScreen from "../../components/ExerciseScreen.astro"
 import { section } from "../../data/sections.ts"
 import BoothReport from "../../components/illustrations/BoothReport.astro"
+import CodePanel from "../../components/CodePanel.astro"
+import { inline } from "../../lib/inline.ts"
 import "../../styles/sections/09.css"
+
+// The booth's intended behaviour. The tests in test/ and the comments in src/booth.ts state parts
+// of it; this list states all of it, without saying where the code departs from it.
+const boothRules = [
+  "The facilitator shows a join code (`Rotate`, reply `Code`). Showing a new code signs everyone out: everyone has to join again with the new code.",
+  "`Join` with the current code starts a new session (reply `Joined`). Any other code is refused (reply `WrongCode`).",
+  "A session started before the latest code is signed out for good. Every `Look` or `Vote` on it replies `SignedOut`, and none of its votes counts. The person must join again.",
+  "`Look` is a phone coming back from the lock screen and asking where it is. On a current session it replies `SignedIn` with the person's name.",
+  "`Vote` on a current session counts. Each person has one vote; a second vote replaces the first. The reply `Counted` gives the number of people who have voted.",
+]
 ---
 <SectionLayout num="09" page="exercise" description="Live report exercise: record and replay the inputs needed to reproduce a user-reported failure.">
   <ExerciseScreen
@@ -17,8 +29,8 @@ import "../../styles/sections/09.css"
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Implement recording and replay in `src/report.ts`. `instrument` wraps a booth, `report` exports its recorded activity as JSON, and `replay` applies that activity to a fresh booth and returns every reply. Include external inputs such as randomly generated join codes.",
-      "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to identify the first reply that violates the app's intended behaviour.",
+      "Implement recording and replay in `src/report.ts`. `instrument` wraps a booth and returns its `send` and a `report` function, which exports the recorded activity as JSON; `replay` applies that activity to a fresh booth and returns every reply. Their signatures are below. Include external inputs such as randomly generated join codes.",
+      "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to identify the first reply that breaks one of the booth's rules, listed below under “The booth's rules”.",
       "Repair `src/booth.ts`.",
       "Discuss what you would tell the person who reported the problem and how you would address any affected votes. You are responsible for those decisions and that communication.",
     ]}
@@ -44,5 +56,15 @@ import "../../styles/sections/09.css"
     ]}
   >
     <BoothReport slot="scene" />
+    <div slot="code">
+      <CodePanel snippet="09/report-signatures" region="signatures" title="src/report.ts" static />
+    </div>
+    <section slot="side" class="lr-rules card" aria-labelledby="booth-rules">
+      <h3 id="booth-rules">The booth's rules</h3>
+      <p>The intended behaviour every reply must follow. Replies and requests are named as in <code>src/booth.ts</code>.</p>
+      <ol>
+        {boothRules.map((r) => <li set:html={inline(r)} />)}
+      </ol>
+    </section>
   </ExerciseScreen>
 </SectionLayout>
