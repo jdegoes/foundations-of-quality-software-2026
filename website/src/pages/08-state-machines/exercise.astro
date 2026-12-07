@@ -23,15 +23,15 @@ import "../../styles/sections/08.css"
     ]}
     steps={[
       "Write the rules, and only the rules, in `src/machine.ts`, as the three functions below. `src/model.ts` has the types, including `Decision` and `Result`, the reply the server sends back to the phone for an `Event` (`Idle`, `Rejected` or `Updated`). A `Room` is the state of the polling session everyone has joined; its rules are under “The rules of the room”.",
-      "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Event`s (commands, in the words of the teaching page, this section's main page) through `step`.",
-      "Then it overlaps `Event`s on the server, and asks whether your machine, running the same `Event`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
+      "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Event`s (commands, in the words of the teaching page, this section's main page) through `step`. This is check 4 under “What must pass”.",
+      "Then it overlaps `Event`s on the server, and asks whether your machine, running the same `Event`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check, check 5 under “What must pass”. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
       "Rebuild the server around `step`, and keep the trips to the database. `makeServer` receives `io`, an `Effect` value (section 01) that stands for one trip to the database or the network; keep running it where the server needs that trip. How you make it safe is up to you. Each way has a cost.",
       "Compare two of the times the check prints: the time per whole sequence from check 4, and the time per overlap from check 5. These are the two times in “Same rules, two costs” on the teaching page.",
     ]}
     rules={[
       "`src/machine.ts`: no Effect, no waiting, no mutation.",
       "In the Decider pattern from the teaching page (it comes from event sourcing, a way of storing what happened as a list of events), what this exercise calls an `Event` is a command, and a `Decision` is an event. The table under the signatures maps them.",
-      "The Effect 4 names the exercises use are in `workshop/effect-4.md`.",
+      "The Effect 4 names the exercises use are in `effect-4.md`, in the workshop folder.",
       "`src/server.ts` must use your machine.",
     ]}
     gates={[

@@ -42,7 +42,8 @@ const p = Astro.props
       </div>
       <section class="ex-commands" aria-label="Commands">
         <div class="ex-cmd ex-cd">
-          <code>cd workshop/<wbr />{p.folder}</code>
+          <code>cd {p.folder}</code>
+          <span>From the workshop folder, the folder you downloaded or cloned (the opening page says what it is called).</span>
         </div>
         {p.commands.map((c) => (
           <div class="ex-cmd">
@@ -51,7 +52,7 @@ const p = Astro.props
           </div>
         ))}
       </section>
-      <p class="ex-site" set:html={inline("To open this website on your own machine, run `pnpm site` from `workshop/`.")} />
+      <p class="ex-site" set:html={inline("To open this website on your own machine, run `pnpm site` from the workshop folder.")} />
       <div class="ex-timer"><Timer client:idle minutes={p.minutes} /></div>
     </div>
   </section>

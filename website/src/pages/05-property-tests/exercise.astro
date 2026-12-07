@@ -24,7 +24,7 @@ import RankedBoard from "../../components/illustrations/RankedBoard.astro"
       "Then repair `src/rank.ts`, and run `pnpm check`. It also runs your property against four mutants, each a ready-made copy of `rankEntries` with one small bug, stored as files in `check/mutants/`, and expects your property to kill each one: to fail on every mutant. The mutants do not depend on your repair. This is the mutation testing of sections 03 and 04.",
     ]}
     rules={[
-      "`effect-4.md`, in `workshop/`, lists the `Schema` and `Arbitrary` names you may want.",
+      "`effect-4.md`, in the workshop folder, lists the `Schema` and `Arbitrary` names you may want.",
       "`Arbitrary` is marked unstable in Effect 4.2, so pin the version if you take this home.",
     ]}
     gates={[
@@ -41,7 +41,7 @@ import RankedBoard from "../../components/illustrations/RankedBoard.astro"
     ]}
     testYourself={[
       "Ask your agent whether `rankEntries` is right, and ask it for more examples. Then let a property loose on it.",
-      "`pnpm trial properties`, run from `workshop/`, sets up a copy of the full polling server with the four bugs from the teaching page's \"Properties compared with Opus review\" inserted, and prints a review prompt that does not say how many bugs there are. Ask your agent to review that copy, then write properties for it, and compare what each finds. `pnpm trial properties --check` runs our two property tests on the same copy. (`trial` is just the script's name.)",
+      "`pnpm trial properties`, run from the workshop folder, sets up a copy of the full polling server with the four bugs from the teaching page's \"Properties compared with Opus review\" inserted, and prints a review prompt that does not say how many bugs there are. Ask your agent to review that copy, then write properties for it, and compare what each finds. `pnpm trial properties --check` runs our two property tests on the same copy. (`trial` is just the script's name.)",
     ]}
   >
     <RankedBoard slot="scene" />

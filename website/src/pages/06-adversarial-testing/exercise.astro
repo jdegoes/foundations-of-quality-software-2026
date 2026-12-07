@@ -40,7 +40,7 @@ const s = section("06")
     leaveAlone={[{ path: "check/held-out.test.ts", why: "Leave it unopened until you are green. It holds the attacks you have not seen." }]}
     testYourself={[
       "Before you write an attack, ask one agent to review `src/entry.ts` and list its bugs. Ask another, in a fresh session, to break it, with every claim written as a failing test.",
-      "For each list, count the claims that are real, the false alarms, and the real bugs it missed: bugs that the other list found, or that a held-out attack exposed, but this list did not. Then try the attacker against your own repair.",
+      "For each list, count the claims that are real, the false alarms, and the real bugs it missed: bugs that the other list found, or that a held-out attack exposed, but this list did not. The check tells you only how many held-out attacks still break your repair, not which; count those as missed by both lists unless you can find the input yourself. Then try the attacker against your own repair.",
     ]}
   >
     <WordCloud slot="scene" />

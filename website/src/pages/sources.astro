@@ -43,28 +43,36 @@ const bySection: ReadonlyArray<{ readonly where: string; readonly items: Readonl
   { where: "08 State machines", items: [[stateMachineTimings.source, "time per generated history in the exercise's check"], [stateMachineTrial.source, "AI reviews against the concurrency check"]] },
   { where: "09 A live report", items: [[liveReportTrial.source, "diagnosis from a sentence or a recorded report"]] },
   { where: "10 Observability", items: [[telemetryTrials.incidents.source, "AI diagnosis of three incidents, with and without telemetry"], [telemetryTrials.secondApp.source, "AI diagnosis on the polling server, with and without its spans"]] },
-  { where: "Closing", items: [[T.types.check.source, "check times"], [T.types.read.source, "AI review times"], [evalJudges.source, "AI judges"], [exerciseStryker.source, "StrykerJS"], [stateMachineCheck.source, "the state-machines check"], [telemetryTrials.incidents.source, "AI diagnosis"]] },
+  { where: "Closing", items: [
+    [T.types.check.source, "check times: type safety"], [T.errors.check.source, "typed errors"], [T.lint.check.source, "linting"], [T.testing.check.source, "standard testing"], [T.properties.check.source, "property tests"],
+    [T.types.read.source, "AI review times: type safety"], [T.errors.read.source, "typed errors"], [T.lint.read.source, "linting"], [T.testing.read.source, "standard testing"], [T.properties.read.source, "property tests"],
+    [evalJudges.source, "AI reviewers judging eval attempts"], [exerciseStryker.source, "StrykerJS"], [stateMachineCheck.source, "the state-machines check"], [telemetryTrials.incidents.source, "AI diagnosis"],
+  ] },
 ]
+
+// Plain words shown beside a record heading whose name could mislead.
+const headingNotes: Readonly<Record<string, string>> = {
+  "Quick test on the small codebase (2026-12-05)": "the authors' name for these experiments, which ran on the full polling server, about 4,500 lines",
+}
 const known = new Set(entries.map((e) => sourceAnchor(e.source)))
 
 // Every term the record names and lines below use that the site's pages do not.
 const glossary: ReadonlyArray<readonly [string, string]> = [
-  ["Round; batch reads (for the twenty regressions)", "A set of four AI reviews, each given five of the twenty regressions at once (a batch). The opening calls it a set of four reviews; one dot on the site is one set."],
   ["Planted bug", "A bug the authors inserted on purpose, so the experiment knows the right answer."],
   ["Blind", "Scored before anyone had seen the bugs: the improved test suite was finished before the twenty regressions were written, and not changed for them."],
   ["Hardened suite, improved suite", "The polling server's own test suite after tests were added with mutation testing (section 04). The original suite is the same suite before those tests."],
-  ["Trial, trial kit, kit host", "A trial is one experiment. The trial kit is the setup that runs them, `pnpm trial <name>` in `workshop/`, so you can repeat them; the kit host is its copy of the polling server."],
-  ["Quick test on the small codebase", "The experiments run on the polling server as it is, about 4,500 lines, without adding unrelated code to make it bigger."],
+  ["Trial, trial kit, kit host", "A trial is one experiment. The trial kit is the setup that runs them, `pnpm trial <name>` run from the workshop folder, so you can repeat them; the kit host is its copy of the polling server."],
+  ["Quick test on the small codebase", "The authors' name for these experiments. They ran on the full polling server the site describes, about 4,500 lines, as it is. “Small” only means that the authors did not add unrelated code to make it bigger; it is not the small exercise app of section 10."],
   ["Kit's six regressions", "The six regressions of the standard-testing experiment, as the trial kit runs them."],
   ["JavaScript copy", "For type safety, the AI reviewer got the code with its types removed, so it could not lean on the compiler's information."],
   ["The trial checks on TypeScript 7.0.2", "The automated checks timed again after the authors moved to TypeScript 7.0.2. The AI reviews were not re-run."],
-  ["Round 2 (of an experiment); second app", "Version 2 of an experiment, changed after version 1, and unrelated to the sets of four reviews above: for the live report, version 2 used the booth with two bugs instead of one; for observability, the second app is the polling server."],
+  ["Round 2 (of an experiment); second app", "Version 2 of an experiment, changed after version 1: for the live report, version 2 used the booth with two bugs instead of one; for observability, the second app is the polling server."],
   ["With eval; held-out suite", "Section 07's words for the same things: “with eval” is an agent that could run the visible grader, and the “held-out suite” is the hidden tests."],
   ["Resolved", "In “Typed errors, resolved”: the per-bug breakdown, saying which of the five bugs each review found."],
   ["Perfect solution; handout", "The authors' finished solution to an exercise, and the starting code attendees get."],
   ["Trace (in the 08 timings)", "One generated history, as section 08 calls it: one command sequence for the machine, or one set of overlapping requests for the server. This is not the trace of section 10, which is the tree of spans for one request; the authors' record used the word for 08's histories."],
   ["src/snippets/00/be-the-compiler.ts", "The 38-line file in section 00's “Be the compiler”."],
-  ["Cheat cards", "The cards in section 07, under “Reward hacking”: each one is a behaviour METR reports, where a model passed a grader without doing the task."],
+  ["Cheat cards", "The cards in section 07, under “What models did to pass”, the part that defines reward hacking: each one is a behaviour METR reports, where a model passed a grader without doing the task."],
   ["Judged equivalent", "An equivalent mutant: a change that cannot alter the program's behaviour, so no test can detect it."],
   ["Suites A and B; score-as-target moves", "Section 04's teaching examples: suites A and B are two test suites for the same function, and the score-as-target moves are the six ways of chasing a higher mutation score that section 04 shows as cards."],
 ]
@@ -95,6 +103,7 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
       <section class="source card" id={sourceAnchor(e.source)}>
         <p class="source-doc">Authors' record, not in your workshop folder: <code>{e.source.doc}</code></p>
         <h2 class="source-where">{e.source.section} <span>· {e.source.row}</span></h2>
+        {headingNotes[e.source.section] && <p class="source-doc">“{e.source.section.replace(/ \(.*\)$/, "")}” is {headingNotes[e.source.section]}.</p>}
         <ul>{e.lines.map((l) => <li>{l}</li>)}</ul>
       </section>
     ))}

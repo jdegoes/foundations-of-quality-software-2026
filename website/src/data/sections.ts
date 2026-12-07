@@ -16,10 +16,10 @@ export interface Section {
 }
 
 export const sections: ReadonlyArray<Section> = [
-  { num: "00", slug: "00-type-safety", title: "Type safety", minutes: 7, summary: "Use distinct ID types to detect incorrect calls in the closing report the app prints when a session ends.", rung: 1, ready: true },
+  { num: "00", slug: "00-type-safety", title: "Type safety", minutes: 7, summary: "Give poll, option and presenter-token ids their own types, so the compiler detects one passed where another belongs, in the closing report the app prints when a session ends.", rung: 1, ready: true },
   { num: "01", slug: "01-typed-errors", title: "Typed errors", minutes: 7, summary: "Represent expected voting failures in the type and handle each one.", rung: 2, ready: true },
   { num: "02", slug: "02-linting", title: "Linting", minutes: 6, summary: "Enable lint rules and fix mistakes accepted by the compiler.", rung: 3, ready: true },
-  { num: "03", slug: "03-standard-testing", title: "Standard testing", minutes: 9, summary: "Test a vote change at unit, integration, and system levels.", rung: 4, ready: true },
+  { num: "03", slug: "03-standard-testing", title: "Standard testing", minutes: 9, summary: "Test what happens when a voter changes her vote, at unit, integration and system levels.", rung: 4, ready: true },
   { num: "04", slug: "04-mutation-testing", title: "Mutation testing", minutes: 7, summary: "Use generated code mutations to find weaknesses in the tests for the feedback card: the score a speaker sees when the room rates a talk from 0 to 10.", rung: 5, ready: true },
   { num: "05", slug: "05-property-tests", title: "Property tests", minutes: 11, summary: "Check the ranking rules of the word cloud, a slide that shows the room's answers with the most popular first, across generated inputs.", rung: 6, ready: true },
   { num: "06", slug: "06-adversarial-testing", title: "Adversarial testing", minutes: 9, summary: "Reproduce invalid word-cloud behaviour with failing tests, then repair it.", rung: 7, ready: true },

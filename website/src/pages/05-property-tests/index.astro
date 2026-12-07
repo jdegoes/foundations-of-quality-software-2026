@@ -182,7 +182,7 @@ const s = section("05")
     <ConceptQuestion
       client:visible
       id="05-prime-filter"
-      question="A property can filter its inputs: it throws away every generated value that fails a test and asks the generator for another, and the checker counts each thrown-away value. Most integers are not primes over 1,000. A property draws integers and keeps only primes over 1,000. What happens when the property runs?"
+      question="A property can filter its inputs: it throws away every generated value that fails a test and asks the generator for another, and the checker counts each thrown-away value (a discard). Most integers are not primes over 1,000. A property draws integers and keeps only primes over 1,000. What happens when the property runs?"
       options={[
         { id: "a", html: "It runs the usual 100 times, only slower." },
         { id: "b", html: "It gives up after too many rejected values and reports that, so the test fails." },

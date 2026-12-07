@@ -109,10 +109,10 @@ const s = section("04")
   </Beat>
 
   <Beat id="report" title="Reading a StrykerJS report" kicker="Try it" core wide>
-    <p slot="lead">Suite A again. StrykerJS prints one block for each mutant that no test noticed, then a table of totals.</p>
-    <p class="caption">Each block is tagged with the <strong>mutator</strong> that made the mutant, StrykerJS's word for a mutation operator: <code>EqualityOperator</code> changes a comparison, <code>ConditionalExpression</code> replaces a condition with true or false, <code>CallExpression</code> deletes a call, and <code>StringLiteral</code> empties a string. The Reference at the end of this page lists them all. How to read the table: <strong># killed</strong> and <strong># survived</strong> count the changes the tests noticed and missed, and the score is killed ÷ (killed + survived), counting a timeout as killed and a mutant no test ran (<strong># no cov</strong>) as survived. In these tables # no cov is 0, so the short form gives the same number. The panel "How the score and the table's columns work", below, explains every column.</p>
+    <p slot="lead">Suite A again. StrykerJS reports each of the {a.total} changes it made as killed or survived. Before you run it, think about what it has to tell you about a survivor so that you can write the test that kills it.</p>
+    <p class="caption">StrykerJS names each mutant by the <strong>mutator</strong> that made it, its word for a mutation operator: <code>EqualityOperator</code> changes a comparison, <code>ConditionalExpression</code> replaces a condition with true or false, <code>CallExpression</code> deletes a call, and <code>StringLiteral</code> empties a string. The Reference at the end of this page lists them all. After you press Run, the output ends with a table with these columns: <code>File | total | covered | # killed | # timeout | # survived | # no cov | # errors</code>. How to read it: <strong># killed</strong> and <strong># survived</strong> count the changes the tests noticed and missed, and the score is killed ÷ (killed + survived), counting a timeout as killed and a mutant no test ran (<strong># no cov</strong>) as survived. In these tables # no cov is 0, so the short form gives the same number. The panel "How the score and the table's columns work", below, explains every column.</p>
     <div class="m4-report">
-      <RunPanel client:visible title="Suite A, StrykerJS" lines={reportA} prompt="How will StrykerJS show a change that no test noticed?" note={capturedNote} answer="Each survivor gets its own block: the file, the line and column, the mutator that made it, and the change as a two-line diff, the original line and the changed one. The table at the end gives the totals and the score." />
+      <RunPanel client:visible title="Suite A, StrykerJS" lines={reportA} prompt="How will StrykerJS show a change that no test noticed?" note={capturedNote} answer="One block for each mutant that no test noticed, then a table of totals. Each survivor's block gives the file, the line and column, the mutator that made it, and the change as a two-line diff, the original line and the changed one. The table at the end gives the totals and the score." />
       <PredictReveal client:visible prompt={`Take the survivor at line ${target.line}, where ${changeLabel(target).replaceAll("`", "")}. Which single input kills it?`} label="Show the test">
         <CodePanel snippet="04/renew-a-plus.test" region="added" title="renew-a-plus.test.ts, one test added" static />
         <RunPanel client:visible title="Suite A plus one test" lines={reportPlus} prompt={`Does the score go above ${pct(a.score)}?`} note={capturedNote} answer={`Yes: ${pct(a.score)} becomes ${pct(plus.score)}, ${plus.detected} of ${plus.valid} changes noticed. One test at the boundary kills the survivor at line ${target.line}, where ${changeLabel(target).replaceAll("`", "")}. The other survivors are still there for the next test.`} />
@@ -163,7 +163,7 @@ const s = section("04")
   <Beat id="when-to-run" title="When to run it" kicker="Try it" wide>
     <p slot="lead">This is the cadence board from section 03's "When to run what", with one new check: StrykerJS on this section's exercise module, {cost.exerciseSeconds} (five runs at eight workers; the cost chart above used a separate set of runs, {cost.eightWorkers}). The other times are the same cold-start timings from section 03, and "Opus reviews the server for 6 regressions" is section 03's standard-testing review. Drag a check, or click it and then click a row, and watch the bar for the checks you run on every edit.</p>
     <Cadence client:visible items={cadenceItems} sources={cadenceSources} />
-    <p class="caption">Compare the measured cost of StrykerJS on this module with the whole test suite, then try different schedules. For a larger change, use the cost chart above to estimate mutation testing on the changed code before choosing a schedule.</p>
+    <p class="caption">Compare StrykerJS on this section's exercise module ({cost.exerciseSeconds}) with the polling server's whole suite of {cost.suiteTests} tests ({cost.suiteSeconds}, from section 03): mutation testing one small module costs about as much as every test of the full server, because it runs the module's tests once per mutant. Then try different schedules. For a larger change, use the cost chart above to estimate mutation testing on the changed code before choosing a schedule.</p>
   </Beat>
 
   <Beat id="score-as-target" title="When the score is the target" kicker="Try it" core wide>
@@ -211,7 +211,7 @@ const s = section("04")
   </Beat>
 
   <Beat id="reference" title="StrykerJS on node:test and TypeScript 7" kicker="Reference" wide>
-    <p slot="lead">Everything you need to run it on your own code. These are the main settings of the workshop's runner, <code>workshop/tools/mutation.mjs</code>.</p>
+    <p slot="lead">Everything you need to run it on your own code. These are the main settings of the workshop's runner, <code>tools/mutation.mjs</code> in the workshop folder.</p>
     <div class="m4-ref">
       <div>
         <h3 class="m4-ref-head">Settings</h3>

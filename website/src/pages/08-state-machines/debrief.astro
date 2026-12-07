@@ -5,7 +5,7 @@ import RaceReads from "../../sections/08/RaceReads.astro"
 import "../../styles/sections/08.css"
 ---
 <SectionLayout num="08" page="debrief" description="State machines debrief.">
-  <Debrief question="What overlap did the checker find that your agent did not?">
+  <Debrief question="Did the checker find an overlap that your agent did not? If so, which one, and why did the agent miss it?">
     <p class="debrief-lead">For comparison, the teaching page measured AI review against the linearizability check on this exercise's original server, which has three races. Every review got the server's source and the session's written rules, and nothing else. The first group was one Opus review, one Sonnet review and three separate Haiku reviews:</p>
     <RaceReads group="rulesOnly" />
     <p class="caption">Opus and Sonnet found all three races; each of the three Haiku reviews found two. All three Haiku reviews noticed the third race and dismissed it as not a bug, because none of the written rules says that behaviour is wrong. Writing <code>decide</code> forced you to choose an answer for that case, one way or the other. The check's own tests of <code>decide</code> (check 4) hold the intended answer, so a machine that chose differently failed check 4; the linearizability check (check 5) then held the server to your machine. If your agent missed a race the checker found, this may be the one.</p>

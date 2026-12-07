@@ -4,7 +4,7 @@ A workshop on quality software when agents write much of the code. Effect Days 2
 
 ## Start here
 
-The workshop's website is at https://degoes.net/foundations-of-quality-software-2026/. It teaches each technique, and each exercise has its own page with everything you need to do it. You can download this folder from its Download button, or clone https://github.com/jdegoes/foundations-of-quality-software-2026.
+The workshop's website is at https://degoes.net/foundations-of-quality-software-2026/. It teaches each technique, and each exercise has its own page with everything you need to do it. You can download this folder from its Download button, or clone https://github.com/jdegoes/foundations-of-quality-software-2026. The website calls this folder the workshop folder. From the ZIP it is called `foundations-of-quality-software`; a clone is called `foundations-of-quality-software-2026`. Every command on the website starts here.
 
 You need Node 24.12 or later, pnpm and git (the evals exercise uses `git apply`). In this folder:
 

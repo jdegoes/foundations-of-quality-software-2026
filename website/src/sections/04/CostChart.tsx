@@ -31,7 +31,7 @@ export default function CostChart({ startup, perMutant, strykerPerLine, anchor, 
       kind="computed"
       title="How long one StrykerJS run takes"
       formula="time ≈ start-up + mutants × seconds per mutant ÷ workers, where mutants = lines × mutants per line"
-      note={`Start-up and seconds per mutant were measured on ${anchor}. ${strykerPerLine.toFixed(1)} mutants per line is what StrykerJS made on that module, counting only non-blank, non-comment lines; Google's tool makes at most 1. A slower test suite multiplies the second term.`}
+      note={`Start-up and seconds per mutant were measured on ${anchor}. Fitted to those runs: about ${startup} s of start-up and ${perMutant} s per mutant on one worker. ${strykerPerLine.toFixed(1)} mutants per line is what StrykerJS made on that module, counting only non-blank, non-comment lines; Google's tool makes at most 1. A slower test suite multiplies the second term.`}
       sources={sources}
     >
       <div class="cost">
@@ -64,7 +64,7 @@ export default function CostChart({ startup, perMutant, strykerPerLine, anchor, 
           ))}
         </div>
         <p class="cad-read">
-          <strong>{mutants.toLocaleString("en-US")}</strong> mutants: about <strong>{fmt(seconds)}</strong>.
+          <strong>{mutants.toLocaleString("en-US")}</strong> mutants: about <strong>{fmt(seconds)}</strong> ({startup} + {mutants.toLocaleString("en-US")} × {perMutant} ÷ {workers}).
         </p>
       </div>
     </ChartFrame>

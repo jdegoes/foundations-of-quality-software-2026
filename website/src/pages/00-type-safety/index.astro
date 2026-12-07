@@ -154,8 +154,8 @@ const favor = [
   await fa("brand", "Brands for ids"),
   await fa("readonly", "`readonly` inputs"),
   await fa("satisfies", "`satisfies`, to check a value without widening it"),
-  await fa("parse", "Parse, don't validate"),
-  await fa("noinfer", "`NoInfer` where inference would widen"),
+  await fa("parse", "Parse, don't validate: turn raw input into a typed value once, at the edge, instead of checking it and keeping the raw value"),
+  await fa("noinfer", "`NoInfer<T>`: stop TypeScript inferring `T` from one argument, where inference would widen"),
 ]
 const avoid = [
   await fa("hatches", "`any`, `as` and `!`"),

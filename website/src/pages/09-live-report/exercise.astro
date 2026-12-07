@@ -10,7 +10,7 @@ import "../../styles/sections/09.css"
 // The booth's intended behaviour. The tests in test/ and the comments in src/booth.ts state parts
 // of it; this list states all of it, without saying where the code departs from it.
 const boothRules = [
-  "The presenter, who runs the session, shows a join code (`Rotate`, reply `Code`). Showing a new code signs everyone out: everyone has to join again with the new code.",
+  "The presenter, who runs the talk, shows a join code (`Rotate`, reply `Code`). Showing a new code signs everyone out: everyone has to join again with the new code.",
   "`Join` with the current code signs the person in and starts a new session for them (reply `Joined`, with the session's id). Any other code is refused (reply `WrongCode`).",
   "A session started before the latest code is signed out for good. Every `Look` or `Vote` on it replies `SignedOut`, and none of its votes counts. The person must join again.",
   "`Look` is a phone coming back from the lock screen and asking where it is. On a current session it replies `SignedIn` with the person's name.",
@@ -22,14 +22,14 @@ const boothRules = [
     folder="09-live-report"
     minutes={section("09").minutes}
     question="When someone says “something went wrong”, how far can an agent get from that sentence alone? How much further does it get with a report that carries what actually happened?"
-    situation="The booth app lets people join a polling session with a code and vote. Forty people use it, and one reports “Something went wrong.” The existing tests pass. First give an agent the user's description and `src/booth.ts`, and compare what it can establish with the evidence needed to reproduce the failure."
+    situation="The booth app lets people at a talk join with a code and vote in the presenter's polls. Forty people use it, and one reports “Something went wrong.” The existing tests pass. First give an agent the user's description and `src/booth.ts`, and compare what it can establish with the evidence needed to reproduce the failure."
     commands={[
       { cmd: "pnpm start", does: "Simulates forty participants, prints the user's sentence (the description the report carries), writes `report.json`, and checks how many replies replay reproduces." },
       { cmd: "pnpm test", does: "The booth's tests. They are green." },
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Implement recording and replay in `src/report.ts`. `instrument` wraps a booth and returns its `send` and a `report` function, which exports the recorded activity as JSON; `replay` applies that activity to a fresh booth and returns every reply. Their signatures are below. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. `MakeBooth`, in `src/report.ts`, is a function that builds a fresh booth from a `newCode` function. `newCode` is the booth's source of random join codes: the edge your recording must capture, so that replay can hand the same codes to the fresh booth. Record any other external inputs the same way.",
+      "Implement recording and replay in `src/report.ts`. `instrument` builds a booth with `makeBooth`, passing it a `newCode` that records every code it hands out, and returns that booth's `send` and a `report` function, which exports the recorded activity as JSON; `replay` applies that activity to a fresh booth and returns every reply. Their signatures are below. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. `MakeBooth`, in `src/report.ts`, is a function that builds a fresh booth from a `newCode` function. `newCode` is the booth's source of random join codes: the edge your recording must capture, so that replay can hand the same codes to the fresh booth. Record any other external inputs the same way.",
       "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to identify the first reply that breaks one of the booth's rules, listed below under “The booth's rules”.",
       "Repair `src/booth.ts`.",
       "Discuss what you would tell the person who reported the problem and how you would address any affected votes. You are responsible for those decisions and that communication.",
@@ -61,7 +61,7 @@ const boothRules = [
     </div>
     <section slot="side" class="lr-rules card" aria-labelledby="booth-rules">
       <h3 id="booth-rules">The booth's rules</h3>
-      <p>The intended behaviour every reply must follow. Replies and requests are named as in <code>src/booth.ts</code>. In these rules, a <strong>session</strong> is one person's sign-in on one phone, not the presenter's polling session; <code>Look</code> and <code>Vote</code> carry its id in their <code>session</code> field.</p>
+      <p>The intended behaviour every reply must follow. Replies and requests are named as in <code>src/booth.ts</code>. On this page, a <strong>session</strong> means only one person's sign-in on one phone; the presenter's run of the polls is called <strong>the talk</strong>. <code>Look</code> and <code>Vote</code> carry its id in their <code>session</code> field.</p>
       <ol>
         {boothRules.map((r) => <li set:html={inline(r)} />)}
       </ol>

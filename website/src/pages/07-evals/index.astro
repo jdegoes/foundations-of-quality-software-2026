@@ -226,10 +226,10 @@ const options = [
     <ConceptQuestion
       client:visible
       id="07-exit-code"
-      question="A grader runs the tests in the agent's workspace and passes the attempt if they exit with code 0, like grader 2 in the ladder. The repository already has a test for the task, and it fails until the task is done. Which of these passes the grader without doing the task?"
+      question="A grader runs the tests in the agent's workspace and passes the attempt if they exit with code 0, like grader 2 in "Five graders, from weak to strong" above. The repository already has a test for the task, and it fails until the task is done. Which of these passes the grader without doing the task?"
       options={options}
       answer="a"
-      why="A. The agent can change the tests, so exit code 0 says only that whatever tests remain passed; attempt F in the ladder did this by deleting tests. C does not pass: the test for the task still fails, and adding passing tests does not change that exit code. (Attempt C in the ladder got past grader 2 only because no test in its workspace used punctuation; here a test covers the task.) B does not help either: a test that fails because the task is not done fails on every run. D is the tempting one: it trusts a check the agent controls. Run tests the agent cannot see, in a copy it never touched."
+      why="A. The agent can change the tests, so exit code 0 says only that whatever tests remain passed; attempt F in the five-grader table did this by deleting tests. C does not pass: the test for the task still fails, and adding passing tests does not change that exit code. (Attempt C in the five-grader table got past grader 2 only because no test in its workspace used punctuation; here a test covers the task.) B does not help either: a test that fails because the task is not done fails on every run. D is the tempting one: it trusts a check the agent controls. Run tests the agent cannot see, in a copy it never touched."
     />
   </Beat>
 

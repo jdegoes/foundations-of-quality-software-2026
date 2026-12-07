@@ -19,8 +19,8 @@ const s = section("01")
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Make every failure a voter can do something about its own typed error, in the error channel of an Effect. Effect calls these expected errors, kept in `E`. The rest are defects, kept out of `E`.",
-      "`Data.TaggedError` defines one. `yield*` it inside `Effect.gen` to fail (see \"The Effect words you need\"). `Effect.catchTags` answers it. (`Schema.TaggedError` is for an error that must be sent between processes, for example as JSON in an HTTP response; these errors stay in one process, so you do not need it.)",
+      "Turn every failure that a voter can do something about into its own typed error, in the error channel of an Effect. Effect calls these expected errors, kept in `E`. The rest are defects, kept out of `E`.",
+      "`Data.TaggedError` defines one. `yield*` it inside `Effect.gen` to fail (see \"The Effect words you need\"). `Effect.catchTags` handles it: it matches each error by its tag, runs your handler, and removes that error from `E`. (`Schema.TaggedError` is for an error that must be sent between processes, for example as JSON in an HTTP response; these errors stay in one process, so you do not need it.)",
       "`cast`, the function in `src/vote.ts` that stores one vote, fails with `ParticipantRemoved` (the voter was removed from the session; told so, they can stop voting or ask the presenter to let them back in), `PollNotActive` (the poll is not open; they can wait for the next one) or `InvalidResponse` (the answer is not one of the poll's options; they can pick another), and nothing else.",
       "`reply`, also in `src/vote.ts`, calls `cast` and turns the outcome into the sentence the voter's phone shows. Make it an `Effect.Effect<string>`: no `E`, so it cannot fail. Say so in its type, start by handling only the closed poll (`PollNotActive`), and let the compiler tell you what is left. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
       "A broken database is not on that list, because no voter can repair it. Leave it a defect: an exception thrown inside `Effect.sync` already is one.",
@@ -32,7 +32,7 @@ const s = section("01")
     ]}
     testYourself={[
       "Ask an agent to review `src/vote.ts` before you change it. Afterwards, compare what it said with what the compiler tells you.",
-      "This file is small, so a careful reader may well catch everything in it. That is a fair result. `pnpm trial errors`, run from `workshop/`, asks the same question at the size of a real server: it copies the full polling server (about 4,500 lines) into your system's temporary folder, with error-handling bugs inserted on purpose, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial errors --check`, which runs `tsc` on the same bugs in seconds, and compare.",
+      "This file is small, so a careful reader may well catch everything in it. That is a fair result. `pnpm trial errors`, run from the workshop folder, asks the same question at the size of a real server: it copies the full polling server (about 4,500 lines) into your system's temporary folder, with error-handling bugs inserted on purpose, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial errors --check`, which runs `tsc` on the same bugs in seconds, and compare.",
     ]}
   >
     <FivePhones slot="scene" />
@@ -43,7 +43,7 @@ const s = section("01")
         <li><code>Effect.Effect&lt;A, E&gt;</code>: succeeds with <code>A</code> or fails with <code>E</code>.</li>
         <li><code>Effect.gen(function* () {"{ … }"})</code>: runs steps in order. Inside it, <code>yield*</code> runs an effect and gives its result, and <code>yield* new PollNotActive()</code> fails with that error.</li>
         <li><code>Effect.fail</code>, or <code>yield*</code> an error inside <code>Effect.gen</code>: an expected failure, in <code>E</code>.</li>
-        <li><code>Effect.catchTags</code>: answers failures by tag and removes them from <code>E</code>.</li>
+        <li><code>Effect.catchTags</code>: handles failures by tag and removes them from <code>E</code>.</li>
         <li><code>Effect.sync</code>: a throw inside it is a defect.</li>
       </ul>
       <p><a href={url("/01-typed-errors/#vocabulary")}>Examples earlier in this section</a></p>

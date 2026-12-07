@@ -126,7 +126,7 @@ export const trials = {
     sees: "the TypeScript code, with its tests removed, so the only statement of the broken rules was gone",
     checkSees: "the same code, with the same regressions",
     technique: "Standard testing",
-    bugs: "regressions: changes that break a rule only the existing tests state, with no comment in the code",
+    bugs: "regressions: changes that each break a rule stated only by a test, with no comment in the code; the server's improved test suite (after mutation testing added tests to it) states all six rules, and its original suite states five of them",
     planted: 6,
     read: { who: "Opus", found: [5, 6], seconds: [113, 125], tokens: [125_000, 125_000], source: quick("testing (kit's six regressions)") },
     check: { name: "the improved test suite", about: "the server's own test suite after mutation testing, the technique of section 04, added tests", record: "the hardened suite", found: 6, seconds: [2.8, 2.9], source: ts7("testing") },
@@ -676,7 +676,7 @@ export const mutationSourceLines: ReadonlyArray<{ readonly source: Source; reado
   { source: exerciseStryker.source, line: `StrykerJS on the 04 exercise module: ${exerciseStryker.mutants} mutants (${exerciseStryker.valid} valid), the handout's tests score ${exerciseStryker.handoutScorePct}%, our finished tests 100%, in ${range(exerciseStryker.seconds, "s", 1)}.` },
   { source: exerciseStryker.startSource, line: `The whole 04 pnpm start: ${range(exerciseStryker.startSeconds, "s", 1)}.` },
   { source: exerciseStryker.checkSource, line: `The whole 04 pnpm check, mutants run as files: ${range(exerciseStryker.checkSeconds, "s", 1)}. The handout's tests catch ${exerciseStryker.handoutCaught} of ${exerciseStryker.hidden} hidden bugs, our finished tests ${exerciseStryker.perfectCaught}.` },
-  { source: mutationHardening.mutantsSource, line: `The polling server: ${mutationHardening.mutants.toLocaleString("en-US")} mutants. The original suite killed ${mutationHardening.original.killed.toLocaleString("en-US")}; the improved suite, after an agent added tests with mutation testing, kills all but the ${mutationHardening.equivalent} it judged equivalent.` },
+  { source: mutationHardening.mutantsSource, line: `The polling server: ${mutationHardening.mutants.toLocaleString("en-US")} mutants. The original suite killed ${mutationHardening.original.killed.toLocaleString("en-US")}; the improved suite, after an agent added tests with mutation testing, kills all but the ${mutationHardening.equivalent} mutants that the agent judged equivalent (unable to change the program's behaviour, so no test can kill them; see “Judged equivalent”).` },
   { source: mutationHardening.source, line: `Twenty regressions the agent that improved the suite never saw, run one at a time after the suite was committed: original suite ${mutationHardening.original.caught}, improved suite ${mutationHardening.hardened.caught}. Opus, reviewing the code without tests in three sets of four reviews each, one result per set: ${mutationHardening.reads.join(", ")}.` },
   { source: mutationCost.source, line: `StrykerJS on the 04 exercise module (${mutationCost.mutants} mutants): ${range(mutationCost.oneWorker, "s", 1)} on one worker, ${range(mutationCost.eightWorkers, "s", 1)} on eight. Fitted: ${mutationCost.startup} s of start-up and ${mutationCost.perMutant} s per mutant; ${mutationCost.perLine} mutants per line.` },
 ]

@@ -61,7 +61,7 @@ function FilterDemo({ filteredHtml, builtHtml, effectReport }: GotchasProps) {
     <div class="got-demo">
       <div class="code got-code"><div class="code-head"><span class="code-file">Filter after generating</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: filteredHtml }} /></div>
       <div class="got-meter-wrap">
-        <p class="got-sub">Rejected values, this page's generator, seed 7</p>
+        <p class="got-sub">Rejected values, this page's generator, seed 7. A discard is a generated value the filter threw away before it reached the property; the checker gives up after {MAX_DISCARDS}.</p>
         <div class="got-meter" role="img" aria-label={`${discards} of ${MAX_DISCARDS} discards`}><span style={{ width: `${(discards / MAX_DISCARDS) * 100}%` }} /></div>
         <p class="got-count"><strong>{discards}</strong> of {MAX_DISCARDS} discards{done ? " · 0 inputs reached the property" : ""}</p>
         {!done && !running && <PredictButton prompt="How many values get through before the property gives up?" label="Run it" onReveal={() => setRunning(true)} />}

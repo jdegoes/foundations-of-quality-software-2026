@@ -2,6 +2,7 @@
 // src/snippets/05/order.ts; Arbitrary.schema derives the generator from it. Each click uses the next
 // seed, so the same seed always gives the same order.
 import { Arbitrary, Effect } from "effect"
+import { Fragment } from "preact"
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
@@ -10,6 +11,22 @@ import { orders, type Order } from "../../snippets/05/order.ts"
 const KEY_NAMES = new Set(["__proto__", "constructor", "toString", "prototype", "hasOwnProperty"])
 const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
 const EMOJI = /\p{Extended_Pictographic}/u
+
+/** What each corner-case label means. Only the labels that occur in a sample are shown. */
+const LEGEND: ReadonlyArray<{ readonly label: string; readonly html: string }> = [
+  { label: "empty string", html: "a string with no characters" },
+  { label: "empty array", html: "an order with no lines" },
+  { label: "object key name", html: "a string such as <code>__proto__</code>, <code>constructor</code> or <code>toString</code>, which can break code that uses a plain object as a map" },
+  { label: "huge number", html: "a number whose size is above 10<sup>15</sup>" },
+  { label: "not finite", html: "<code>NaN</code>, <code>Infinity</code> or <code>-Infinity</code>" },
+  { label: "-0", html: "negative zero, which <code>===</code> treats as equal to 0" },
+  { label: "lone surrogate", html: "half of an emoji's UTF-16 pair, on its own" },
+  { label: "NUL character", html: "a string containing the character with code 0" },
+  { label: "only whitespace", html: "a string of spaces, tabs or newlines and nothing else" },
+  { label: "emoji", html: "a string containing an emoji" },
+  { label: "same sku twice", html: "two lines of one order with the same sku" },
+  { label: "negative quantity", html: "a line whose quantity is below 0" },
+]
 
 /** The corner a value sits in, if any. */
 function corner(value: string | number): string | null {
@@ -194,14 +211,14 @@ export default function GenerateRecord({ schemaHtml }: { schemaHtml: string }) {
               ))}
             </div>
             <dl class="gen-legend">
-              <dt>object key name</dt><dd>a string such as <code>__proto__</code>, <code>constructor</code> or <code>toString</code>, which can break code that uses a plain object as a map</dd>
-              <dt>huge number</dt><dd>a number whose size is above 10<sup>15</sup></dd>
-              <dt>not finite</dt><dd><code>NaN</code>, <code>Infinity</code> or <code>-Infinity</code></dd>
-              <dt>lone surrogate</dt><dd>half of an emoji's UTF-16 pair, on its own</dd>
-              <dt>NUL character</dt><dd>a string containing the character with code 0</dd>
-              <dt>same sku twice</dt><dd>two lines of one order with the same sku</dd>
+              {LEGEND.filter((l) => summary.s.corners.some((c) => c.label === l.label)).map((l) => (
+                <Fragment key={l.label}>
+                  <dt>{l.label}</dt>
+                  <dd dangerouslySetInnerHTML={{ __html: l.html }} />
+                </Fragment>
+              ))}
             </dl>
-            <p class="gen-note">1,000 orders from seed {summary.seed}, size {summary.size}. Each bar counts orders: an order with several corner cases counts once in each. Move the size slider to generate again.</p>
+            <p class="gen-note">1,000 orders from seed {summary.seed}, size {summary.size}. Each bar counts orders: an order with several corner cases counts once in each. {summary.size <= 10 ? "The 11+ row stays at 0 while size is 10 or less, because the size caps the number of lines; raise the slider above 10 to fill it. " : ""}Move the size slider to generate again.</p>
           </div>
         )}
       </div>

@@ -49,6 +49,8 @@ export const cost = {
   anchor: `the module you will test in this section's exercise, a short module that summarises audience feedback for a speaker (${mutationCost.mutants} mutants: ${range(mutationCost.oneWorker, "s", 1)} on one worker, ${range(mutationCost.eightWorkers, "s", 1)} on eight)`,
   exerciseSeconds: range(exerciseStryker.seconds, "s", 1),
   eightWorkers: range(mutationCost.eightWorkers, "s", 1),
+  suiteTests: wholeSuite.tests,
+  suiteSeconds: `${wholeSuite.seconds.toFixed(1)} s`,
   sources: costSources,
 }
 
@@ -56,6 +58,8 @@ const t = trials
 const L3 = testLevels
 export const cadenceItems: CadenceItem[] = [
   { id: "unit", label: "Unit file", seconds: L3.unit.coldSeconds, shown: `${L3.unit.coldSeconds} s` },
+  { id: "integration", label: "Integration file", seconds: L3.integration.coldSeconds, shown: `${L3.integration.coldSeconds} s` },
+  { id: "system", label: "System file", seconds: L3.system.coldSeconds, shown: `${L3.system.coldSeconds} s` },
   { id: "suite", label: "Whole suite", seconds: wholeSuite.seconds, shown: `${wholeSuite.seconds.toFixed(1)} s` },
   { id: "tsc", label: "tsc", seconds: t.types.check.seconds[1], shown: range(t.types.check.seconds, "s", 1) },
   { id: "lint", label: "Lint", seconds: t.lint.check.seconds[1], shown: range(t.lint.check.seconds, "s", 1) },
@@ -84,7 +88,7 @@ export const literature = {
     },
     {
       claim: `${L.mutgen.coveragePct}% coverage, a ${L.mutgen.scorePct}% mutation score`,
-      detail: "Tests written by a language model for one HumanEval-Java problem ran every line and every branch, and noticed almost none of the mutants. One subject, not an average.",
+      detail: "Tests written by a language model for one problem from HumanEval-Java, a published set of small Java programming exercises used to measure code-writing models, ran every line and every branch, and noticed almost none of the mutants. One subject, not an average.",
       ...cite(P.mutgen),
     },
   ],
@@ -110,7 +114,7 @@ export const literature = {
     },
     {
       claim: "Survivors fed back into the prompt",
-      detail: `MuTAP shows a model the mutants its tests missed, and asks again: a mutation score of ${L.mutap.scorePct}% on buggy code written for the benchmark. MutGen feeds back the mutants its tests missed or never reached, and reaches ${L.mutgen.humanEvalPct}% and ${L.mutgen.leetCodePct}% on two benchmarks.`,
+      detail: `MuTAP (Dakhel et al., 2023, cited below) shows a model the mutants its tests missed, and asks again: a mutation score of ${L.mutap.scorePct}% on synthetic buggy code, small programs with bugs made on purpose for the study. MutGen (${P.mutgen.by}, ${P.mutgen.date}, the paper behind the "${L.mutgen.coveragePct}% coverage, a ${L.mutgen.scorePct}% mutation score" card above) feeds back the mutants its tests missed or never reached, and reaches ${L.mutgen.humanEvalPct}% on HumanEval-Java and ${L.mutgen.leetCodePct}% on LeetCode-Java, two published sets of small Java programming exercises.`,
       ...cite(P.mutap),
     },
     {

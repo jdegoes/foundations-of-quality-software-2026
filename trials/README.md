@@ -2,6 +2,8 @@
 
 The exercises are small enough to read, so a careful reader often catches their bugs by reading. These trials put the same questions to a real codebase, the Effect Days polling server, where reading has to keep up with thousands of lines.
 
+Run these commands from the workshop folder, the folder that contains this `trials/` folder (`foundations-of-quality-software` from the ZIP, or `foundations-of-quality-software-2026` if you cloned it):
+
 ```
 pnpm trial <types|errors|lint|properties|testing>           # a copy of the server with bugs planted in it
 pnpm trial <types|errors|lint|properties|testing> --check   # the technique, run on the same bugs

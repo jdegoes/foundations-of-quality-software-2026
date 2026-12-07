@@ -15,8 +15,8 @@ const sources = [
   <Debrief
     prompts={[
       "Before StrykerJS ran, how good did you, or your agent, think the given tests were?",
-      "What did the check find: which mutants, and which of the hidden bugs, did your tests let through?",
-      "Which of the six hidden bugs would have shipped if you had trusted the given tests, which cover every line?",
+      "What did the check find: which mutants survived, and how many of the six hidden bugs did your tests let through? (The check gives only the count; what kinds of mistake do you think the ones you missed were?)",
+      "How many of the six hidden bugs would have shipped if you had trusted the given tests, which cover every line?",
     ]}
     question="How far did the score move, and did your tests catch the hidden bugs the first time `pnpm check` ran? Which of your agent's tests would break on a correct refactor?"
   >

@@ -4,7 +4,7 @@ Everything about this exercise, including what to do and what a green check mean
 
 https://degoes.net/foundations-of-quality-software-2026/02-linting/exercise/
 
-The site also runs offline: start it from `workshop/` with `pnpm site`, then open http://localhost:4321/02-linting/exercise/
+The site also runs offline: start it from the workshop folder (the folder that contains this one: `foundations-of-quality-software` from the ZIP, or `foundations-of-quality-software-2026` if you cloned it) with `pnpm site`, then open http://localhost:4321/02-linting/exercise/
 
 In this folder:
 
