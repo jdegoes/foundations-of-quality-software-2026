@@ -77,7 +77,7 @@ const s = section("04")
         <BarChart label="Mutants killed, of all mutants" domain={[0, hardening.mutants]} ticks={hardening.mutantTicks} bars={hardening.mutantBars} />
         <p class="m4-chart-sub">Regressions caught, of {hardening.regressions}, each regression run on its own (one bar per suite)</p>
         <BarChart label={`Regressions caught, of ${hardening.regressions}`} domain={[0, hardening.regressions]} ticks={[0, 5, 10, 15, 20]} bars={hardening.regressionBars} />
-        <p class="m4-chart-sub">For comparison: regressions Opus found by reviewing the code, of {hardening.regressions} (one bar per attempt)</p>
+        <p class="m4-chart-sub">For comparison: regressions Opus found by reviewing the code, of {hardening.regressions} (one bar per set of four reviews)</p>
         <p class="m4-chart-intro">{hardening.opusIntro}</p>
         <BarChart label={`Regressions Opus found by review, of ${hardening.regressions}`} domain={[0, hardening.regressions]} ticks={[0, 5, 10, 15, 20]} bars={hardening.opusBars} />
       </ChartFrame>
@@ -108,12 +108,13 @@ const s = section("04")
 
   <Beat id="report" title="Reading a StrykerJS report" kicker="Try it" core wide>
     <p slot="lead">Suite A again, with StrykerJS's own report. Each survivor names a file, a line, and the change no test noticed.</p>
+    <p class="caption">How to read the table: <strong># killed</strong> and <strong># survived</strong> count the changes the tests noticed and missed, and the score is killed ÷ (killed + survived), counting a timeout as killed. The panel "How the score and the table's columns work", below, explains every column.</p>
     <div class="m4-report">
       <RunPanel client:visible title="Suite A, StrykerJS" lines={reportA} prompt="How will StrykerJS show a change that no test noticed?" note={capturedNote} />
       <PredictReveal client:visible prompt={`Take the survivor at line ${target.line}, where ${changeLabel(target).replaceAll("`", "")}. Which single input kills it?`} label="Show the test">
         <CodePanel snippet="04/renew-a-plus.test" region="added" title="renew-a-plus.test.ts, one test added" static />
         <RunPanel client:visible title="Suite A plus one test" lines={reportPlus} prompt={`Does the score go above ${pct(a.score)}?`} note={capturedNote} />
-        <p class="caption">One test at the boundary kills that survivor. The other survivors are still there for the next test.</p>
+        <p class="caption">Yes: {pct(a.score)} becomes {pct(plus.score)}, {plus.detected} of {plus.valid} changes noticed. One test at the boundary kills that survivor. The other survivors are still there for the next test.</p>
       </PredictReveal>
     </div>
     <p class="caption">For each survivor, identify the changed behaviour and an input that would distinguish it from the original. First check whether the change affects observable behaviour at all.</p>
@@ -145,7 +146,7 @@ const s = section("04")
         <article class="card m4-mark">
           <p class="eyebrow">Mark it</p>
           <CodePanel snippet="04/renew-loan-marked" region="mark" title="renew-loan.ts" static />
-          <p>StrykerJS lists the mutant as <strong>{marked.ignored.status}</strong> and records the reason. It excludes that mutant from the score calculation: {marked.beforePct} becomes {marked.afterPct}, based on {marked.after.detected} of {marked.after.valid} counted mutants.</p>
+          <p>StrykerJS lists the mutant as <strong>{marked.ignored.status}</strong> and records the reason. It excludes that mutant from the score calculation. Before the mark, {marked.before.detected} of the {marked.before.valid} mutants were killed: {marked.beforePct}. With one marked equivalent, {marked.after.detected} of {marked.after.valid} count: {marked.afterPct}.</p>
         </article>
       </div>
     </PredictReveal>
@@ -185,7 +186,7 @@ const s = section("04")
       <article class="card m4-paper m4-ours">
         <p class="eyebrow">Measured, ours</p>
         <h3>The polling server's suite</h3>
-        <p>The separate experiment above used the code, comments, API, and mutation-testing feedback to guide an agent's test improvements. Its resulting suite was evaluated on unseen regressions.</p>
+        <p>The separate experiment above used the code, comments, API, and mutation-testing feedback to guide an agent's test improvements. {hardening.cardResult}</p>
         <p class="m4-cite"><a href={hardening.sources[0]?.href}>{hardening.sources[0]?.label}</a></p>
       </article>
     </div>

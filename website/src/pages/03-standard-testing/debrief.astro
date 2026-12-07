@@ -2,7 +2,7 @@
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
 import Scoreboard from "../../components/Scoreboard.astro"
-import { originalSuite, range, sourceHref, trials, wholeSuite } from "../../data/trials.ts"
+import { originalSuite, range, repeats, sourceHref, trials, wholeSuite } from "../../data/trials.ts"
 
 const word = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 const t = trials.testing
@@ -11,6 +11,6 @@ const t = trials.testing
   <Debrief question="Did each of your tests fail on the code you were given before you fixed it, and did your unit test catch the bug the check inserted?">
     <p class="debrief-lead">For comparison, a separate experiment inserted {word[t.planted]} regressions on purpose into the full polling server: changes that each break a rule only the server's tests state. Opus reviewed the code with its tests removed; the automated check ran the server's test suite.</p>
     <Scoreboard trial="testing" />
-    <p class="debrief-lead">The check here is the improved test suite. Mutation testing, the technique of section 04, took the server's <a href={sourceHref(originalSuite.testsSource)}>{originalSuite.tests} tests to {originalSuite.improvedTests}</a>: each added test was written to fail on a deliberately broken copy of the code that the original tests let pass. (Section 03's timing chart shows {wholeSuite.tests} tests: the same {originalSuite.improvedTests}, plus two added later for two regressions the suite had missed in another experiment. Its {wholeSuite.seconds.toFixed(1)} s is the test runner alone; the {range(t.check.seconds, "s", 1)} on the card above is the whole check command, which first makes a copy of the server and then runs the tests.) Before that, the same suite found <a href={sourceHref(originalSuite.source)}>{originalSuite.found} of {originalSuite.planted}</a>: it missed one. How a test suite compares with AI review therefore depends on which regressions the suite can detect.</p>
+    <p class="debrief-lead">The check here is the improved test suite. Mutation testing, the technique of section 04, took the server's <a href={sourceHref(originalSuite.testsSource)}>{originalSuite.tests} tests to {originalSuite.improvedTests}</a>: each added test was written to fail on a deliberately broken copy of the code that the original tests let pass. (Section 03's timing chart shows {wholeSuite.tests} tests: the same {originalSuite.improvedTests}, plus two tests added later. They were added after the improved suite had been measured on the opening page's {repeats.regressions.planted} regressions, and cover the two it missed: it caught {repeats.regressions.check.found} of {repeats.regressions.planted} without them. Its {wholeSuite.seconds.toFixed(1)} s is the test runner alone; the {range(t.check.seconds, "s", 1)} on the card above is the whole check command, which first makes a copy of the server and then runs the tests.) Before that, the same suite found <a href={sourceHref(originalSuite.source)}>{originalSuite.found} of {originalSuite.planted}</a>: it missed one. How a test suite compares with AI review therefore depends on which regressions the suite can detect.</p>
   </Debrief>
 </SectionLayout>

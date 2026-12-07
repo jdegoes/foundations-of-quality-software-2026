@@ -54,8 +54,8 @@ const loops = [
   <aside class="loop-weak card">
     <p class="eyebrow">The same bugs, reviewed by a smaller model</p>
     <p>
-      {lintWeakReader.who} ({lintWeakReader.about}) reviewed the same {words(lintWeakReader.planted)} bugs in two ways. Reviewing only the change that contained them, it found {lintWeakReader.diff} of {lintWeakReader.planted}, and missed the {words(lintWeakReader.missedMostSerious)} most serious: the two with the largest effect on what users of the server would see. (We do not describe them, because you can run this experiment yourself with <code>pnpm trial lint</code>.)
-      Reviewing the whole codebase with the change already merged, it found {lintWeakReader.audit} of {lintWeakReader.planted}, and described one of the inserted bugs as correct code.
+      {lintWeakReader.who} ({lintWeakReader.about}) reviewed the same {words(lintWeakReader.planted)} bugs in two ways. Reviewing only the diff of the agents' change, the new code the bugs were put into, it found {lintWeakReader.diff} of {lintWeakReader.planted}, and missed the {words(lintWeakReader.missedMostSerious)} most serious: the two with the largest effect on what users of the server would see. (We do not describe them, because you can run this experiment yourself with <code>pnpm trial lint</code>.)
+      Reviewing the whole server after that change was merged, it found {lintWeakReader.audit} of {lintWeakReader.planted}, and described one of the inserted bugs as correct code.
     </p>
     <p class="loop-src"><a href={sourceHref(lintWeakReader.source)}>Source: the AI-review experiment, linting, the smaller model</a></p>
   </aside>

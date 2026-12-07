@@ -183,7 +183,7 @@ const s = section("00")
   </Beat>
 
   <Beat id="agent-versus-compiler" title="Opus review compared with the compiler" kicker="Measured" wide>
-    <p slot="lead">This is a separate experiment, on the full polling server (about 4,500 lines) rather than the small file above. We inserted {t.planted} type errors on purpose into an agent-written change, so we knew exactly how many there were to find. Opus (Anthropic's Claude Opus model, working as a coding agent) reviewed a JavaScript copy with the types removed, twice, each time in a fresh session; <code>tsc</code>, the TypeScript compiler, checked the TypeScript version. Both found all {t.planted} errors every time.</p>
+    <p slot="lead">This is a separate experiment, on the full polling server (about 4,500 lines) rather than the small file above. We inserted {t.planted} type errors on purpose into an agent-written change (a new feature that coding agents had added to the server; we put the bugs inside it), so we knew exactly how many there were to find. Opus (Anthropic's Claude Opus model, working as a coding agent) reviewed a JavaScript copy with the types removed, twice, each time in a fresh session; <code>tsc</code>, the TypeScript compiler, checked the TypeScript version. Both found all {t.planted} errors every time.</p>
     <AgentVsCompiler
       client:visible
       planted={t.planted}
@@ -203,7 +203,7 @@ const s = section("00")
     <div class="pp card">
       <div class="pp-col">
         <p class="eyebrow">Proposition</p>
-        <p class="pp-big"><code>(a: A) =&gt; A</code></p>
+        <p class="pp-big"><code>(a: A, b: B) =&gt; B</code></p>
         <p class="pp-note">The type</p>
       </div>
       <div class="pp-arrow" aria-hidden="true">
@@ -212,7 +212,7 @@ const s = section("00")
       </div>
       <div class="pp-col">
         <p class="eyebrow">Proof</p>
-        <p class="pp-big"><code>return a</code></p>
+        <p class="pp-big"><code>return b</code></p>
         <p class="pp-note">The program</p>
       </div>
     </div>
@@ -251,7 +251,7 @@ const s = section("00")
   </Beat>
 
   <Beat id="strict-settings" title="Settings that make the compiler stricter" kicker="Reference" wide>
-    <p slot="lead">TypeScript 7 turns <code>strict</code> on by default. The rest are off until you ask. Pick a row and switch it on.</p>
+    <p slot="lead">TypeScript 7 turns <code>strict</code> on by default. The rest are off until you ask. Rows tagged <em>tsconfig</em> are compiler settings. Rows tagged <em>lint</em> are rules of a linter, a separate tool that checks code against rules about how it should be written; section 02 introduces it. Pick a row and switch it on.</p>
     <StrictSettings client:visible settings={settings} />
     <p class="caption">Every message is the real one, from tsc 7.0.2 or from the type-aware linter the exercises use. A linter checks code against rules about how it should be written; the "lint" rows are its rules, and section 02 introduces it properly.</p>
   </Beat>

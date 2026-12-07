@@ -14,7 +14,12 @@ console.log(data.user.name.trim())
 {
 // #region unknown-after
 const data: unknown = JSON.parse(text)
-if (typeof data === "string") console.log(data.trim())
+// Narrow one step at a time. A schema (decode.ts above) does this in one line.
+if (
+  typeof data === "object" && data !== null && "user" in data &&
+  typeof data.user === "object" && data.user !== null && "name" in data.user &&
+  typeof data.user.name === "string"
+) console.log(data.user.name.trim())
 // #endregion
 }
 {

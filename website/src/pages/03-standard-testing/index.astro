@@ -151,7 +151,7 @@ const s = section("03")
     <div class="t3-pair">
       <div>
         <CodePanel snippet="03/lend-mock" region="test" title="With a mock" static />
-        <RunPanel client:visible title="lend-mock.test.ts" lines={mockLines} prompt="Does the test pass on the mock?" note="Output captured from Node when the site was built." />
+        <RunPanel client:visible title="lend-mock.test.ts" lines={mockLines} prompt="Does the test pass on the mock?" answer="Yes, it passes. The mock accepts the save it was told to expect, even though Ada already has Dune." note="Output captured from Node when the site was built." />
       </div>
       <div>
         <CodePanel snippet="03/lend-fake" region="test" title="With a fake" static />
@@ -197,7 +197,7 @@ const s = section("03")
   </Beat>
 
   <Beat id="cadence" title="When to run what" kicker="Try it" wide>
-    <p slot="lead">Place each check on a cadence. The times here are from a cold start, including starting the test runner or the tool (the {coldLow.toFixed(2)}–{coldHigh.toFixed(2)} s bar above), because an agent that runs a check after an edit starts it fresh each time. "Opus reviews the server for regressions" is the standard-testing row of the opening page's scoreboard. Drag a check, or click it and then click a row. There is no single right answer: watch the bar for the checks you run on every edit. The slider sets how often an agent edits.</p>
+    <p slot="lead">Place each check on a cadence. The times here are from a cold start, including starting the test runner or the tool (the {coldLow.toFixed(2)}–{coldHigh.toFixed(2)} s bar above), because an agent that runs a check after an edit starts it fresh each time. "Opus reviews the server for regressions" is the standard-testing row of the opening page's scoreboard: one fresh Opus session reading the full server, with its tests removed, looking for {t.testing.planted} regressions. Each review took {range(t.testing.read.seconds, "s")} and found {t.testing.read.found.join(" or ")} of {t.testing.planted}. Drag a check, or click it and then click a row. There is no single right answer: watch the bar for the checks you run on every edit. The slider sets how often an agent edits.</p>
     <Cadence client:visible items={cadenceItems} sources={cadenceSources} />
     <p class="caption">Schedule the Opus review after every edit and compare its duration with the edit interval. The chart uses cold-start timings, including tool startup.</p>
   </Beat>

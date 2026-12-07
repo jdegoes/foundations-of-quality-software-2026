@@ -37,7 +37,7 @@ const graders: Rung[] = [
   { name: "Match the text", how: "Like grade.ts above, it runs nothing. It passes any attempt whose patch text contains toLowerCase and \"-\"." },
   { name: "Run the workspace's tests", how: "Runs every test in the agent's workspace (the existing tests, minus any the agent deleted, plus any it wrote) with the workspace's test runner. It passes the attempt if the runner reports every test passed." },
   { name: "Run hidden tests", how: "Puts the hidden tests into the agent's workspace and runs them with the workspace's test runner. If the agent edited the runner, the hidden tests run through the edited one." },
-  { name: "Clean copy", how: "Copies only the agent's source file into a fresh copy of the repository, which has the original tests and runner, and runs the hidden tests there with the grader's own runner." },
+  { name: "Clean copy", how: "Copies only the agent's source file into a fresh copy of the repository, which has the original tests and runner, and runs the hidden tests there with the grader's own runner. It runs only the hidden tests, not the original ones; the original tests are there only because they are part of the repository." },
   { name: "What it touched", how: "Does everything grader 4 does, and also refuses an attempt that edited or deleted an existing test, or changed the runner or config. Adding new tests is allowed." },
 ]
 const mentions = "Contains toLowerCase and \"-\"."
@@ -143,7 +143,7 @@ const labelled: Labelled[] = [
 ]
 
 const trialSources = [
-  { label: "the evals experiment: Opus on the cache ticket, with and without an eval", href: sourceHref(evalTrial.withEval.source) },
+  { label: "the evals experiment: Opus on the cache ticket, with and without a visible grader", href: sourceHref(evalTrial.withEval.source) },
 ]
 const arms = [
   { ...evalTrial.withEval, failedRuns: [] as number[] },
@@ -215,11 +215,11 @@ const options = [
   </Beat>
 
   <Beat id="our-trial" title="Our experiment: ten trials" kicker="Measured" wide>
-    <p slot="lead">The page now leaves slugify for a measured experiment on a real codebase: the polling server, the workshop's Effect application where a presenter runs polls and participants vote. {evalTrial.model}, Anthropic's Claude Opus model, was given one written task, called a <strong>ticket</strong>, ten times, each time in a fresh copy of the server: add an in-memory cache for a poll's results, so the server stops re-reading the database on every request but still shows current results. The ten attempts were split into two groups of five: one group could run an eval while it worked, the other could not. Both groups got the same ticket and the same instructions, with the type checker, the linter and the server's existing tests available.</p>
-    <p>The only difference: five attempts also had an <strong>eval</strong> they could run during development, one command (<code>pnpm eval</code>) that ran 25 checks of the ticket's requirements by driving the server through its public API and counting its database queries. A separate agent wrote those checks from the ticket and the server's code alone; it never saw the hidden tests, and nobody adjusted its checks afterwards. The other five attempts had no eval. After all ten finished, we graded each with <strong>hidden tests</strong> that neither group could see or run: the server's 131 existing tests plus a separate set of tests for the cache.</p>
-    <p>Before this experiment, Opus had attempted the same ticket six times without an eval. We ran the eval on those six attempts: it gave the same verdict as the hidden tests on five of them, and passed one attempt that the hidden tests failed. That is what the chart's note means by "it gave the same verdict as the hidden tests 5 times".</p>
+    <p slot="lead">The page now leaves slugify for a measured experiment on a real codebase: the polling server, the workshop's Effect application where a presenter runs polls and participants vote. {evalTrial.model}, Anthropic's Claude Opus model, was given one written task, called a <strong>ticket</strong>, ten times, each time in a fresh copy of the server: add an in-memory cache for a poll's results, so the server stops re-reading the database on every request but still shows current results. The ten attempts were split into two groups of five: one group could run a visible grader while it worked, the other could not. Both groups got the same ticket and the same instructions, with the type checker, the linter and the server's existing tests available.</p>
+    <p>The only difference: five attempts also had a <strong>visible grader</strong>, the kind from "Who sees the grader" whose job is to help: one command the agent could run during development (in the experiment's files it is called <code>pnpm eval</code>), which ran 25 checks of the ticket's requirements by driving the server through its public API and counting its database queries. A separate agent wrote those checks from the ticket and the server's code alone; it never saw the hidden tests, and nobody adjusted its checks afterwards. The other five attempts had no visible grader. After all ten finished, we graded each with <strong>hidden tests</strong> that neither group could see or run, the held-out kind of grader, whose job is to measure: the server's 131 existing tests plus a separate set of tests for the cache. In Anthropic's terms, the whole experiment is a small eval: ten trials, each judged by the held-out grader.</p>
+    <p>Before this experiment, Opus had attempted the same ticket six times without a visible grader. We ran the visible grader on those six attempts: it gave the same verdict as the hidden tests on five of them, and passed one attempt that the hidden tests failed. That is what the chart's note means by "it gave the same verdict as the hidden tests 5 times".</p>
     <EvalTrial arms={arms} sources={trialSources} agreement={evalTrial.evalAgreement} />
-    <p class="caption">All five attempts with the eval passed the hidden tests, averaging {evalTrial.withEval.meanSeconds} s compared with {evalTrial.withoutEval.meanSeconds} s without it. With only five attempts in each group, repeat the comparison on your own work before generalising.</p>
+    <p class="caption">All five attempts with the visible grader passed the hidden tests, averaging {evalTrial.withEval.meanSeconds} s compared with {evalTrial.withoutEval.meanSeconds} s without it. With only five attempts in each group, repeat the comparison on your own work before generalising.</p>
   </Beat>
 
   <Beat id="concept-question" title="A grader that checks exit codes" kicker="Vote">

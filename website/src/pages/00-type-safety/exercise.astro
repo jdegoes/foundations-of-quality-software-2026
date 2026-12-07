@@ -8,7 +8,7 @@ import ClosingReport from "../../components/illustrations/ClosingReport.astro"
   <ExerciseScreen
     folder="00-type-safety"
     minutes={section("00").minutes}
-    question="Static types can detect values used in the wrong place, such as a poll ID passed where a token ID belongs. Compare the compiler with reviewing plain JavaScript: which finds the mistakes more reliably, and what does each approach cost?"
+    question="Static types can detect values used in the wrong place, such as a poll ID passed where a presenter-token ID belongs (a presenter token is what lets one device run the session as the presenter). Compare the compiler with reviewing plain JavaScript: which finds the mistakes more reliably, and what does each approach cost?"
     situation="The polling app has closed two polls, imported late paper ballots, and revoked access for a lost phone. `src/main.js` prints a closing report without crashing. Compare that report with the intended behaviour described in the file's comments."
     commands={[
       { cmd: "pnpm start", does: "Prints the closing report." },

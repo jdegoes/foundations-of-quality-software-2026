@@ -166,8 +166,25 @@ function CharacterizationDemo() {
   const [pinned, setPinned] = useState(false)
   const [refactored, setRefactored] = useState(false)
   const fn = refactored ? lateFee : legacyFee
+  const changed = PINNED.filter((d) => legacyFee(d) !== lateFee(d))
   return (
     <div class="gal-demo">
+      <div class="gal-two">
+        <div>
+          <p class="gal-sub">Today: <code>legacyFee</code></p>
+          <pre class="gal-json">{`function legacyFee(daysLate: number): number {
+  return daysLate * 25
+}`}</pre>
+        </div>
+        <div>
+          <p class="gal-sub">The refactor: <code>lateFee</code></p>
+          <pre class="gal-json">{`function lateFee(daysLate: number): number {
+  if (daysLate <= 0) return 0      // the guard
+  const fee = daysLate * 25
+  return Math.min(fee, 500)        // the cap
+}`}</pre>
+        </div>
+      </div>
       <table class="gal-table">
         <thead><tr><th>daysLate</th><th>pinned</th><th>now</th></tr></thead>
         <tbody>
@@ -186,9 +203,14 @@ function CharacterizationDemo() {
       </table>
       <div class="gal-row">
         <button type="button" class="btn" disabled={pinned} onClick={() => setPinned(true)}>Pin today’s behaviour</button>
-        {pinned && !refactored && <PredictButton prompt="The refactor adds a guard and a cap. How many pinned rows change?" label="Refactor" onReveal={() => setRefactored(true)} />}
+        {pinned && !refactored && <PredictButton prompt="The refactor replaces legacyFee with lateFee: no fee for zero or negative days (the guard), and never more than 500 cents (the cap). How many of the four pinned rows change?" label="Refactor" onReveal={() => setRefactored(true)} />}
         {refactored && <button type="button" class="btn btn-quiet" onClick={() => { setRefactored(false); setPinned(false) }}><Icon name="restart" /> Start again</button>}
       </div>
+      {refactored && (
+        <p class="reveal-answer">
+          {changed.length} of {PINNED.length} rows change: {changed.map((d) => `${d} days now costs ${lateFee(d)} instead of ${legacyFee(d)} (${d <= 0 ? "the guard" : "the cap"})`).join("; ")}. The characterization test shows you exactly these changes, so you can decide whether each one was meant.
+        </p>
+      )}
     </div>
   )
 }

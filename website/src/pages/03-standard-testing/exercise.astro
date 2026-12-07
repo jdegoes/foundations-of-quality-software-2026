@@ -18,7 +18,7 @@ import ThreeScreens from "../../components/illustrations/ThreeScreens.astro"
     steps={[
       "Write three tests, one at each level. Watch each one fail, then repair the file in `src/` that it names. There is one bug at each level.",
       "Unit: `test/unit.test.ts` calls `overlay` from `src/overlay.ts`, one pure function, and nothing else. `overlay` computes what a phone shows between the voter's tap and the server's answer: the last results, with this person's vote in them. Ada is not the only voter.",
-      "Integration (narrow: one real service and its real dependencies, nothing above it): `test/integration.test.ts` uses the real `Room` from `src/room.ts`, provided with its layer on the in-memory `Database` (see \"The Effect words you need\" for layers). Do not mock the room.",
+      "Integration (narrow: one real service and its real dependencies, nothing above it): `test/integration.test.ts` uses the real `Room` from `src/room.ts` (the service that stores one session's votes and tells open screens about each change: the Service box in the test-levels diagram), provided with its layer on the in-memory `Database` (see \"The Effect words you need\" for layers). Do not mock the room.",
       "System, in-process: `test/system.test.ts` goes through `makeApp` in `src/app.ts`, sending the same HTTP requests a browser would, with the live stream (the push channel from the test-levels diagram) open before the vote. No server or socket is started. `test/first-vote.test.ts` shows one way to read the stream.",
       "Run `pnpm check`. It also runs your tests against the code you were given, and inserts one more bug of its own into `overlay` to see whether your unit test notices.",
     ]}

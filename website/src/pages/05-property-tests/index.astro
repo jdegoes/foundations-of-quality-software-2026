@@ -97,7 +97,7 @@ const s = section("05")
   </Beat>
 
   <Beat id="find-the-law" title="Find the law" kicker="Try it" wide>
-    <p slot="lead">Pick a function and guess which of its laws hold. Then test each one on 100 generated inputs. Some laws only sound true.</p>
+    <p slot="lead">Pick a function and guess which of its laws hold. Then test all its laws at once, each on 100 generated inputs. Some laws only sound true.</p>
     <p>The inputs are random, but repeatable. The <strong>seed</strong> is the number the random generator starts from: the same seed gives the same 100 inputs every time, and "New seed" draws a different set. The rest of this page, and Effect's checker, use seeds the same way.</p>
     <FindTheLaw client:visible />
     <p class="caption">Look hardest at the laws that fail. Each failure comes back shrunk: the smallest input the shrinker found that still breaks the law. This runs in your browser, with a small generator written for this site.</p>
@@ -170,7 +170,7 @@ const s = section("05")
     <p class="p4-subtext">Effect's checker on the same property, with its own seed and its own shrinker, so its failure differs from the one above. Its report ends with a replay token, which you can pass back as <code>{"{ replay }"}</code>.</p>
     <div class="p4-replay">
       <CodePanel views={[{ snippet: "05/replay", region: "first", label: "replay.ts: first run" }, { snippet: "05/replay", region: "replay", label: "replay.ts: the replay" }]} />
-      <PredictReveal client:visible prompt={'The first run (tab "replay.ts: first run") searches from seed 8. The second run (open the tab "replay.ts: the replay" to see its call) passes back only the replay token the first run printed. What does the second run print, and after how many runs?'} label="Show the output">
+      <PredictReveal client:visible prompt={'The first run (tab "replay.ts: first run") searches from seed 8. The second run (open the tab "replay.ts: the replay" to see its call) passes back only the replay token the first run printed. The first run found its failure on run 26 and shrank it in 3 steps. What does the second run print, and after how many runs?'} label="Show the output">
         <RunPanel client:visible title="replay.ts" lines={replayLines} note="Effect's checker, run with Node when the site was built. Press Run to play it." />
         <p class="caption">The replay prints the same failure, shrunk input <code>[-2, -1]</code>, after 1 run instead of 26. It still reports 3 shrinks, because it repeats the first run's three shrink steps rather than searching for new ones: the token holds the seed (8), the number of the failing run and the path the shrinker took, so the checker goes straight to the failing input and the same small one.</p>
       </PredictReveal>
@@ -182,7 +182,7 @@ const s = section("05")
     <ConceptQuestion
       client:visible
       id="05-prime-filter"
-      question="A property draws integers and keeps only primes over 1,000. What happens when the property runs?"
+      question="A property can filter its inputs: it throws away every generated value that fails a test and asks the generator for another, and the checker counts each thrown-away value. Most integers are not primes over 1,000. A property draws integers and keeps only primes over 1,000. What happens when the property runs?"
       options={[
         { id: "a", html: "It runs the usual 100 times, only slower." },
         { id: "b", html: "It gives up after too many rejected values and reports that, so the test fails." },
@@ -202,7 +202,7 @@ const s = section("05")
   <Beat id="scoreboard" title="Properties compared with Opus review" kicker="Measured" wide>
     <p slot="lead">The page now leaves the teaching examples for a measured experiment on the full polling server, the workshop's application. We inserted {word[t.planted]} bugs on purpose into its code; every one still passes the compiler and the linter. Then three separate Opus sessions (Opus is Anthropic's Claude Opus model) were each asked to review the code and name its bugs, without running anything, and without being told how many bugs there were or what kind. Separately, two property tests ran on the same code. This expands the property-tests row from the opening page's table.</p>
     <Scoreboard trial="properties" />
-    <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three reviews missed the same two bugs. The two property tests found all {word[t.planted]} on every run. A reviewer checks the cases it thinks to check; a property is checked on every input its generator produces, including inputs nobody thought of. We do not describe the bugs here, because the exercise page shows how to rerun this experiment yourself on the same code.</p>
+    <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three reviews missed the same two bugs. The two property tests found all {word[t.planted]} on every run. A reviewer checks the cases it thinks to check; a property is checked on every input its generator produces, including inputs nobody thought of. We do not describe the bugs here, because the exercise page shows how to rerun this experiment yourself on the same code. The command named in the scoreboard, <code>pnpm trial properties --check</code>, is that script: it lives in the workshop folder and rebuilds this experiment on your machine.</p>
   </Beat>
 
   <Beat id="steps" title="Steps as data" kicker="Comes back in 08" wide>

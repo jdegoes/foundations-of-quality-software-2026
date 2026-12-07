@@ -65,7 +65,7 @@ const options = [
   </Beat>
 
   <Beat id="compiles-and-wrong" title="It compiles, and it is wrong" kicker="Try it" wide>
-    <p slot="lead">This checkout example contains four mistakes, and it compiles. The last block of code is what runs: it saves two orders for Ada, A1 (paid) and A2 (refunded), prints an invoice and a receipt, and sends each order a notification.</p>
+    <p slot="lead">This checkout example contains four mistakes, and it compiles. The last block of code is what runs: it saves two orders for Ada, A1 (paid) and A2 (refunded), prints an invoice and a receipt, and sends each order a notification. <code>Effect.runSync(e)</code> runs the Effect <code>e</code> (section 01) right away and returns its result; it does not wait for promises.</p>
     <p>Beside the compiler, we run a type-aware linter. A linter checks code against rules about how it should be written; a type-aware one asks the type checker what each value is, not only what the text says (the next part shows the difference). Here it runs four rules:</p>
     <ul class="cw-rules">
       <li><code>no-misused-promises</code>: an async function may not be passed where nothing waits for its promise, such as to <code>forEach</code>.</li>
@@ -110,7 +110,7 @@ const options = [
   </Beat>
 
   <Beat id="agent-loop" title="Lint inside the agent's loop" kicker="Measured" wide>
-    <p slot="lead">In a separate experiment on the full polling server, we inserted {words(lint.planted)} bugs that lint rules detect into agent-written changes, on purpose, so we knew exactly how many there were to find. {lint.read.who} (Anthropic's Claude Opus model) found all of them in each of its {words(lint.read.found.length)} reviews. The linter also found all of them, taking {range(lint.check.seconds, "s", 1)} per run and using no model tokens. Below, the two ways of putting a check inside an agent's work loop, and what each costs.</p>
+    <p slot="lead">In a separate experiment on the full polling server, we inserted {words(lint.planted)} bugs that lint rules detect into an agent-written change (two new features that coding agents had added to the server, merged together; we put the bugs inside that change), on purpose, so we knew exactly how many there were to find. {lint.read.who} (Anthropic's Claude Opus model) found all of them in each of its {words(lint.read.found.length)} reviews. The linter also found all of them, taking {range(lint.check.seconds, "s", 1)} per run and using no model tokens. Below, the two ways of putting a check inside an agent's work loop, and what each costs.</p>
     <LintLoop />
     <p class="caption">Run lint as a hook after every edit. The agent gets the message while it still has the file open.</p>
   </Beat>

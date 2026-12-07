@@ -28,8 +28,14 @@ export default function FindTheLaw() {
   }
   const run = () => {
     setGuessed(guessed.includes(subject.id) ? guessed : [...guessed, subject.id])
-    setResults({ ...results, [key]: runLaw(subject.id, law.id, seed) })
+    // Every law of this function runs at once, so the reveal answers the whole question.
+    const next = { ...results }
+    for (const l of subject.laws) next[`${subject.id}/${l.id}/${seed}`] = runLaw(subject.id, l.id, seed)
+    setResults(next)
   }
+  const ran = subject.laws.map((l) => ({ law: l, r: results[`${subject.id}/${l.id}/${seed}`] }))
+  const allRan = ran.every((x) => x.r !== undefined)
+  const held = ran.filter((x) => x.r?.ok).length
 
   return (
     <div class="ftl">
@@ -77,12 +83,19 @@ export default function FindTheLaw() {
           </button>
         </p>
         {!result && !guessed.includes(subject.id) ? (
-          <PredictButton key={subject.id} prompt={`Which of the ${subject.name} laws hold for 100 random inputs?`} label="Test it" onReveal={run} />
+          <PredictButton key={subject.id} prompt={`Which of the ${subject.name} laws hold for 100 random inputs?`} label="Test all its laws" onReveal={run} />
         ) : !result ? (
           <button type="button" class="btn btn-primary ftl-test" onClick={run}>
-            <Icon name="play" /> Test it
+            <Icon name="play" /> Test all its laws
           </button>
-        ) : result.ok ? (
+        ) : null}
+        {allRan && (
+          <p class="ftl-summary" aria-live="polite">
+            <strong>{held} of the {ran.length} {subject.name} laws held for all 100 inputs{held > 0 ? `: ${ran.filter((x) => x.r?.ok).map((x) => x.law.words.replace(/\.$/, "")).join("; ")}` : ""}.</strong>{" "}
+            {ran.length - held > 0 ? `${ran.length - held} failed. Each law is marked held or false above; click one to see its details below.` : "Click a law to see its details below."}
+          </p>
+        )}
+        {!result ? null : result.ok ? (
           <p class="ftl-out is-ok" aria-live="polite">
             <Icon name="check" /> Held for all {result.runs} inputs. That is evidence, not proof: try another seed.
           </p>

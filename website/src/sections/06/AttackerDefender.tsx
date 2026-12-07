@@ -20,7 +20,7 @@ const TURNS: ReadonlyArray<Turn> = [
 
 const ROLE = {
   attacker: { name: "Attacker", may: "may add tests", mayNot: "may not edit the source" },
-  defender: { name: "Defender", may: "may edit the source", mayNot: "may not delete or edit tests" },
+  defender: { name: "Repairer", may: "may edit the source", mayNot: "may not delete or edit tests" },
 } as const
 
 export default function AttackerDefender() {

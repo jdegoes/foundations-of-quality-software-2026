@@ -21,8 +21,8 @@ const s = section("01")
     steps={[
       "Make every failure a voter can do something about its own typed error, in the error channel of an Effect. Effect calls these expected errors, kept in `E`. The rest are defects, kept out of `E`.",
       "`Data.TaggedError` defines one. `yield*` it inside `Effect.gen` to fail (see \"The Effect words you need\"). `Effect.catchTags` answers it. (`Schema.TaggedError` is for an error that must be sent between processes, for example as JSON in an HTTP response; these errors stay in one process, so you do not need it.)",
-      "`cast` fails with `ParticipantRemoved`, `PollNotActive` or `InvalidResponse`, and nothing else.",
-      "`reply` is an `Effect.Effect<string>`: no `E`, so it cannot fail. Say so in its type, start by handling only the closed poll, and let the compiler tell you what is left. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
+      "`cast`, the function in `src/vote.ts` that stores one vote, fails with `ParticipantRemoved` (the voter was removed from the session), `PollNotActive` (the poll is not open) or `InvalidResponse` (the answer is not one of the poll's options), and nothing else.",
+      "`reply`, also in `src/vote.ts`, calls `cast` and turns the outcome into the sentence the voter's phone shows. Make it an `Effect.Effect<string>`: no `E`, so it cannot fail. Say so in its type, start by handling only the closed poll, and let the compiler tell you what is left. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
       "A broken database is not on that list, because no voter can repair it. Leave it a defect: an exception thrown inside `Effect.sync` already is one.",
       "The sentences are in `say`, an object in `src/vote.ts`. Then run `pnpm check`.",
     ]}

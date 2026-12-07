@@ -30,8 +30,8 @@ export default function EvalTrial({ arms, sources, agreement }: EvalTrialProps) 
   return (
     <ChartFrame
       kind="measured"
-      title="Opus implementing the results cache, with and without an eval"
-      note={`Five attempts per group: a small sample. Durations were recorded as a range and mean for each group, rather than for individual attempts.${agreement ? ` The eval itself is not perfect: on the ${agreement.of} earlier attempts described above, it gave the same verdict as the hidden tests ${agreement.agreed} times. One mark in the top rows is one attempt: a tick passed the hidden tests, a cross failed them. In the bottom rows, the bar spans the fastest to the slowest attempt in the group, and the dark line marks the group's mean.` : ""}`}
+      title="Opus implementing the results cache, with and without a visible grader"
+      note={`Five attempts per group: a small sample. Durations were recorded as a range and mean for each group, rather than for individual attempts.${agreement ? ` The visible grader itself is not perfect: on the ${agreement.of} earlier attempts described above, it gave the same verdict as the hidden tests ${agreement.agreed} times. One mark in the top rows is one attempt, which is one trial in Anthropic's sense: a tick passed the hidden tests, a cross failed them. In the bottom rows, the bar spans the fastest to the slowest attempt in the group, and the dark line marks the group's mean.` : ""}`}
       sources={sources}
     >
       <div class="et">
@@ -44,9 +44,9 @@ export default function EvalTrial({ arms, sources, agreement }: EvalTrialProps) 
                 {Array.from({ length: arm.runs }, (_, i) => {
                   const failed = arm.failedRuns.includes(i + 1)
                   return (
-                    <li key={i} class={`et-run ${failed ? "is-failed" : "is-clean"}`} title={`Run ${i + 1}: ${failed ? "failed hidden tests" : "passed hidden tests"}`}>
+                    <li key={i} class={`et-run ${failed ? "is-failed" : "is-clean"}`} title={`Attempt ${i + 1}: ${failed ? "failed hidden tests" : "passed hidden tests"}`}>
                       <Icon name={failed ? "cross" : "check"} />
-                      <span class="visually-hidden">Run {i + 1}: {failed ? "failed hidden tests" : "passed hidden tests"}</span>
+                      <span class="visually-hidden">Attempt {i + 1}: {failed ? "failed hidden tests" : "passed hidden tests"}</span>
                     </li>
                   )
                 })}

@@ -101,6 +101,13 @@ function RestateDemo() {
           {ran && <p class={rule.ok ? "got-ok" : "got-bad"}>{rule.ok ? `Held for ${rule.runs} lists.` : `False. Shrunk to ${show(rule.shrunk)}.`}</p>}
         </div>
       </div>
+      {ran && (
+        <p class="gen-answer">
+          {!rule.ok && restated.ok
+            ? "Only the property stated from the rule notices. The one copied from the code repeats the code's own mistake, so it agrees with the bug on every input."
+            : `The property copied from the code ${restated.ok ? "held" : "failed"}; the one stated from the rule ${rule.ok ? "held" : "failed"}.`}
+        </p>
+      )}
       {!ran && <PredictButton prompt="total is wrong. Which of the two properties notices?" label="Run both, seed 11" onReveal={() => setRan(true)} />}
     </div>
   )

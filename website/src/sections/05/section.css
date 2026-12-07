@@ -1016,3 +1016,7 @@
 .stp-code > * {
   min-width: 0;
 }
+
+.ftl-summary {
+  margin: 0 0 var(--space-3);
+}

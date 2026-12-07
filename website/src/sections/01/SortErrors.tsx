@@ -52,6 +52,9 @@ export default function SortErrors({ cards }: { cards: ReadonlyArray<ErrorCard> 
         })}
       </ul>
       {checked && (
+        <p class="reveal-answer">The cards a room is most likely to split on are the ones with no single answer: {cards.filter((c) => c.answer === null).map((c) => c.label).join(", ")}. Each is an expected error for one caller and a defect for another, so the answer depends on who receives it. The other {cards.filter((c) => c.answer !== null).length} have one answer.</p>
+      )}
+      {checked && (
         <p class="sort-after">Keep the "it depends" cards in mind. Later in this section, "File not found" gets its answer, and the same reasoning settles the other two.</p>
       )}
       <div class="code-controls">

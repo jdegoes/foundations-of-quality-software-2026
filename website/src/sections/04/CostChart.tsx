@@ -50,7 +50,7 @@ export default function CostChart({ startup, perMutant, strykerPerLine, anchor, 
           </button>
         </div>
         <div class="slider">
-          <label class="slider-label" for="cost-workers">Workers</label>
+          <label class="slider-label" for="cost-workers">Workers (how many mutants StrykerJS tests at once, about one per CPU core)</label>
           <input id="cost-workers" type="range" min={1} max={16} step={1} value={workers} onInput={(e) => setWorkers(Number(e.currentTarget.value))} />
           <span class="slider-value">{workers}</span>
         </div>

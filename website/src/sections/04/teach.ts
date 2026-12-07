@@ -105,7 +105,7 @@ const TRIAGE: ReadonlyArray<{ match: (m: CapturedMutant) => boolean; answer: Tri
   {
     match: (m) => m.mutator === "ConditionalExpression" && m.replacement === "true",
     answer: "mark",
-    why: "The cache is skipped and the answer worked out again. No input gets a different answer; only the speed changes. Google's tool treats a skipped cache lookup the same way.",
+    why: "The cache is skipped and the answer worked out again. No input gets a different answer; only the speed changes. Google's mutation tool, described just below, also treats a skipped cache lookup as equivalent and does not report it.",
   },
   {
     match: (m) => m.mutator === "CallExpression",

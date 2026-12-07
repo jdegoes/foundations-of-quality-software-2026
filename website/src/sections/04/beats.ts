@@ -24,8 +24,8 @@ export const hardening = {
   hardened: { killed: H.mutants - H.equivalent, caught: H.hardened.caught },
   sources: hardSources,
   answer: `The improved suite caught ${H.hardened.caught} of the ${H.regressions} regressions, ${H.hardened.caught - H.original.caught} more than the original suite's ${H.original.caught}.`,
-  note: `Mutants: ${n(H.mutants)} in all, made by the mutation tool the agent wrote for this server. It skips log and error messages, because a test that pins the wording of a log line checks how the code is written, not what it does (Google's mutation tool, described later on this page, does the same). The improved suite kills every mutant except ${n(H.equivalent)} that the agent judged equivalent. Regressions: the suite was committed, and not changed again, before any regression was run against it, and the agent that improved it never saw the regressions. Opus: one bar is one attempt, made of four separate Opus reviews, each given five of the twenty regressions; the bar is their total.`,
-  opusIntro: `Opus, Anthropic's Claude Opus model, was given the server with the regressions in it and every test removed, and asked to find the regressions by reading the code, without running anything. We repeated this three times. Each attempt was four separate Opus reviews, each covering five of the twenty regressions, so each bar adds up four reviews.`,
+  note: `Mutants: ${n(H.mutants)} in all, made by the mutation tool the agent wrote for this server. It skips log and error messages, because a test that pins the wording of a log line checks how the code is written, not what it does (Google's mutation tool, described later on this page, does the same). The improved suite kills every mutant except ${n(H.equivalent)} that the agent judged equivalent. Regressions: the suite was committed, and not changed again, before any regression was run against it, and the agent that improved it never saw the regressions. Opus: one bar is one set of four separate Opus reviews, each given five of the twenty regressions; the bar is their total. These are the same three sets as the opening page's chart.`,
+  opusIntro: `Opus, Anthropic's Claude Opus model, was given the server with the regressions in it and every test removed, and asked to find the regressions by reading the code, without running anything. We repeated this three times. Each set was four separate Opus reviews, each covering five of the twenty regressions, so each bar adds up four reviews.`,
   mutantTicks: [0, 500, 1000, 1500, 2000, 2500].filter((t) => t <= H.mutants),
   mutantBars: [
     { label: "Original suite", value: H.original.killed, series: "neutral" as const, valueLabel: `${n(H.original.killed)} (${Math.round((100 * H.original.killed) / H.mutants)}%)` },
@@ -35,8 +35,9 @@ export const hardening = {
     { label: "Original suite", value: H.original.caught, series: "neutral" as const, valueLabel: `${H.original.caught}` },
     { label: "Improved suite", value: H.hardened.caught, series: "check" as const, valueLabel: `${H.hardened.caught}` },
   ],
-  opusBars: H.reads.map((r, i) => ({ label: `Opus review, attempt ${i + 1}`, value: r, series: "reader" as const, valueLabel: `${r}` })),
-  caption: `The suite that killed more mutants caught ${H.hardened.caught - H.original.caught} more regressions, on bugs nobody had shown the agent that improved it. Opus, reviewing the code without tests, found ${H.reads.join(", ")} of the ${H.regressions} in its three attempts: fewer than the improved suite each time, and a different number each time.`,
+  cardResult: `The improved suite caught ${H.hardened.caught} of the ${H.regressions} regressions it never saw, against ${H.original.caught} for the original suite, and killed ${Math.round((100 * (H.mutants - H.equivalent)) / H.mutants)}% of all ${n(H.mutants)} mutants, against ${Math.round((100 * H.original.killed) / H.mutants)}%.`,
+  opusBars: H.reads.map((r, i) => ({ label: `Opus, set ${i + 1} of four reviews`, value: r, series: "reader" as const, valueLabel: `${r}` })),
+  caption: `The suite that killed more mutants caught ${H.hardened.caught - H.original.caught} more regressions, on bugs nobody had shown the agent that improved it. Opus, reviewing the code without tests, found ${H.reads.join(", ")} of the ${H.regressions} in its three sets of reviews: fewer than the improved suite each time, and a different number each time.`,
 }
 
 // ---------- Cost and cadence ----------

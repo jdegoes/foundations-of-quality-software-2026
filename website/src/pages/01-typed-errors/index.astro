@@ -106,6 +106,7 @@ const options = [
       <div><dt><code>Effect.sync(() =&gt; …)</code></dt><dd>Runs a plain function. If the function throws, that is a defect, not an expected error, so it stays out of <code>E</code>.</dd></div>
       <div><dt><code>x.pipe(f, g)</code></dt><dd>Applies <code>f</code> to <code>x</code>, then <code>g</code> to the result. Handlers are added this way.</dd></div>
       <div><dt><code>Effect.catchTag("Name", handler)</code></dt><dd>Handles the expected error whose tag is <code>Name</code>, and removes it from <code>E</code>.</dd></div>
+      <div><dt><code>Effect.orDie</code></dt><dd>Turns every expected error left in <code>E</code> into a defect, so <code>E</code> becomes empty.</dd></div>
       <div><dt><code>Effect.gen(function* () {"{ … }"})</code></dt><dd>Runs steps in order. Inside it, <code>yield* x</code> runs the Effect <code>x</code> and gives its result.</dd></div>
     </dl>
   </Beat>
@@ -117,7 +118,7 @@ const options = [
   </Beat>
 
   <Beat id="sort-the-errors" title="Sort the errors" kicker="Try it" wide>
-    <p slot="lead">Choose expected error or defect for each card. If your answer depends on the caller, explain what context you would need before checking the result.</p>
+    <p slot="lead">Choose expected error or defect for each card. Some cards may have no single answer. If your answer depends on the caller, explain what context you would need before checking the result.</p>
     <SortErrors client:visible cards={cards} />
     <p class="caption">Sort every card, then check.</p>
   </Beat>
@@ -135,6 +136,7 @@ const options = [
   </Beat>
 
   <Beat id="concept-question" title="What should loadConfig do?" kicker="Vote">
+    <p slot="lead">A new example, not the config.ts from the start of the section. A server cannot start without its configuration file. Three functions are involved, each knowing something different: <code>readFile</code> knows only that a path does not exist; <code>loadConfig</code> knows that the file is the configuration and that the server needs it; <code>startServer</code> knows only that startup failed. <code>readFile</code> fails with <code>FileNotFound</code> inside <code>loadConfig</code>.</p>
     <ConceptQuestion
       client:visible
       id="01-load-config"

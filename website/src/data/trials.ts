@@ -292,10 +292,10 @@ const RESULTS = "Results"
 /** The evals trial: Opus on the cache ticket, five runs with an eval it could run and five without. */
 export const evalTrial = {
   model: "Opus",
-  withEval: { label: "With an eval", runs: 5, clean: 5, seconds: [131, 240], meanSeconds: 186, tokens: [87_000, 99_000], source: { doc: "research/review-trials.md", section: EVALS, row: "With eval" } satisfies Source },
+  withEval: { label: "With a visible grader", record: "With eval", runs: 5, clean: 5, seconds: [131, 240], meanSeconds: 186, tokens: [87_000, 99_000], source: { doc: "research/review-trials.md", section: EVALS, row: "With eval" } satisfies Source },
   /** The eval agreed with the hidden grader on 5 of the 6 earlier attempts. */
   evalAgreement: { agreed: 5, of: 6, source: { doc: "research/review-trials.md", section: EVALS, row: "Limits" } satisfies Source },
-  withoutEval: { label: "Without an eval", record: "Without eval", runs: 5, clean: 3, failedRuns: [3, 5], seconds: [230, 289], meanSeconds: 260, tokens: [94_000, 114_000], source: { doc: "research/review-trials.md", section: EVALS, row: "Without eval" } satisfies Source },
+  withoutEval: { label: "Without a visible grader", record: "Without eval", runs: 5, clean: 3, failedRuns: [3, 5], seconds: [230, 289], meanSeconds: 260, tokens: [94_000, 114_000], source: { doc: "research/review-trials.md", section: EVALS, row: "Without eval" } satisfies Source },
 } as const
 
 /** Judges reading seven attempts at the cache ticket, against the held-out suite on the same attempts. */
@@ -357,7 +357,7 @@ export const evalSourceLines: ReadonlyArray<{ readonly source: Source; readonly 
     source: arm.source,
     line: `${arm.label}: ${arm.clean} of ${arm.runs} ${evalTrial.model} attempts passed the hidden tests, ${range(arm.seconds, "s")} (mean ${arm.meanSeconds} s), ${thousands(arm.tokens)} tokens per attempt.`,
   })),
-  { source: evalTrial.evalAgreement.source, line: `The eval gave the same verdict as the hidden tests on ${evalTrial.evalAgreement.agreed} of the ${evalTrial.evalAgreement.of} earlier Opus attempts at the same ticket, made without an eval.` },
+  { source: evalTrial.evalAgreement.source, line: `The visible grader (pnpm eval) gave the same verdict as the hidden tests on ${evalTrial.evalAgreement.agreed} of the ${evalTrial.evalAgreement.of} earlier Opus attempts at the same ticket, made without it.` },
   { source: evalJudges.source, line: `Evals: ${evalJudges.attempts} agent attempts at the cache ticket (${evalJudges.real} left as written, ${evalJudges.slips} with one mistake each), judged by ${evalJudges.read.who}. Each review of all ${evalJudges.attempts} took ${range(evalJudges.read.seconds, "s")} and about ${evalJudges.read.tokens / 1000}k tokens; ${evalJudges.check.name} took about ${evalJudges.check.seconds} s and no model tokens.` },
 ]
 
