@@ -711,6 +711,48 @@ button.code-problem:hover,
   color: #8fd8a5;
 }
 
+/* Discuss mode: same shape as a guess, but a solid neutral box with a speech icon, no lock. */
+.predict-discuss .predict-ask {
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--ink-3);
+  background: var(--surface-2);
+}
+
+.predict-discuss .predict-tag {
+  color: var(--ink-2);
+}
+
+.predict-discuss .predict-prompt {
+  color: var(--ink);
+}
+
+.predict-notes-body {
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink-3);
+  border-radius: var(--radius-2);
+  background: var(--surface);
+}
+
+.predict-notes-tag {
+  margin-bottom: var(--space-2);
+  color: var(--ink-3);
+  font-size: var(--step--2);
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.run-controls .predict-discuss .predict-ask {
+  border-color: #3a3c42;
+  border-left-color: #9a9890;
+  background: #24262b;
+}
+
+.run-controls .predict-discuss .predict-tag {
+  color: #bdbbb3;
+}
+
 .predict-content > * + * {
   margin-top: var(--space-4);
 }

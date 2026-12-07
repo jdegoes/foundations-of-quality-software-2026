@@ -13,6 +13,7 @@ const paths = {
   arrow: "M5 12h14M13 6l6 6-6 6",
   bolt: "M13 3L5 14h6l-1 7 8-11h-6z",
   copy: "M9 9h10v10H9zM5 15V5h10",
+  chat: "M4 5h16v11H10l-5 4v-4H4z",
 } as const
 
 export type IconName = keyof typeof paths
