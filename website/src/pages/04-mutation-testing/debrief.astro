@@ -1,0 +1,38 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Debrief from "../../components/Debrief.astro"
+import ChartFrame from "../../components/charts/ChartFrame.tsx"
+import BarChart from "../../components/charts/BarChart.tsx"
+import { exerciseStryker as x, sourceHref } from "../../data/trials.ts"
+import "../../sections/04/section.css"
+
+const sources = [
+  { label: "StrykerJS on the exercise module", href: sourceHref(x.source) },
+  { label: "pnpm check in 04-mutation-testing", href: sourceHref(x.checkSource) },
+]
+---
+<SectionLayout num="04" page="debrief" description="Mutation testing debrief.">
+  <Debrief
+    prompts={[
+      "Before StrykerJS ran, how good did you, or your agent, think the given tests were?",
+      "What did the check find?",
+      "What would have shipped without the check?",
+    ]}
+    question="How far did the score move, and did your tests catch the hidden bugs the first time `pnpm check` ran? Which of your agent's tests would break on a correct refactor?"
+  >
+    <p class="debrief-lead">The same exercise, run by its authors: the tests you were given, and the authors' own answer.</p>
+    <ChartFrame kind="measured" title="The given tests and the authors' answer, on the exercise" sources={sources} note="One machine. The hidden bugs are the check's own; it reports only how many your tests catch.">
+      <p class="m4-chart-sub">Mutation score</p>
+      <BarChart label="Mutation score" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" bars={[
+        { label: "Tests you were given", value: x.handoutScorePct, series: "neutral", valueLabel: `${x.handoutScorePct}%` },
+        { label: "The authors' answer", value: x.perfectScorePct, series: "check", valueLabel: `${x.perfectScorePct}%` },
+      ]} />
+      <p class="m4-chart-sub">Hidden bugs caught, of {x.hidden}</p>
+      <BarChart label={`Hidden bugs caught, of ${x.hidden}`} domain={[0, x.hidden]} ticks={[0, 2, 4, 6]} bars={[
+        { label: "Tests you were given", value: x.handoutCaught, series: "neutral", valueLabel: `${x.handoutCaught}` },
+        { label: "The authors' answer", value: x.perfectCaught, series: "check", valueLabel: `${x.perfectCaught}` },
+      ]} />
+    </ChartFrame>
+    <p class="debrief-note">Both sets of tests cover every line. Only the one that checks what the lines do catches the bugs it was never shown.</p>
+  </Debrief>
+</SectionLayout>

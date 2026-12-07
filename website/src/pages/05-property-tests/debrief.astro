@@ -1,0 +1,15 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Debrief from "../../components/Debrief.astro"
+import Scoreboard from "../../components/Scoreboard.astro"
+import { trials } from "../../data/trials.ts"
+
+const word = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
+const t = trials.properties
+---
+<SectionLayout num="05" page="debrief" description="Property tests debrief.">
+  <Debrief question="What did your shrunk counterexample show that no example of yours did?">
+    <p class="debrief-lead">This is the experiment from the teaching page's "Properties compared with Opus review": {word[t.planted]} bugs inserted on purpose into the full polling server, three separate Opus reviews of the code, and two property tests run on the same code. Every Opus review missed the same two bugs; the property tests found all {word[t.planted]}. Compare that with what your own property found that your examples did not.</p>
+    <Scoreboard trial="properties" />
+  </Debrief>
+</SectionLayout>

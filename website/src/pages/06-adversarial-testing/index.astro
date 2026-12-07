@@ -1,0 +1,178 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Beat from "../../components/Beat.astro"
+import CodePanel from "../../components/CodePanel.astro"
+import PredictReveal from "../../components/PredictReveal.tsx"
+import ConceptQuestion from "../../components/ConceptQuestion.tsx"
+import CurlStory from "../../sections/06/CurlStory.tsx"
+import TriageBill from "../../sections/06/TriageBill.tsx"
+import AttackAnatomy, { type AttackRun } from "../../sections/06/AttackAnatomy.tsx"
+import StringInspector from "../../sections/06/StringInspector.tsx"
+import BugMap, { type Region } from "../../sections/06/BugMap.tsx"
+import Overfit, { type Repairer, type Verdict } from "../../sections/06/Overfit.tsx"
+import AttackerDefender from "../../sections/06/AttackerDefender.tsx"
+import { highlight } from "../../lib/highlight.ts"
+import { inline } from "../../lib/inline.ts"
+import { slice, snippet } from "../../lib/snippets.ts"
+import { agenticPbt, curlBounty } from "../../data/trials.ts"
+import { rungs } from "../../data/ladder.ts"
+import { section, sectionHref } from "../../data/sections.ts"
+import "../../styles/sections/06.css"
+
+const s = section("06")
+const previous = rungs[s.rung - 1]
+
+// The anatomy of an attack: four attacks, run on the original and on one repair by Node at build time.
+const attacks = (snippet("06/attack").run?.stdout ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as AttackRun)
+
+// Overfitting the repair: two repairers, three known attacks, seven held out.
+type Row = { set: "seen" | "held-out"; original: Verdict; patched: Verdict; fixed: Verdict }
+const rows = (snippet("06/overfit").run?.stdout ?? "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Row)
+const repairer = async (id: "patched" | "fixed", name: string): Promise<Repairer> => ({
+  id,
+  name,
+  html: await highlight(slice("06/overfit", id).code),
+  seen: rows.filter((r) => r.set === "seen").map((r) => r[id]),
+  heldOut: rows.filter((r) => r.set === "held-out").map((r) => r[id]),
+})
+const repairers = [await repairer("patched", "Repairer 1 patches each input"), await repairer("fixed", "Repairer 2 implements the rule")]
+
+const regions: Region[] = [
+  {
+    id: "boundaries",
+    name: "Boundaries",
+    what: "0, 1, the limit − 1, the limit, the limit + 1",
+    attacks: [
+      "A subtotal of exactly $50.00, where shipping turns free.",
+      "An order with 0 items, and one with 11, when the limit is 10.",
+      "February 29, and the last second of December 31.",
+    ],
+  },
+  {
+    id: "text",
+    name: "Text",
+    what: "Unicode, case, look-alike letters, direction",
+    attacks: [
+      "`Ω` typed as OHM SIGN and as GREEK CAPITAL LETTER OMEGA, then compared.",
+      "The Turkish `İ`, lowercased: one character becomes two code units.",
+      "`pаypal` with a Cyrillic `а`, registered next to `paypal`.",
+      "A file name with a right-to-left override, which shows as `invoiceexe.pdf`.",
+    ],
+  },
+  {
+    id: "history",
+    name: "State and history",
+    what: "first, last, empty, full, and what happened before",
+    attacks: [
+      "Cancel an order after it has shipped.",
+      "Spend a gift card with no balance left.",
+      "The first order from a new account, before it has an address.",
+      "Edit an order after it was paid for.",
+    ],
+  },
+  {
+    id: "time",
+    name: "Time and concurrency",
+    what: "clocks, retries, two people at once",
+    attacks: [
+      "Two tabs redeem the last coupon at the same moment.",
+      "An order placed at 01:30 on the night the clocks go back.",
+      "A retry that arrives after the first attempt succeeded.",
+    ],
+  },
+].map((r) => ({ ...r, attacks: r.attacks.map((a) => inline(a)) }))
+
+const options = [
+  { id: "a", html: inline("That the original has a bug.") },
+  { id: "b", html: inline("Nothing about a bug. The original already does what the test expects.") },
+  { id: "c", html: inline("That the repair is correct.") },
+  { id: "d", html: inline("That the rule it cites is ambiguous.") },
+]
+---
+<SectionLayout num="06" page="teach" description="Adversarial testing: accept a bug claim only as a test that fails, aim attacks where bugs live, and judge a repair with attacks it has not seen.">
+  <Beat id="recall" title="What did properties catch?" kicker="From last time">
+    <p slot="lead">Thirty seconds, from memory. What did the last check catch, and how did it choose its inputs?</p>
+    <PredictReveal client:visible prompt="Say it to your neighbour first." label="Show what the last technique caught">
+      <div class="recall card">
+        <p class="recall-next">The opening page's "What catches what" ladder lists one technique per rung, and the strip at the top of this page repeats it. Here is the rung for the last section:</p>
+        <p class="eyebrow">{previous?.label}</p>
+        <p class="recall-claim">{previous?.catches}</p>
+        <p class="recall-next">Property-based tests generate inputs automatically. Adversarial testing deliberately selects inputs likely to violate a program's rules, then demonstrates each violation with a failing test.</p>
+      </div>
+    </PredictReveal>
+  </Beat>
+
+  <Beat id="curl" title="curl ended its bug bounty" wide>
+    <p slot="lead">curl paid for security reports for almost seven years. In January 2026 its maintainer, Daniel Stenberg, stopped. Every report was a claim someone on the team had to check.</p>
+    <CurlStory
+      client:visible
+      started={curlBounty.started}
+      ended={curlBounty.ended}
+      confirmedBeforePct={curlBounty.confirmedBeforePct}
+      confirmed2025Pct={curlBounty.confirmed2025Pct}
+      confirmedVulnerabilities={curlBounty.confirmedVulnerabilities}
+      paidUsd={curlBounty.paidUsd}
+      source={{ label: `${curlBounty.source.by}, "${curlBounty.source.title}"`, href: curlBounty.source.url }}
+    />
+    <p class="caption">Predict before you show 2025. Each card in the pile is a report someone had to read, reproduce and answer.</p>
+  </Beat>
+
+  <Beat id="triage-bill" title="What a list of findings costs" kicker="Try it" wide>
+    <p slot="lead">Each reported bug needs investigation, including false alarms. Compare reviewing unsupported claims with checking reports that include a reproducible failing test.</p>
+    <TriageBill client:visible />
+    <div class="tb-note card">
+      <p class="eyebrow">A test is not enough on its own</p>
+      <p>An agent at Anthropic wrote and ran property tests on over {agenticPbt.packages} Python packages and wrote {agenticPbt.reports} bug reports, each after a test of its own failed. Of {agenticPbt.reviewed} checked by hand, {agenticPbt.validPct}% were real bugs, and {agenticPbt.reportablePct}% were worth sending to maintainers.</p>
+      <p class="tb-src">Source: <a href={agenticPbt.source.url}>{agenticPbt.source.title}</a>, {agenticPbt.source.date}; <a href={agenticPbt.paper.url}>the paper</a>.</p>
+    </div>
+    <p class="caption">Move the sliders to your team's numbers. The right-hand total assumes every claim arrives as a test, and still counts the minutes to read each one, because a failing test can be wrong, as the note shows.</p>
+  </Beat>
+
+  <Beat id="anatomy" title="An attack is a test that fails" wide>
+    <p slot="lead">A bug-reproducing test specifies an input and the result required by a documented rule. It must fail on the faulty implementation. Compare four proposed tests of a shop's rules, then run them against the original code and a repair.</p>
+    <CodePanel views={[{ snippet: "06/attack", region: "original", label: "shop.ts" }, { snippet: "06/attack", region: "repair", label: "The repair" }]} />
+    <AttackAnatomy client:visible attacks={attacks} after={'Look at where D landed. Its author read "or more" as "more than", so the test passed on the bug and fails on the fix.'} />
+    <p class="caption">Output captured from Node when this site was built.</p>
+  </Beat>
+
+  <Beat id="string-inspector" title="How long is a string?" kicker="Try it" wide>
+    <p slot="lead">A string's length depends on what you count: UTF-8 bytes, UTF-16 code units, Unicode code points, or grapheme clusters. JavaScript's <code>.length</code> counts UTF-16 code units. Predict its result for an example, then compare the four measurements.</p>
+    <StringInspector client:visible />
+    <p class="caption">Try the look-alike letter, the flag and the zero-width space first. Then type your own. Each row is one code point, with its Unicode name.</p>
+  </Beat>
+
+  <Beat id="where-bugs-hide" title="Where bugs hide" wide>
+    <p slot="lead">Generators explore the inputs their distributions favour. Deliberate test design can also target boundaries, unusual representations, and combinations where the program makes a decision.</p>
+    <BugMap client:visible regions={regions} />
+    <p class="caption">Pick a region. For your own code, name one attack in each region before you write any.</p>
+  </Beat>
+
+  <Beat id="overfitting" title="Two repairs, both green" wide>
+    <p slot="lead">The shop accepts quantities written as digits representing a whole number from 1 to 10. Three tests fail on the original implementation. Compare two repairs that pass those tests, then evaluate them on seven more attacks. Those seven are <strong>held out</strong>: written in advance and kept from both repairers until the end, so neither repair could be fitted to them.</p>
+    <CodePanel snippet="06/overfit" region="original" title="quantity.ts, as it was" />
+    <Overfit client:visible repairers={repairers} />
+    <p class="caption">Additional tests help distinguish an implementation of the rule from a fix for just the demonstrated inputs. The displayed output was captured from Node at build time.</p>
+  </Beat>
+
+  <Beat id="attacker-defender" title="Give the two jobs to two agents" wide>
+    <p slot="lead">One agent attacks and one repairs, in separate sessions. Neither can undo the other's work, and neither sees the held-out attacks.</p>
+    <AttackerDefender client:visible />
+    <p class="caption">Step through the turns. If one agent could both write the tests and change the code, it could make every test pass by weakening the tests.</p>
+  </Beat>
+
+  <Beat id="concept-question" title="An attack that passes" kicker="Vote">
+    <ConceptQuestion
+      client:visible
+      id="06-passing-attack"
+      question="You write an attack and it passes on the original code. What has it proved?"
+      options={options}
+      answer="b"
+      why="B. A test demonstrates a bug only if it fails on the original implementation for a reason supported by the specification. A test that passes on the original can still be a good regression test, but it shows no fault. C is tempting because the test is green, but it ran on the original, so it says nothing about any repair."
+    />
+  </Beat>
+
+  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+    <p slot="lead">The exercise accepts words for an audience word cloud, but one displayed bubble is blank. Test the documented input rules, reproduce each bug with a failing test, then repair the implementation.</p>
+    <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
+  </Beat>
+</SectionLayout>

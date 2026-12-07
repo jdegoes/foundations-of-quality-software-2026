@@ -1,0 +1,52 @@
+---
+import { url } from "../../lib/url.ts"
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import ExerciseScreen from "../../components/ExerciseScreen.astro"
+import FivePhones from "../../components/illustrations/FivePhones.astro"
+import { section } from "../../data/sections.ts"
+import "../../styles/sections/01.css"
+
+const s = section("01")
+---
+<SectionLayout num="01" page="exercise" description="Typed errors exercise: five voters, and one catch for all of them.">
+  <ExerciseScreen
+    folder="01-typed-errors"
+    minutes={s.minutes}
+    question="An Effect's error type lists its expected failures. Can the compiler detect unhandled failures or mismatched handlers more reliably than you or an AI agent reviewing the code?"
+    situation="Five people try to vote, and the app displays a response on each phone. `src/vote.ts` type-checks, but its shared error handler does not distinguish the reasons for failure. Compare each response with the operation that produced it: which failures can a voter address, and which require an engineer?"
+    commands={[
+      { cmd: "pnpm start", does: "Shows what each voter's phone says." },
+      { cmd: "pnpm check", does: "Checks the exercise requirements." },
+    ]}
+    steps={[
+      "Make every failure a voter can do something about its own typed error, in the error channel of an Effect. Effect calls these expected errors, kept in `E`. The rest are defects, kept out of `E`.",
+      "`Data.TaggedError` defines one. `yield*` it inside `Effect.gen` to fail (see \"The Effect words you need\"). `Effect.catchTags` answers it. (`Schema.TaggedError` is for an error that must be sent between processes, for example as JSON in an HTTP response; these errors stay in one process, so you do not need it.)",
+      "`cast` fails with `ParticipantRemoved`, `PollNotActive` or `InvalidResponse`, and nothing else.",
+      "`reply` is an `Effect.Effect<string>`: no `E`, so it cannot fail. Say so in its type, start by handling only the closed poll, and let the compiler tell you what is left. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
+      "A broken database is not on that list, because no voter can repair it. Leave it a defect: an exception thrown inside `Effect.sync` already is one.",
+      "The sentences are in `say`, an object in `src/vote.ts`. Then run `pnpm check`.",
+    ]}
+    gates={[
+      { name: "The error channel names every failure, and `reply` answers them all", detail: "`tsc` accepts `src/` and `check/types.ts`: `cast` fails with exactly the three errors, and `reply` cannot fail." },
+      { name: "Every voter reads the right sentence", detail: "The tests in `check/replies.test.ts` pass." },
+    ]}
+    testYourself={[
+      "Ask an agent to review `src/vote.ts` before you change it. Afterwards, compare what it said with what the compiler tells you.",
+      "This file is small, so a careful reader may well catch everything in it. That is a fair result. `pnpm trial errors`, run from `workshop/`, asks the same question at the size of a real server: it copies the full polling server (about 4,500 lines) into your system's temporary folder, with error-handling bugs inserted on purpose, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial errors --check`, which runs `tsc` on the same bugs in seconds, and compare.",
+    ]}
+  >
+    <FivePhones slot="scene" />
+    <div slot="side" class="card ex-words">
+      <h3>The Effect words you need</h3>
+      <ul>
+        <li><code>Data.TaggedError</code>: an error class with a <code>_tag</code>.</li>
+        <li><code>Effect.Effect&lt;A, E&gt;</code>: succeeds with <code>A</code> or fails with <code>E</code>.</li>
+        <li><code>Effect.gen(function* () {"{ … }"})</code>: runs steps in order. Inside it, <code>yield*</code> runs an effect and gives its result, and <code>yield* new PollNotActive()</code> fails with that error.</li>
+        <li><code>Effect.fail</code>, or <code>yield*</code> an error inside <code>Effect.gen</code>: an expected failure, in <code>E</code>.</li>
+        <li><code>Effect.catchTags</code>: answers failures by tag and removes them from <code>E</code>.</li>
+        <li><code>Effect.sync</code>: a throw inside it is a defect.</li>
+      </ul>
+      <p><a href={url("/01-typed-errors/#vocabulary")}>Examples earlier in this section</a></p>
+    </div>
+  </ExerciseScreen>
+</SectionLayout>

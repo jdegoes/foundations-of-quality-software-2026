@@ -1,0 +1,63 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import ExerciseScreen from "../../components/ExerciseScreen.astro"
+import { section } from "../../data/sections.ts"
+import ThreeScreens from "../../components/illustrations/ThreeScreens.astro"
+---
+<SectionLayout num="03" page="exercise" description="Standard testing exercise: one test at each level, each seen to fail, then the fix.">
+  <ExerciseScreen
+    folder="03-standard-testing"
+    minutes={section("03").minutes}
+    question="Tests check behaviour that types and lint do not establish. Compare a test suite with an AI review on the same code: which mistakes does each detect, how long does it take, and how does the suite's quality affect the result?"
+    situation="Ada votes for Pasta, then changes her vote while a slide showing live results is open on the big screen. Run `pnpm start` and compare her phone, the results page (what the server answers when asked for the results), and the slide: each should account for one voter. The existing tests pass, but they exercise only the first vote. Type checking and lint also pass."
+    commands={[
+      { cmd: "pnpm start", does: "Ada votes twice. Prints what each screen claims." },
+      { cmd: "pnpm test", does: "The tests you were given. Green." },
+      { cmd: "pnpm check", does: "Checks the exercise requirements." },
+    ]}
+    steps={[
+      "Write three tests, one at each level. Watch each one fail, then repair the file in `src/` that it names. There is one bug at each level.",
+      "Unit: `test/unit.test.ts` calls `overlay` from `src/overlay.ts`, one pure function, and nothing else. `overlay` computes what a phone shows between the voter's tap and the server's answer: the last results, with this person's vote in them. Ada is not the only voter.",
+      "Integration (narrow: one real service and its real dependencies, nothing above it): `test/integration.test.ts` uses the real `Room` from `src/room.ts`, provided with its layer on the in-memory `Database` (see \"The Effect words you need\" for layers). Do not mock the room.",
+      "System, in-process: `test/system.test.ts` goes through `makeApp` in `src/app.ts`, sending the same HTTP requests a browser would, with the live stream (the push channel from the test-levels diagram) open before the vote. No server or socket is started. `test/first-vote.test.ts` shows one way to read the stream.",
+      "Run `pnpm check`. It also runs your tests against the code you were given, and inserts one more bug of its own into `overlay` to see whether your unit test notices.",
+    ]}
+    rules={[
+      "Each test imports the file it names. Only the system test goes through the whole app.",
+      "A test that passes on the code you were given cannot detect the bug you are fixing.",
+      "`effect-4.md`, in `workshop/`, lists the Effect 4 names the exercises use, including layers.",
+    ]}
+    gates={[
+      { name: "`tsc` (strict)", detail: "The types check." },
+      { name: "Lint", detail: "The type-aware linter is clean." },
+      { name: "The first vote still works", detail: "`test/first-vote.test.ts`, the test `pnpm test` runs, still passes." },
+      { name: "Unit tests pass", detail: "`test/unit.test.ts` exists, imports `src/overlay.ts`, does not go through the app, and passes." },
+      { name: "Unit tests fail on the original", detail: "They go red on the `src/overlay.ts` you were given." },
+      { name: "Integration tests pass", detail: "`test/integration.test.ts` imports `src/room.ts`, does not go through the app, and passes." },
+      { name: "Integration tests fail on the original", detail: "They go red on the `src/room.ts` you were given." },
+      { name: "System tests pass", detail: "`test/system.test.ts` imports `src/app.ts` and passes." },
+      { name: "System tests fail on the original", detail: "They go red on the `src/app.ts` you were given." },
+      { name: "Your unit test notices an inserted bug", detail: "The check wraps your own `overlay`, breaks it, and expects `test/unit.test.ts` to go red." },
+    ]}
+    leaveAlone={[{ path: "check/", why: "It holds the check's copy of the code you were given and the bug it inserts. Reading it tells you what the check looks for." }]}
+    testYourself={[
+      "Before you write your tests, ask an agent to find the bugs by reading. Afterwards, think about which approach you would trust on the next change, and the hundredth.",
+      "`pnpm trial testing`, from `workshop/`, copies the full polling server (about 4,500 lines) into your system's temporary folder, with regressions inserted on purpose (changes that break behaviour that used to work) and its tests set aside, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial testing --check`, which runs the server's test suite on the same regressions in seconds, and compare.",
+    ]}
+  >
+    <ThreeScreens slot="scene" />
+    <div slot="side" class="card ex-words">
+      <h3>The Effect words you need</h3>
+      <ul>
+        <li>A <strong>layer</strong> builds a service, such as a database connection or a room, from the services it needs.</li>
+        <li><code>Layer.provide(other)</code>: feeds one layer into another, so the first gets the service the second builds.</li>
+        <li><code>Effect.provide(layer)</code>: gives a program the services it needs. Then run it with <code>Effect.runPromise</code>.</li>
+      </ul>
+      <pre class="ex-snippet"><code>{`const live = Mailer.layer.pipe(Layer.provide(Smtp.memory))
+const sent = await Effect.runPromise(
+  program.pipe(Effect.provide(live))
+)`}</code></pre>
+      <p>The example uses a mailer, not the exercise's services. <code>workshop/effect-4.md</code> lists every Effect 4 name the exercises use.</p>
+    </div>
+  </ExerciseScreen>
+</SectionLayout>

@@ -1,0 +1,11 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Debrief from "../../components/Debrief.astro"
+import Scoreboard from "../../components/Scoreboard.astro"
+---
+<SectionLayout num="00" page="debrief" description="Type safety debrief.">
+  <Debrief question="Did your agent find the mix-ups by reading, and how long did it take?">
+    <p class="debrief-lead">For comparison, a separate experiment inserted eight type errors on purpose into the full polling server. Here are the AI-review and compiler results:</p>
+    <Scoreboard trial="types" />
+  </Debrief>
+</SectionLayout>

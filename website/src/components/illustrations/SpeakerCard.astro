@@ -1,0 +1,35 @@
+---
+// Section 04's scene: the speaker's feedback card twice, hidden until enough people answer, then
+// shown with its headline. The headlines follow the format the module's rules state; no bug is drawn.
+---
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="Two example cards. While hidden: 3 more responses needed. Once shown: NPS +40 from 10 responses (average 8.2)">
+  <!-- hidden card -->
+  <rect x="14" y="40" width="154" height="140" rx="10" class="illo-paper" />
+  <rect x="34" y="62" width="70" height="10" rx="3" class="illo-thin" />
+  <rect x="66" y="104" width="50" height="36" rx="7" class="illo-line" />
+  <path d="M77 104v-8a14 14 0 0 1 28 0v8" class="illo-line" />
+  <text x="91" y="164" text-anchor="middle" class="sc-text">3 more responses needed</text>
+  <text x="91" y="28" text-anchor="middle" class="sc-cap">Example: while hidden</text>
+  <!-- shown card -->
+  <rect x="192" y="40" width="154" height="140" rx="10" class="illo-paper" />
+  <rect x="212" y="62" width="70" height="10" rx="3" class="illo-thin" />
+  <path d="M220 136v-18M236 136v-30M252 136v-44M268 136v-36M284 136v-22M300 136v-50M316 136v-40" class="illo-bar" />
+  <path d="M212 140h116" class="illo-thin" />
+  <text x="269" y="160" text-anchor="middle" class="sc-text">NPS +40 from 10 responses</text>
+  <text x="269" y="173" text-anchor="middle" class="sc-text">(average 8.2)</text>
+  <text x="269" y="28" text-anchor="middle" class="sc-cap">Example: once shown</text>
+</svg>
+<style>
+  .sc-cap {
+    fill: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .sc-text {
+    fill: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+  }
+</style>

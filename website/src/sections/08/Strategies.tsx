@@ -1,0 +1,74 @@
+// Four ways to make the seat server safe, and what each costs. The timings come from a small
+// simulation of the four handlers shown (strategies.ts), with made-up trip times, so the chart is
+// illustrative. The line counts are counted from the real snippets.
+import { useState } from "preact/hooks"
+import BarChart from "../../components/charts/BarChart.tsx"
+import ChartFrame from "../../components/charts/ChartFrame.tsx"
+import { simulate, type StrategyId, type Workload } from "./strategies.ts"
+
+export interface StrategyCard {
+  readonly id: StrategyId
+  readonly title: string
+  readonly cost: string
+  readonly html: string
+  readonly lines: number
+}
+
+const SEATS = [1, 2, 5, 20, 100] as const
+const BASE: Omit<Workload, "seats"> = { requests: 200, gap: 5, trip: 20, seed: 7 }
+
+const ms = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)} s` : `${Math.round(n)} ms`)
+
+export default function Strategies({ cards }: { cards: ReadonlyArray<StrategyCard> }) {
+  const [index, setIndex] = useState(3)
+  const [open, setOpen] = useState<StrategyId | null>(null)
+  const seats = SEATS[index] ?? 20
+  const results = cards.map((c) => ({ card: c, out: simulate(c.id, { ...BASE, seats }) }))
+
+  return (
+    <div class="st">
+      <label class="slider">
+        <span class="slider-label">Seats the requests spread over</span>
+        <input type="range" min={0} max={SEATS.length - 1} value={index} onInput={(e) => setIndex(Number(e.currentTarget.value))} />
+        <output class="slider-value">{seats}</output>
+      </label>
+      <p class="st-hint">{seats === 1 ? "Every request wants the same seat." : seats >= 100 ? "Requests rarely meet." : `Fewer seats, more requests that collide.`}</p>
+
+      <ChartFrame
+        kind="illustrative"
+        title="Average wait for a reply"
+        note={`Simulated: ${BASE.requests} requests, one every ${BASE.gap} ms, each database trip ${BASE.trip} ms, seats picked at random from a fixed seed. Computed in this browser from the four handlers below. Real numbers depend on your database and load.`}
+      >
+        <BarChart
+          label="Average wait in milliseconds"
+          log
+          domain={[10, 10000]}
+          ticks={[10, 100, 1000, 10000]}
+          unit=" ms"
+          bars={results.map(({ card, out }) => ({ label: card.title, value: out.meanWait, series: "neutral" as const, valueLabel: ms(out.meanWait) }))}
+        />
+      </ChartFrame>
+
+      <div class="st-cards">
+        {results.map(({ card, out }) => (
+          <div key={card.id} class="st-card card">
+            <h3>{card.title}</h3>
+            <dl>
+              <div><dt>Last reply</dt><dd>{ms(out.lastReply)}</dd></div>
+              <div><dt>Database trips</dt><dd>{out.trips.toLocaleString("en-US")}</dd></div>
+              <div><dt>Discarded database trips</dt><dd class={out.wasted > 0 ? "is-warn" : ""}>{out.wasted.toLocaleString("en-US")}</dd></div>
+              <div><dt>Lines of code</dt><dd>{card.lines}</dd></div>
+            </dl>
+            <p class="st-cost">{card.cost}</p>
+            <button type="button" class="btn btn-quiet" aria-expanded={open === card.id} onClick={() => setOpen(open === card.id ? null : card.id)}>
+              {open === card.id ? "Hide the code" : "Show the code"}
+            </button>
+          </div>
+        ))}
+      </div>
+      {open && (
+        <div class="st-code code card" dangerouslySetInnerHTML={{ __html: cards.find((c) => c.id === open)?.html ?? "" }} />
+      )}
+    </div>
+  )
+}

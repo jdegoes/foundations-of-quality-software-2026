@@ -1,0 +1,189 @@
+// The determinism dial. The checkout program (src/snippets/09/checkout.ts) really runs here, twice.
+// Run 1 records every edge onto a tape. Run 2 reads from the tape the edges switched on, and from
+// the live browser the rest: the real clock, Math.random, crypto.randomUUID and real timers. The
+// network reply is a stand-in that waits a random time (the page makes no requests), and run 2's
+// environment is a second, made-up machine with another time zone and locale.
+import { useEffect, useRef, useState } from "preact/hooks"
+import { Icon } from "../../components/Icon.tsx"
+import { PredictButton } from "../../components/PredictReveal.tsx"
+import { emptyTape, recording, replaying, type Edges, type Tape } from "../../snippets/09/edges.ts"
+import { checkout, type Line } from "../../snippets/09/checkout.ts"
+
+type Edge = keyof Tape
+const EDGES: ReadonlyArray<{ readonly id: Edge; readonly label: string }> = [
+  { id: "now", label: "Clock" },
+  { id: "random", label: "Random numbers" },
+  { id: "id", label: "Generated ids" },
+  { id: "arrivals", label: "Arrival order" },
+  { id: "rate", label: "Network replies (the exchange rate)" },
+  { id: "env", label: "Environment (time zone and locale)" },
+]
+
+const MACHINES: ReadonlyArray<Readonly<Record<string, string>>> = [
+  { TZ: "Europe/Berlin", LANG: "de-DE" },
+  { TZ: "America/New_York", LANG: "en-US" },
+]
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+function live(machine: Readonly<Record<string, string>>): Edges {
+  return {
+    now: () => Date.now(),
+    random: () => Math.random(),
+    id: () => crypto.randomUUID(),
+    arrivals: async (names) => {
+      const order: Array<string> = []
+      await Promise.all(names.map(async (n) => {
+        await wait(Math.random() * 15)
+        order.push(n)
+      }))
+      return order
+    },
+    // A stand-in for a call to an exchange-rate service (dollars to euros): a random delay and a rate that moves.
+    rate: async () => {
+      await wait(4 + Math.random() * 16)
+      return 0.92 + Math.round((Math.random() - 0.5) * 60) / 10000
+    },
+    env: (name) => machine[name] ?? "",
+  }
+}
+
+/** Run 2's edges: from the tape where switched on, live everywhere else. */
+function mixed(tape: Tape, on: ReadonlySet<Edge>): Edges {
+  const fromTape = replaying(tape)
+  const fresh = live(MACHINES[1] ?? {})
+  return {
+    now: on.has("now") ? fromTape.now : fresh.now,
+    random: on.has("random") ? fromTape.random : fresh.random,
+    id: on.has("id") ? fromTape.id : fresh.id,
+    arrivals: on.has("arrivals") ? fromTape.arrivals : fresh.arrivals,
+    rate: on.has("rate") ? fromTape.rate : fresh.rate,
+    env: on.has("env") ? fromTape.env : fresh.env,
+  }
+}
+
+const COLUMNS: ReadonlyArray<{ readonly key: keyof Line; readonly label: string }> = [
+  { key: "who", label: "Shopper" },
+  { key: "at", label: "Time" },
+  { key: "order", label: "Order" },
+  { key: "shipping", label: "Shipping" },
+  { key: "total", label: "Total" },
+]
+
+function RunTable({ title, lines, against }: { title: string; lines: ReadonlyArray<Line> | null; against?: ReadonlyArray<Line> | null }) {
+  return (
+    <div class="dd-run card">
+      <p class="eyebrow">{title}</p>
+      <table>
+        <thead><tr>{COLUMNS.map((c) => <th key={c.key} scope="col">{c.label}</th>)}</tr></thead>
+        <tbody>
+          {lines === null ? (
+            <tr><td colSpan={COLUMNS.length} class="dd-empty">Not run yet</td></tr>
+          ) : (
+            lines.map((line, i) => (
+              <tr key={i}>
+                {COLUMNS.map((c) => {
+                  const other = against?.[i]?.[c.key]
+                  const differs = against != null && other !== line[c.key]
+                  return (
+                    <td key={c.key} class={differs ? "is-diff" : ""}>
+                      {differs && <span class="dd-ne" aria-label="differs">≠</span>}
+                      {line[c.key]}
+                    </td>
+                  )
+                })}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export default function DeterminismDial() {
+  const [first, setFirst] = useState<ReadonlyArray<Line> | null>(null)
+  const [second, setSecond] = useState<ReadonlyArray<Line> | null>(null)
+  const [on, setOn] = useState<ReadonlySet<Edge>>(new Set())
+  const [named, setNamed] = useState(false)
+  const tape = useRef<Tape | null>(null)
+  const runId = useRef(0)
+
+  const runSecond = async (switches: ReadonlySet<Edge>) => {
+    const recorded = tape.current
+    if (!recorded) return
+    const id = ++runId.current
+    const lines = await checkout(mixed(recorded, switches))
+    if (id === runId.current) setSecond(lines)
+  }
+
+  const runBoth = async () => {
+    const fresh = emptyTape()
+    tape.current = fresh
+    setSecond(null)
+    setFirst(await checkout(recording(live(MACHINES[0] ?? {}), fresh)))
+    await runSecond(on)
+  }
+
+  useEffect(() => {
+    if (tape.current) void runSecond(on)
+    // runSecond reads the latest tape from a ref.
+  }, [on])
+
+  const toggle = (edge: Edge) =>
+    setOn((current) => {
+      const next = new Set(current)
+      if (next.has(edge)) next.delete(edge)
+      else next.add(edge)
+      return next
+    })
+
+  const diffs = first && second
+    ? second.reduce((n, line, i) => n + COLUMNS.filter((c) => first[i]?.[c.key] !== line[c.key]).length, 0)
+    : 0
+
+  return (
+    <div class="dd">
+      <p class="dd-note">An <em>edge</em> is any place the program reads something from outside its own code, such as the clock. Run 1 writes down every value it reads at an edge. Run 2 can be told to reuse those recorded values instead of reading fresh ones; until you switch an edge on below, it reuses none of them.</p>
+      <div class="dd-runs">
+        <RunTable title="Run 1: writes down every edge's value" lines={first} />
+        <RunTable title="Run 2: reuses the values of the edges switched on (none at first)" lines={second} against={first} />
+      </div>
+
+      {first && second && (
+        <p class={`dd-verdict ${diffs === 0 ? "is-same" : "is-diff"}`} aria-live="polite">
+          <Icon name={diffs === 0 ? "check" : "cross"} />
+          {diffs === 0 ? "The two runs match exactly." : `${diffs} ${diffs === 1 ? "cell differs" : "cells differ"}.`}
+        </p>
+      )}
+
+      <div class="code-controls">
+        {!first ? (
+          <PredictButton key="run" prompt="Same code, the same three shoppers. Will the two runs print the same thing?" label="Run it twice" onReveal={() => void runBoth()} />
+        ) : !named ? (
+          <PredictButton key="name" prompt="Name every reason the two runs differ before you see the switches." label="Show the switches" onReveal={() => setNamed(true)} />
+        ) : (
+          <button type="button" class="btn btn-quiet" onClick={() => void runBoth()}>
+            <Icon name="restart" />
+            Run both again
+          </button>
+        )}
+      </div>
+
+      {named && (
+        <div class="dd-switches card" role="group" aria-label="Edges to record and replay">
+          <p class="eyebrow">Record and replay</p>
+          <p class="dd-note">The clock, random numbers, ids and timers are your browser's own. The exchange rate comes from a stand-in, because this page makes no network requests, and run 2 pretends to be a laptop set to New York.</p>
+          <div class="dd-grid">
+            {EDGES.map((e) => (
+              <button key={e.id} type="button" role="switch" aria-checked={on.has(e.id)} class={`dd-switch ${on.has(e.id) ? "is-on" : ""}`} onClick={() => toggle(e.id)}>
+                <span class="dd-knob" aria-hidden="true" />
+                {e.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

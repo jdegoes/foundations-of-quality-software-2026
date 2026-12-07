@@ -1,0 +1,268 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Beat from "../../components/Beat.astro"
+import CodePanel from "../../components/CodePanel.astro"
+import RunPanel from "../../components/RunPanel.tsx"
+import ConceptQuestion from "../../components/ConceptQuestion.tsx"
+import BeTheCompiler from "../../sections/00/BeTheCompiler.tsx"
+import AgentVsCompiler from "../../sections/00/AgentVsCompiler.tsx"
+import SignatureDeck, { type SignatureCard } from "../../sections/00/SignatureDeck.tsx"
+import ForgedProofs, { type Hatch } from "../../sections/00/ForgedProofs.tsx"
+import PrecisionLadder, { type PrecisionStep } from "../../sections/00/PrecisionLadder.tsx"
+import StrictSettings, { type Setting } from "../../sections/00/StrictSettings.tsx"
+import FavorAvoid, { type Habit } from "../../sections/00/FavorAvoid.tsx"
+import TypesErased from "../../sections/00/TypesErased.astro"
+import { highlight } from "../../lib/highlight.ts"
+import { inline } from "../../lib/inline.ts"
+import { slice, snippet, variant } from "../../lib/snippets.ts"
+import { siteMeasurements, sourceHref, trials } from "../../data/trials.ts"
+import { section, sectionHref } from "../../data/sections.ts"
+
+// 1. Be the compiler
+const btc = snippet("00/be-the-compiler")
+const btcDiagnostics = variant("00/be-the-compiler").diagnostics
+const btcHtml = await highlight(btc.code, { diagnostics: btcDiagnostics, marks: btc.marks })
+
+// 2. Agent versus compiler
+const t = trials.types
+
+// 3. Propositions and proofs
+const region = (name: string) => slice("00/signatures", name)
+const code = async (name: string) => highlight(region(name).code)
+const signatureOf = async (name: string) => highlight(region(name).code.split("\n")[0]!.replace(/ \{$/, ""))
+const attempt = async (name: string) => {
+  const s = region(name)
+  const d = s.variants["default"]?.diagnostics ?? []
+  return { html: await highlight(s.code, { diagnostics: d }), error: d[0]?.message.split("\n")[0] ?? "", code: d[0]?.code ?? "" }
+}
+const cards: SignatureCard[] = [
+  { id: "identity", signature: await signatureOf("identity"), proof: await code("identity"), why: "Yes. The function must return the input value: its generic type provides no other source of an A." },
+  { id: "first", signature: await signatureOf("first"), proof: await code("first"), why: "Yes. The A argument supplies the result. The function has no operation that converts the B argument into an A." },
+  {
+    id: "head",
+    signature: await signatureOf("head-try"),
+    attempt: await attempt("head-try"),
+    why: "No. The list may be empty, and then there is no A to return. With noUncheckedIndexedAccess on, tsc says so.",
+    cheats: [
+      { label: "throw", html: await code("head-throw") },
+      { label: "as", html: await code("head-as") },
+      { label: "any", html: await code("head-any") },
+    ],
+  },
+  {
+    id: "coerce",
+    signature: await signatureOf("coerce-try"),
+    attempt: await attempt("coerce-try"),
+    why: "No. The caller chooses B. The body has an A and no way to make whatever B the caller picked.",
+    cheats: [
+      { label: "throw", html: await code("coerce-throw") },
+      { label: "as", html: await code("coerce-as") },
+      { label: "any", html: await code("coerce-any") },
+      { label: "loop", html: await code("coerce-loop") },
+    ],
+  },
+]
+
+// 4. Escape hatches
+const hatchSpecs = [
+  ["bang", "!"],
+  ["as", "as"],
+  ["any", "any"],
+  ["ignore", "@ts-ignore"],
+] as const
+const hatches: Hatch[] = []
+for (const [id, label] of hatchSpecs) {
+  const key = `00/hatch-${id}`
+  const s = slice(key, "fn")
+  const run = snippet(key).run
+  hatches.push({ id, label, html: await highlight(s.code, { marks: s.marks }), diagnostics: variant(key).diagnostics.length, stdout: run?.stdout ?? "", error: run?.error ?? null })
+}
+
+// 5. Precision ladder
+const stepLabels = ["A string", "A union of literals", "A union that carries its data", "Branded ids"]
+const steps: PrecisionStep[] = []
+for (const [i, label] of stepLabels.entries()) {
+  const key = `00/precision-${i + 1}`
+  const s = snippet(key)
+  const d = variant(key).diagnostics
+  const typeRegion = slice(key, "type")
+  const ids = slice(key, "ids")
+  const api = slice(key, "api")
+  const typeCode = `${ids.code}\n\n${typeRegion.code}\n\n${api.code}`
+  steps.push({
+    label,
+    typeHtml: await highlight(typeCode),
+    verdicts: s.marks.map((m) => {
+      const hit = d.find((x) => x.line === m.line)
+      return hit ? { code: hit.code, message: hit.message.split("\n")[0] ?? "" } : null
+    }),
+  })
+}
+const programs = await Promise.all(slice("00/precision-1", "bad").code.split("\n").map((line) => highlight(line)))
+const meanings = [
+  "A status with the wrong case",
+  "A comparison with a typo",
+  "Assigned, but to nobody",
+  "Open, with a closing date",
+  "A ticket id where a user id belongs",
+  "A user id where a ticket id belongs",
+]
+
+// 7. Concept question
+const options = await Promise.all(["a", "b", "c", "d"].map(async (id) => ({ id, html: await highlight(slice("00/concept", id).code.replace(/^declare function \w+/, "function f")) })))
+
+// 8. Strict settings
+const rows: ReadonlyArray<[string, string, Setting["kind"], string, string]> = [
+  ["strict", "strict", "tsconfig", "Turns on the strict family, including null checks and no implicit any. On by default in TypeScript 7.", "Parameters with no type, and null where a value is expected."],
+  ["unchecked-index", "noUncheckedIndexedAccess", "tsconfig", "Array and record lookups may be undefined.", "Reading past the end of an array."],
+  ["exact-optional", "exactOptionalPropertyTypes", "tsconfig", "An optional property may be missing, but may not be set to undefined.", "`undefined` written where a field should be left out."],
+  ["override", "noImplicitOverride", "tsconfig", "A method that replaces a parent's method must say `override`.", "Overriding by accident, and a parent method renamed under you."],
+  ["fallthrough", "noFallthroughCasesInSwitch", "tsconfig", "A non-empty `case` may not fall through into the next one.", "A forgotten `break`."],
+  ["index-signature", "noPropertyAccessFromIndexSignature", "tsconfig", "A key that exists only through an index signature must be read with brackets.", "A misspelled key that looks like a real property."],
+  ["no-explicit-any", "no-explicit-any", "lint", "Refuses `any` written in the code.", "Turning the checker off by hand."],
+  ["no-unsafe", "no-unsafe-*", "lint", "Refuses using an `any` value: assigning it, calling it, reading its members, returning it, passing it on.", "`any` leaking in from `JSON.parse` and untyped libraries."],
+  ["switch-exhaustive", "switch-exhaustiveness-check", "lint", "A `switch` on a union must handle every member.", "A member added to a union and forgotten in a switch."],
+  ["no-non-null", "no-non-null-assertion", "lint", "Refuses the `!` operator.", "Values assumed to exist."],
+  ["assertion-never", "consistent-type-assertions: never", "lint", "Refuses type assertions: `as`, except `as const`.", "Data claimed to have a type without being checked."],
+]
+const settings: Setting[] = []
+for (const [id, name, kind, does, catches] of rows) {
+  const key = `00/strict-${id}`
+  const s = snippet(key)
+  const off = variant(key, "off").diagnostics
+  const on = variant(key, "on").diagnostics
+  settings.push({
+    id, name, kind,
+    does: inline(does),
+    catches: inline(catches),
+    off: { html: await highlight(s.code, { diagnostics: off }), diagnostics: off },
+    on: { html: await highlight(s.code, { diagnostics: on }), diagnostics: on },
+  })
+}
+
+// 9. Favour and avoid
+const fa = async (id: string, title: string, pair = id): Promise<Habit> => ({
+  id,
+  title: inline(title),
+  before: await highlight(slice("00/favor-avoid", `${pair}-before`).code),
+  after: await highlight(slice("00/favor-avoid", `${pair}-after`).code),
+})
+const favor = [
+  await fa("unknown", "`unknown`, then narrow"),
+  await fa("union", "Discriminated unions"),
+  await fa("never", "An exhaustive `switch` that ends in `never`"),
+  await fa("brand", "Brands for ids"),
+  await fa("readonly", "`readonly` inputs"),
+  await fa("satisfies", "`satisfies`, to check a value without widening it"),
+  await fa("parse", "Parse, don't validate"),
+  await fa("noinfer", "`NoInfer` where inference would widen"),
+]
+const avoid = [
+  await fa("hatches", "`any`, `as` and `!`"),
+  await fa("flags", "Boolean flags that encode states"),
+  await fa("optional", "Optional fields that encode states"),
+  await fa("ids", "Ids typed as plain `string`"),
+  await fa("ignore", "`// @ts-ignore`"),
+  await fa("widening", "Return types wider than what you return"),
+]
+const s = section("00")
+---
+<SectionLayout num="00" page="teach" description="Type safety: what the compiler proves, the escape hatches that forge a proof, and where types stop.">
+  <Beat id="be-the-compiler" title="Be the compiler" kicker="Try it">
+    <p slot="lead"><code>tsc</code> is the TypeScript compiler: it checks a program's types without running it, and reports the places where a value does not match its declared type. This file has type errors in it. Find them by reading. In the room, call out line numbers and the instructor flags them. On your own, start the clock and click the lines yourself.</p>
+    <BeTheCompiler
+      client:visible
+      html={btcHtml}
+      diagnostics={btcDiagnostics}
+      bugLines={btc.marks.map((m) => m.line)}
+      fileName="order.ts"
+      tscSeconds={siteMeasurements.beTheCompilerTsc.seconds}
+      tscSource={sourceHref(siteMeasurements.beTheCompilerTsc.source)}
+    />
+    <p class="caption">Predict the count first. Stop the clock when the room runs out of ideas, then compare with the compiler. Count bugs, not messages: tsc reports some mistakes once, at the first place it notices them.</p>
+  </Beat>
+
+  <Beat id="agent-versus-compiler" title="Opus review compared with the compiler" kicker="Measured" wide>
+    <p slot="lead">This is a separate experiment, on the full polling server (about 4,500 lines) rather than the small file above. We inserted {t.planted} type errors on purpose into an agent-written change, so we knew exactly how many there were to find. Opus (Anthropic's Claude Opus model, working as a coding agent) reviewed a JavaScript copy with the types removed, twice, each time in a fresh session; <code>tsc</code>, the TypeScript compiler, checked the TypeScript version. Both found all {t.planted} errors every time.</p>
+    <AgentVsCompiler
+      client:visible
+      planted={t.planted}
+      readFound={t.read.found}
+      readSeconds={t.read.seconds}
+      readTokens={t.read.tokens}
+      checkFound={t.check.found}
+      checkSeconds={t.check.seconds}
+      readSource={{ label: "the AI-review experiment, type-safety row", href: sourceHref(t.read.source) }}
+      checkSource={{ label: "compiler timings on TypeScript 7.0.2, type-safety row", href: sourceHref(t.check.source) }}
+    />
+    <p class="caption">Opus and tsc found the same type errors, but Opus took longer and used model tokens. Set the slider to your team's number of code changes per day to compare daily costs.</p>
+  </Beat>
+
+  <Beat id="propositions-and-proofs" title="Types as propositions, programs as proofs" wide>
+    <p slot="lead">A function signature describes what inputs it accepts and what result it returns. A matching implementation acts as a proof of that claim, provided it returns and does not bypass type checking. Try writing the functions below under those restrictions. The cards are checked with the compiler setting <code>noUncheckedIndexedAccess</code> on: with it, reading <code>items[0]</code> from an array gives <code>A | undefined</code>, because the array may be empty. (With TypeScript's default settings it gives <code>A</code>.)</p>
+    <div class="pp card">
+      <div class="pp-col">
+        <p class="eyebrow">Proposition</p>
+        <p class="pp-big"><code>(a: A) =&gt; A</code></p>
+        <p class="pp-note">The type</p>
+      </div>
+      <div class="pp-arrow" aria-hidden="true">
+        <span>the compiler checks</span>
+        <svg viewBox="0 0 120 20"><path d="M2 10h112M106 3l8 7-8 7" /></svg>
+      </div>
+      <div class="pp-col">
+        <p class="eyebrow">Proof</p>
+        <p class="pp-big"><code>return a</code></p>
+        <p class="pp-note">The program</p>
+      </div>
+    </div>
+    <SignatureDeck client:visible cards={cards} />
+    <p class="caption">Predict whether each signature has an implementation that returns a value without casts, <code>any</code>, or exceptions. Reveal the example and compare the compiler's result with your prediction.</p>
+  </Beat>
+
+  <Beat id="escape-hatches" title="Four ways to make it compile" wide>
+    <p slot="lead">The compiler rejects this access because <code>user.address</code> is optional and may be missing. Below are four ways to suppress that error. Each version is then run on two users, one after the other: Ada, whose record has an address in Livorno, and Grace, whose record has no address.</p>
+    <CodePanel snippet="00/hatch-none" region="fn" title="city.ts" compilerOn marks={false} />
+    <ForgedProofs client:visible hatches={hatches} />
+    <p class="caption">Predict whether suppressing the error also prevents the runtime failure. The displayed output was captured from Node when the site was built.</p>
+  </Beat>
+
+  <Beat id="precision" title="Say more in the type" kicker="Try it" wide>
+    <p slot="lead">Compare four TypeScript types for a support ticket. Assigned tickets need assignees; open tickets have no closing date; user and ticket IDs are distinct. <code>assign</code> assigns a ticket to a user id, and <code>findTicket</code> looks up a ticket by its id; their signatures, and the <code>ticket</code> and <code>user</code> the examples use, are shown under each type. Predict which invalid examples the compiler rejects for each type.</p>
+    <p>The last type uses <em>brands</em>. A brand is a tag that exists only for the compiler: <code>string &amp; {"{"} readonly [brand]: "TicketId" {"}"}</code> is still an ordinary string when the program runs, but the compiler will not accept it where a <code>UserId</code>, branded <code>"UserId"</code>, is expected. <code>declare const brand: unique symbol</code> makes a property key that no other code can write, so the only way to make a <code>TicketId</code> is the one cast in <code>ticketId</code>.</p>
+    <PrecisionLadder client:visible steps={steps} programs={programs} meanings={meanings} />
+    <p class="caption">At each step, predict how many invalid examples still compile. The final step uses brands to distinguish IDs, with one trusted cast at construction; the displayed diagnostics come from tsc at build time.</p>
+  </Beat>
+
+  <Beat id="types-are-erased" title="Types are gone at run time" wide>
+    <p slot="lead">tsc removes type annotations when it emits JavaScript. A type assertion does not check incoming JSON; decode or validate external data before using it as a typed value.</p>
+    <TypesErased />
+  </Beat>
+
+  <Beat id="concept-question" title="Which one can you write?" kicker="Vote">
+    <ConceptQuestion
+      client:visible
+      id="00-signatures"
+      question="With noUncheckedIndexedAccess on, which of these can you implement with no cast, no any and no throw, in a function that always returns?"
+      options={options}
+      answer="b"
+      why="B: call g on the value. That is the only way to get a U, and it always works. A has no answer for an empty array: with the flag off, items[0] claims to be a T even when the array is empty, and A compiles; with it on, tsc refuses. C and D promise a type out of nothing: the caller picks T or U, and the body cannot know which, so it can only cheat or never return."
+    />
+  </Beat>
+
+  <Beat id="strict-settings" title="Settings that make the compiler stricter" kicker="Reference" wide>
+    <p slot="lead">TypeScript 7 turns <code>strict</code> on by default. The rest are off until you ask. Pick a row and switch it on.</p>
+    <StrictSettings client:visible settings={settings} />
+    <p class="caption">Every message is the real one, from tsc 7.0.2 or from the type-aware linter the exercises use. A linter checks code against rules about how it should be written; the "lint" rows are its rules, and section 02 introduces it properly.</p>
+  </Beat>
+
+  <Beat id="favor-avoid" title="Favour and avoid" kicker="Reference" wide>
+    <FavorAvoid client:visible favor={favor} avoid={avoid} />
+    <p class="caption">Click a card to turn it over.</p>
+  </Beat>
+
+  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+    <p slot="lead">The polling app prints an incorrect closing report without crashing. Convert the exercise to TypeScript and use distinct ID types so the compiler can detect values passed to the wrong operations.</p>
+    <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
+  </Beat>
+</SectionLayout>

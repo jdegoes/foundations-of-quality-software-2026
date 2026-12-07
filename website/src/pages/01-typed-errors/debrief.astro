@@ -1,0 +1,33 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Debrief from "../../components/Debrief.astro"
+import Scoreboard from "../../components/Scoreboard.astro"
+import ChartFrame from "../../components/charts/ChartFrame.tsx"
+import DotPlot from "../../components/charts/DotPlot.tsx"
+import { errorsNoFullRead, repeats, sourceHref } from "../../data/trials.ts"
+import { words } from "../../sections/01/words.ts"
+import "../../styles/sections/01.css"
+
+const r = repeats.errors
+---
+<SectionLayout num="01" page="debrief" description="Typed errors debrief.">
+  <Debrief question="Which expected failures or handlers did your agent identify, and which did the compiler identify?">
+    <p class="debrief-lead">A separate experiment compared Opus reviews with the compiler on {words(r.planted)} error-handling bugs inserted on purpose into the full polling server:</p>
+    <Scoreboard trial="errors" />
+    <p class="debrief-lead">The card above shows the {words(r.withKit)} reviews made with <code>pnpm trial errors</code>. The chart below adds one more review of the same bugs, made in an earlier run of the experiment, which found {r.reads[0]}. Each review was a fresh Opus session with no memory of the others.</p>
+    <ChartFrame
+      kind="measured"
+      title={`Bugs found in each of ${r.reads.length} Opus reviews of the same code, out of ${r.planted}`}
+      sources={[{ label: "the AI-review experiment, repeated typed-errors reviews", href: sourceHref(r.readSource) }, { label: "the AI-review experiment, typed-errors row", href: sourceHref(r.checkSource) }]}
+    >
+      <DotPlot
+        label={`Bugs found per review, out of ${r.planted}`}
+        rows={[{ label: `Opus, ${words(r.reads.length)} separate reviews`, dots: r.reads, domain: [0, r.planted], series: "reader", summary: `${r.reads.join(", ")} of ${r.planted}`, check: { value: r.check.found, label: `${r.check.name}, every run` } }]}
+      />
+    </ChartFrame>
+    <p class="debrief-note">
+      Each orange dot is one Opus review. In every review, Opus missed at least one of the {words(errorsNoFullRead.planted)}: {words(errorsNoFullRead.foundByAll)} bugs were found by every review, {words(errorsNoFullRead.foundByHalf)} by half of them and {words(errorsNoFullRead.foundByNone)} by none. <code>tsc</code> named all {words(errorsNoFullRead.planted)} every time.
+      {" "}<a href={sourceHref(errorsNoFullRead.source)}>Source: which bugs each review found</a>
+    </p>
+  </Debrief>
+</SectionLayout>

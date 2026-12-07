@@ -1,0 +1,48 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import ExerciseScreen from "../../components/ExerciseScreen.astro"
+import { section } from "../../data/sections.ts"
+import BoothReport from "../../components/illustrations/BoothReport.astro"
+import "../../styles/sections/09.css"
+---
+<SectionLayout num="09" page="exercise" description="Live report exercise: record and replay the inputs needed to reproduce a user-reported failure.">
+  <ExerciseScreen
+    folder="09-live-report"
+    minutes={section("09").minutes}
+    question="When someone says “something went wrong”, how far can an agent get from that sentence alone? How much further does it get with a report that carries what actually happened?"
+    situation="The booth app lets people join a polling session with a code and vote. Forty people use it, and one reports “Something went wrong.” The existing tests pass. First give an agent the user's description and `src/booth.ts`, and compare what it can establish with the evidence needed to reproduce the failure."
+    commands={[
+      { cmd: "pnpm start", does: "Simulates forty participants, prints the report description, writes `report.json`, and checks how many replies replay reproduces." },
+      { cmd: "pnpm test", does: "The booth's tests. They are green." },
+      { cmd: "pnpm check", does: "Checks the exercise requirements." },
+    ]}
+    steps={[
+      "Implement recording and replay in `src/report.ts`. `instrument` wraps a booth, `report` exports its recorded activity as JSON, and `replay` applies that activity to a fresh booth and returns every reply. Include external inputs such as randomly generated join codes.",
+      "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to identify the first reply that violates the app's intended behaviour.",
+      "Repair `src/booth.ts`.",
+      "Discuss what you would tell the person who reported the problem and how you would address any affected votes. You are responsible for those decisions and that communication.",
+    ]}
+    rules={[
+      "Your `replay` function must reproduce the recorded replies from `report.json` on a fresh booth.",
+      "Here the booth is one plain function. In an Effect service the same recording would be a layer wrapped around the services the requests go through.",
+      "The report may contain activity from all forty participants. In production, remove unnecessary personal data before sharing it and define how long to retain it.",
+      "A real log grows without bound, so real systems record from a snapshot: the state at some moment, plus every request since.",
+    ]}
+    gates={[
+      { name: "`tsc` in strict mode", detail: "The project type-checks." },
+      { name: "Lint", detail: "The type-aware linter accepts `src/`." },
+      { name: "The examples still pass", detail: "`test/examples.test.ts` is green." },
+      { name: "A report reproduces what happened", detail: "`replay` reproduces the recorded replies using only the report." },
+      { name: "It no longer happens", detail: "The repaired booth passes the checks for the reported failure." },
+    ]}
+    leaveAlone={[
+      { path: "check/", why: "It holds the tests that judge your repair, and a copy of the booth as it shipped, with its bug, so the check can compare your repair against it. Leave it closed until you are green." },
+      { path: "afternoon.mjs", why: "Simulates one afternoon of use at the booth: forty participants joining and voting. It also measures the behaviour the check evaluates, so reading it gives the problem away. Run it through `pnpm start`; leave its source unread during the exercise." },
+    ]}
+    testYourself={[
+      "Give one agent the sentence and the code. Give another the report your instrumented booth produces. Ask both what happened and how sure they are.",
+    ]}
+  >
+    <BoothReport slot="scene" />
+  </ExerciseScreen>
+</SectionLayout>

@@ -1,0 +1,37 @@
+// @expect default 0
+// One small example per pattern from Scott Wlaschin's "Choosing properties for property-based testing".
+declare const xs: Array<number>
+declare const ys: Array<number>
+declare const s: string
+declare const same: (a: unknown, b: unknown) => boolean
+declare const sort: (xs: ReadonlyArray<number>) => Array<number>
+declare const dedupe: (xs: ReadonlyArray<number>) => Array<number>
+declare const encode: (s: string) => string
+declare const decode: (s: string) => string
+declare const out: Array<number>
+declare const isSorted: (xs: ReadonlyArray<number>) => boolean
+declare const tokens: (s: string) => Array<string>
+declare const fastSort: (xs: ReadonlyArray<number>) => Array<number>
+
+// #region different-paths
+same(sort([...xs, ...ys]), sort([...ys, ...xs]))
+// #endregion
+// #region there-and-back
+decode(encode(s)) === s
+// #endregion
+// #region never-change
+sort(xs).length === xs.length
+// #endregion
+// #region idempotence
+same(dedupe(dedupe(xs)), dedupe(xs))
+// #endregion
+// #region smaller
+// out = sort(xs)
+isSorted(out) === (out.length < 2 || ((out[0] ?? 0) <= (out[1] ?? 0) && isSorted(out.slice(1))))
+// #endregion
+// #region easy-to-verify
+tokens(s).join("") === s
+// #endregion
+// #region oracle
+same(fastSort(xs), xs.toSorted((a, b) => a - b))
+// #endregion

@@ -1,0 +1,26 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Debrief from "../../components/Debrief.astro"
+import { evalJudges, range, sourceHref } from "../../data/trials.ts"
+import "../../styles/sections/07.css"
+
+---
+<SectionLayout num="07" page="debrief" description="Evals debrief.">
+  <Debrief question="Did your grader refuse each bad attempt for the right reason?">
+    <p class="debrief-lead">The exercise asked you to grade four agents' patches. We ran a separate experiment that asks the same question of AI review: could AI reviewers, reading the code, judge attempts as well as hidden tests? It used the same results-cache ticket as "Our experiment: ten trials" on the teaching page, but a different set of attempts: {evalJudges.attempts} implementations, all written by AI agents. {evalJudges.real} were left as the agents wrote them, and we treat them as correct; one of those three is the version we had kept as our reference solution: the implementation we treated as the example of a correct answer when we worked on this ticket. The other {evalJudges.slips} each contain one mistake against the ticket's rules. Two Opus reviewers and one Haiku reviewer (Haiku is Anthropic's smaller, faster Claude model) each judged all {evalJudges.attempts}, without running anything. The hidden tests for the cache judged the same {evalJudges.attempts}.</p>
+    <div class="dj">
+      <div class="tile tile-reader">
+        <div class="tile-who">AI reviewers (two Opus, one Haiku)</div>
+        <div class="tile-big">{range(evalJudges.read.seconds, "s")}</div>
+        <div class="tile-sub">and about {evalJudges.read.tokens / 1000}k tokens for each reviewer to judge all {evalJudges.attempts}. All three reviewers refused the {evalJudges.slips} attempts with a mistake. All three also refused our reference solution, for a race: a request reading the results and a request writing new data could overlap, so the outcome would depend on which finished first. The hidden tests never run those two requests at once, so they could not see it.</div>
+      </div>
+      <div class="tile tile-check">
+        <div class="tile-who">The hidden tests</div>
+        <div class="tile-big">about {evalJudges.check.seconds} s</div>
+        <div class="tile-sub">and no model tokens, for all {evalJudges.attempts}. They refused the {evalJudges.slips} attempts with a mistake and passed the other {evalJudges.real}, including our reference solution with the race.</div>
+      </div>
+    </div>
+    <p class="dj-src">Source: <a href={sourceHref(evalJudges.source)}>the evals experiment: AI reviewers and hidden tests on seven cache attempts</a></p>
+    <p class="caption">So both caught every mistake, and the AI reviewers also found a real problem the hidden tests missed, but each review took {range(evalJudges.read.seconds, "s")} and model tokens, against about {evalJudges.check.seconds} s and none for the tests. Once a problem like the race is written down as a test, the hidden tests catch it on every run, at no model cost. Use AI review to find gaps in your tests, then add tests for the behaviour those gaps expose.</p>
+  </Debrief>
+</SectionLayout>

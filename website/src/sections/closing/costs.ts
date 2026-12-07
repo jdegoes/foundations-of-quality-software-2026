@@ -1,0 +1,186 @@
+// The closing page's data: for each rung of the ladder, when it runs and what one run costs, and
+// the defect classes for "pick your rungs". Every number comes from trials.ts; nothing here is
+// typed in by hand. Which rung catches which class is the workshop's own judgement, not a measurement.
+import {
+  evalJudges,
+  exerciseStryker,
+  range,
+  sourceHref,
+  stateMachineCheck,
+  telemetryTrials,
+  thousands,
+  trials,
+  type Source,
+} from "../../data/trials.ts"
+
+export interface Cost {
+  /** What was timed, such as "tsc" or "the held-out suite". */
+  readonly what: string
+  /** "1.0–1.1 s", "0.224–0.269 ms per generated trace". */
+  readonly text: string
+  readonly tokens: string
+  readonly href: string
+}
+
+export interface RungCost {
+  /** Index into `rungs` in ladder.ts. */
+  readonly rung: number
+  readonly when: string
+  /** The machine's cost per run, or null when it was not timed. */
+  readonly check: Cost | null
+  /** Why there is no timing, when there is none. */
+  readonly untimed?: string
+  /** The same, in a few words, for the cost list above "Which check catches it?". */
+  readonly short?: string
+  /** Opus reading for the same defects, where a trial measured it. */
+  readonly read: Cost | null
+  /** A second read to set beside the first, for telemetry. */
+  readonly readWithout?: Cost
+  /** How many times as long the AI review took as the check, [low, high], where both were timed
+   *  on the same bugs. Computed: the review's shortest over the check's longest, and the review's
+   *  longest over the check's shortest. */
+  readonly ratio?: readonly [number, number]
+  /** Who did the AI review, when it was not one Opus review. */
+  readonly reviewer?: string
+}
+
+const secs = (s: readonly [number, number]) => range(s, "s", s[0] < 10 ? 1 : 0)
+const check = (what: string, seconds: readonly [number, number], source: Source): Cost => ({ what, text: secs(seconds), tokens: "no tokens", href: sourceHref(source) })
+const read = (t: { read: { seconds: readonly [number, number]; tokens: readonly [number, number]; source: Source } }): Cost => ({
+  what: "Opus code review",
+  text: range(t.read.seconds, "s"),
+  tokens: `${thousands(t.read.tokens)} tokens`,
+  href: sourceHref(t.read.source),
+})
+
+const tel = telemetryTrials.incidents
+
+/** Review time over check time, [low, high]: the shortest review over the longest check, and the
+ *  longest review over the shortest check. */
+const ratioOf = (review: readonly [number, number], check: readonly [number, number]): readonly [number, number] => [
+  Math.round(review[0] / check[1]),
+  Math.round(review[1] / check[0]),
+]
+const timed = (t: { read: { seconds: readonly [number, number] }; check: { seconds: readonly [number, number] } }) => ratioOf(t.read.seconds, t.check.seconds)
+
+export const costs: ReadonlyArray<RungCost> = [
+  {
+    rung: 0,
+    when: "When a person or agent reviews the code.",
+    check: null,
+    untimed: "AI review costs are listed in the comparisons below; human review was not timed.",
+    read: null,
+  },
+  { rung: 1, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.types.check.seconds, trials.types.check.source), read: read(trials.types), ratio: timed(trials.types) },
+  { rung: 2, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.errors.check.seconds, trials.errors.check.source), read: read(trials.errors), ratio: timed(trials.errors) },
+  { rung: 3, when: "Before every commit.", check: check(trials.lint.check.name, trials.lint.check.seconds, trials.lint.check.source), read: read(trials.lint), ratio: timed(trials.lint) },
+  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing) },
+  {
+    rung: 5,
+    when: "On changed files before completing a task or during review.",
+    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source) },
+    read: null,
+  },
+  { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties) },
+  {
+    rung: 7,
+    when: "During investigation; keep reproducing tests in the suite afterward.",
+    check: null,
+    short: "not timed: tests written during an investigation, then run with the suite",
+    untimed: "Investigation was not timed separately. Tests reproducing the discovered bugs run with the suite.",
+    read: null,
+  },
+  {
+    rung: 8,
+    when: "On every agent's attempt.",
+    check: { what: evalJudges.check.name, text: `about ${evalJudges.check.seconds} s`, tokens: "no tokens", href: sourceHref(evalJudges.source) },
+    read: { what: "an AI judge reading each attempt: two Opus judges and one Haiku judge", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
+    ratio: ratioOf(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
+    reviewer: "AI judge",
+  },
+  {
+    rung: 9,
+    when: "On every change.",
+    check: { what: "the state-machines exercise's whole pnpm check, all five of its checks, on a finished solution", text: range(stateMachineCheck.seconds, "s", 1), tokens: "no tokens", href: sourceHref(stateMachineCheck.source) },
+    read: null,
+  },
+  {
+    rung: 10,
+    when: "After a user reports a failure.",
+    check: null,
+    short: "not timed: used after a user reports a failure",
+    untimed: "Recording and replay costs were not measured separately. The example replays activity from a bug report.",
+    read: null,
+  },
+  {
+    rung: 11,
+    when: "Collect during operation; analyse the recorded evidence during investigation.",
+    check: null,
+    short: "not timed: collected while the app runs, read during an investigation",
+    untimed: "Collection and storage costs were not measured. The AI diagnosis timings below use recorded telemetry.",
+    read: { what: "AI diagnosis with telemetry", text: range(tel.with.seconds ?? [0, 0], "s"), tokens: `${tel.with.right} of ${tel.with.of} right`, href: sourceHref(tel.source) },
+    readWithout: { what: "AI diagnosis without telemetry", text: range(tel.without.seconds ?? [0, 0], "s"), tokens: `${tel.without.right} of ${tel.without.of} right`, href: sourceHref(tel.source) },
+  },
+]
+
+/** The span of `ratio` over the five techniques where one Opus review and the check were timed on
+ *  the same bugs, and the review tokens there. Computed for the closing page's answer. */
+export function opusRatioSpan(): { low: number; high: number; tokens: readonly [number, number]; techniques: ReadonlyArray<string> } {
+  const all = Object.values(trials)
+  const ratios = all.map(timed)
+  return {
+    low: Math.min(...ratios.map((r) => r[0])),
+    high: Math.max(...ratios.map((r) => r[1])),
+    tokens: [Math.min(...all.map((t) => t.read.tokens[0])), Math.max(...all.map((t) => t.read.tokens[1]))],
+    techniques: all.map((t) => t.technique),
+  }
+}
+
+/** The eval judges' ratio to the hidden tests. */
+export const judgeRatio = ratioOf(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds])
+
+/** Reading's range over every timed reader-against-check trial, for the Reading rung. */
+export function readingSpan(): { seconds: string; tokens: string } {
+  const all = Object.values(trials)
+  const lo = Math.min(...all.map((t) => t.read.seconds[0]))
+  const hi = Math.max(...all.map((t) => t.read.seconds[1]))
+  const tlo = Math.min(...all.map((t) => t.read.tokens[0]))
+  const thi = Math.max(...all.map((t) => t.read.tokens[1]))
+  return { seconds: range([lo, hi], "s"), tokens: `${thousands([tlo, thi])} tokens` }
+}
+
+export type Cell = "owns" | "sometimes"
+
+export interface DefectClass {
+  readonly id: string
+  readonly name: string
+  /** Rung index to how well it catches this class. Missing means it does not. */
+  readonly cells: Readonly<Record<number, Cell>>
+  /** What the answer does and does not promise, where "built for it" needs a qualifier. */
+  readonly note?: string
+}
+
+/** Rows of the matrix. Each class has one cheapest check built for it ("owns"). */
+export const classes: ReadonlyArray<DefectClass> = [
+  { id: "kind", name: "The wrong kind of value in the wrong place", cells: { 1: "owns", 4: "sometimes", 0: "sometimes" } },
+  { id: "unhandled", name: "A failure nobody handles", cells: { 2: "owns", 4: "sometimes", 0: "sometimes" } },
+  { id: "misuse", name: "Code that type-checks but misuses the language or a library", cells: { 3: "owns", 0: "sometimes" } },
+  { id: "pinned", name: "Behaviour someone chose, broken by a later change", cells: { 4: "owns", 6: "sometimes", 0: "sometimes" } },
+  { id: "weak-test", name: "A test that passes on both the original code and a faulty mutation", cells: { 5: "owns", 0: "sometimes" }, note: "Surviving mutants identify changes the tests did not detect. Killing all generated mutants does not guarantee detection of faults those mutations do not represent." },
+  { id: "unthought", name: "A stated rule that fails for some input nobody wrote down", cells: { 6: "owns", 7: "sometimes", 0: "sometimes" } },
+  { id: "edge", name: "A deliberately chosen edge case that violates the intended behaviour", cells: { 7: "owns", 6: "sometimes", 0: "sometimes" }, note: "An adversarial test checks the input and rule it targets. Additional tests hidden from the repairer help evaluate behaviour beyond the demonstrated cases." },
+  { id: "looks-done", name: "An agent's attempt that looks done and is not", cells: { 8: "owns", 4: "sometimes", 0: "sometimes" } },
+  { id: "order", name: "A rule that breaks only when overlapping requests interleave in a certain order", cells: { 9: "owns", 6: "sometimes", 0: "sometimes" }, note: "Property tests over generated sequences of steps catch order-dependent bugs within one sequence, as in section 05. The state-machine check adds overlapping requests and asks whether some one-at-a-time order explains them, as in section 08." },
+  { id: "one-user", name: "One user's failure, after they report it", cells: { 10: "owns", 11: "sometimes", 0: "sometimes" }, note: "Replay requires the relevant initial state, requests, and external inputs to have been recorded." },
+  { id: "which-cause", name: "Which of several causes happened in production", cells: { 11: "owns" } },
+  { id: "intent", name: "Whether it is the right thing to build", cells: { 0: "owns" }, note: "No check can judge this. Only a person can, by reading and asking." },
+]
+
+/** The matrix's row order: fixed, and deliberately not the ladder's, so the answers do not run
+ *  down a diagonal. */
+const matrixOrder = ["order", "intent", "unhandled", "edge", "kind", "weak-test", "which-cause", "pinned", "looks-done", "misuse", "one-user", "unthought"] as const
+export const matrixClasses: ReadonlyArray<DefectClass> = matrixOrder.map((id) => {
+  const found = classes.find((c) => c.id === id)
+  if (!found) throw new Error(`No defect class ${id}`)
+  return found
+})

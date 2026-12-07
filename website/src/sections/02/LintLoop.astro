@@ -1,0 +1,62 @@
+---
+// The agent loop, two ways: lint as a hook after every edit, and a reviewer reading. The times and
+// tokens are measured (review trials, lint row); the ratio is computed from them.
+import ChartFrame from "../../components/charts/ChartFrame.tsx"
+import BarChart from "../../components/charts/BarChart.tsx"
+import { lintWeakReader, range, sourceHref, thousands, trials } from "../../data/trials.ts"
+import { words } from "../01/words.ts"
+
+const t = trials.lint
+const [r0, r1] = t.read.seconds
+const c = t.check.seconds[1]
+const ratio = [Math.round(r0 / c), Math.round(r1 / c)] as const
+const readSource = { label: "the AI-review experiment, linting row", href: sourceHref(t.read.source) }
+const checkSource = { label: "lint timings on TypeScript 7.0.2, linting row", href: sourceHref(t.check.source) }
+const loops = [
+  { id: "lint", who: "check", title: "Lint as a hook", steps: ["The agent edits a file", `Lint runs: ${range(t.check.seconds, "s", 1)}, no tokens`, "The message goes back", "The agent fixes the line"] },
+  { id: "read", who: "reader", title: "An AI agent reviews", steps: ["The agent edits a file", `A model reviews the code: ${range(t.read.seconds, "s")}, ${thousands(t.read.tokens)} tokens`, "The coding agent receives the review", "The agent fixes what the review named"] },
+]
+---
+<div class="loop">
+  <p class="loop-hook">A hook is a command that your coding agent's tool runs by itself at a set moment, such as after every file edit. Its output goes back to the agent as part of the conversation, so the agent sees a lint message right after the edit that caused it.</p>
+  <div class="loop-pair">
+    {loops.map((l) => (
+      <div class={`loop-card card loop-${l.who}`}>
+        <p class="loop-title"><span class={`key key-${l.who}`} />{l.title}</p>
+        <ol class="loop-steps">
+          {l.steps.map((s, i) => <li class={i === 1 ? "is-cost" : ""}>{s}</li>)}
+        </ol>
+        <p class="loop-again" aria-hidden="true">↺ and again after the next edit</p>
+      </div>
+    ))}
+  </div>
+
+  <ChartFrame kind="measured" title={`Seconds to check the same ${words(t.planted)} inserted lint bugs, per review or lint run`} sources={[readSource, checkSource]}>
+    <BarChart
+      label="Seconds per check"
+      log
+      domain={[0.5, 200]}
+      ticks={[1, 10, 100]}
+      unit=" s"
+      bars={[
+        { label: `${t.read.who}, slowest review`, value: r1, series: "reader", valueLabel: `${r1} s` },
+        { label: `${t.read.who}, fastest review`, value: r0, series: "reader", valueLabel: `${r0} s` },
+        { label: t.check.name, value: c, series: "check", valueLabel: range(t.check.seconds, "s", 1) },
+      ]}
+    />
+    <dl class="loop-facts">
+      <div><dt>Found</dt><dd><span class="key key-reader" />{t.read.found.join(", ")} of {t.planted}<span class="key key-check" />{t.check.found} of {t.planted}</dd></div>
+      <div><dt>Tokens per check</dt><dd><span class="key key-reader" />{thousands(t.read.tokens)}<span class="key key-check" />none</dd></div>
+      <div><dt>AI review time ÷ lint time</dt><dd>{ratio[0]}–{ratio[1]}× <span class="prov prov-computed">computed: review seconds ÷ {c} s</span></dd></div>
+    </dl>
+  </ChartFrame>
+
+  <aside class="loop-weak card">
+    <p class="eyebrow">The same bugs, reviewed by a smaller model</p>
+    <p>
+      {lintWeakReader.who} ({lintWeakReader.about}) reviewed the same {words(lintWeakReader.planted)} bugs in two ways. Reviewing only the change that contained them, it found {lintWeakReader.diff} of {lintWeakReader.planted}, and missed the {words(lintWeakReader.missedMostSerious)} most serious: the two with the largest effect on what users of the server would see. (We do not describe them, because you can run this experiment yourself with <code>pnpm trial lint</code>.)
+      Reviewing the whole codebase with the change already merged, it found {lintWeakReader.audit} of {lintWeakReader.planted}, and described one of the inserted bugs as correct code.
+    </p>
+    <p class="loop-src"><a href={sourceHref(lintWeakReader.source)}>Source: the AI-review experiment, linting, the smaller model</a></p>
+  </aside>
+</div>

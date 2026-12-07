@@ -1,0 +1,236 @@
+---
+import SectionLayout from "../../layouts/SectionLayout.astro"
+import Beat from "../../components/Beat.astro"
+import CodePanel from "../../components/CodePanel.astro"
+import RunPanel from "../../components/RunPanel.tsx"
+import PredictReveal from "../../components/PredictReveal.tsx"
+import ConceptQuestion from "../../components/ConceptQuestion.tsx"
+import ChartFrame from "../../components/charts/ChartFrame.tsx"
+import BarChart from "../../components/charts/BarChart.tsx"
+import Levels from "../../sections/03/Levels.tsx"
+import Doubles, { type DoubleCard } from "../../sections/03/Doubles.tsx"
+import Cadence, { type CadenceItem } from "../../sections/03/Cadence.tsx"
+import Gallery, { type GalleryKind } from "../../sections/03/Gallery.tsx"
+import Mutation from "../../sections/03/Mutation.tsx"
+import { highlight } from "../../lib/highlight.ts"
+import { inline } from "../../lib/inline.ts"
+import { slice, snippet } from "../../lib/snippets.ts"
+import { range, sourceHref, testLevels, trials, wholeSuite } from "../../data/trials.ts"
+import { section, sectionHref } from "../../data/sections.ts"
+import "../../sections/03/section.css"
+import { mutants } from "../../snippets/03/late-fee.ts"
+
+// Recall: a function that passes types and lint, and a test that runs it.
+const recallRun = snippet("03/recall").run
+const assertion = (recallRun?.stderr ?? "").split("\n").map((l) => l.trim()).filter((l) => /^AssertionError|!==/.test(l))
+const recallLines = [
+  { text: "node recall.ts", tone: "cmd" as const },
+  ...assertion.map((text) => ({ text, tone: "err" as const })),
+]
+
+// Test doubles
+const doubleSpecs: ReadonlyArray<Omit<DoubleCard, "html">> = [
+  { id: "dummy", name: "Dummy", does: "Fills a parameter the test never uses.", lies: "It cannot: it is never called. If it is, the test fails, which tells you something.", call: "mailer.send(…)", reply: "never called", replyTone: "muted" },
+  { id: "stub", name: "Stub", does: "Returns an answer the test chose in advance.", lies: "It returns that answer even when the real thing never would.", call: "loans.holder(\"Dune\")", reply: "\"Ada\", for any book", replyTone: "ok" },
+  { id: "spy", name: "Spy", does: "Records each call, so the test can read them afterwards.", lies: "It shows the call was made, not that it would have worked.", call: "mailer.send(\"Bo\", \"Dune is out\")", reply: "recorded: 1 call", replyTone: "ok" },
+  { id: "mock", name: "Mock", does: "Is told which calls to expect, and fails the test on any other.", lies: "It checks the calls you believed were right. If the belief is wrong, it agrees with you.", call: "loans.save({ title: \"Dune\", member: \"Bo\" })", reply: "as expected: pass", replyTone: "ok" },
+  { id: "fake", name: "Fake", does: "A working version in memory, with the real thing's rules.", lies: "It can drift from the real thing. Run the same tests against both to keep them in step.", call: "loans.save({ title: \"Dune\", member: \"Bo\" })", reply: "refused: Dune is already on loan", replyTone: "bad", setup: "loans.save({ title: \"Dune\", member: \"Ada\" })" },
+  { id: "real", name: "The real thing", does: "The store the program uses, on a throwaway database.", lies: "It does not, but it is slower and needs setting up.", call: "loans.save({ title: \"Dune\", member: \"Bo\" })", reply: "refused by the primary key", replyTone: "bad", setup: "loans.save({ title: \"Dune\", member: \"Ada\" })" },
+]
+const doubles: DoubleCard[] = []
+for (const d of doubleSpecs) {
+  doubles.push({ ...d, does: inline(d.does), lies: inline(d.lies), html: await highlight(slice("03/doubles", d.id).code) })
+}
+
+// The mock that agrees with you
+const runLines = (key: string, file: string) => [
+  { text: `node ${file}`, tone: "cmd" as const },
+  ...(snippet(key).run?.stdout ?? "").split("\n").map((text) => ({ text, tone: text.startsWith("✔") ? ("ok" as const) : text.startsWith("✖") ? ("err" as const) : ("out" as const) })),
+]
+const mockLines = runLines("03/lend-mock", "lend-mock.test.ts")
+const fakeLines = runLines("03/lend-fake", "lend-fake.test.ts")
+
+// How long each level takes
+const L = testLevels
+const levelSources = [
+  { label: "our timing of each test level", href: sourceHref(L.unit.source) },
+  { label: "one file from a cold start", href: sourceHref(L.unit.coldSource) },
+  { label: "the whole suite", href: sourceHref(wholeSuite.source) },
+]
+const ms = (n: number) => (n < 10 ? `${n.toFixed(1)} ms` : `${Math.round(n)} ms`)
+const coldLow = Math.min(L.unit.coldSeconds, L.integration.coldSeconds, L.system.coldSeconds)
+const coldHigh = Math.max(L.unit.coldSeconds, L.integration.coldSeconds, L.system.coldSeconds)
+const speedBars = [
+  { label: `Unit file, ${L.unit.tests} tests`, value: L.unit.fileMs, series: "check" as const, valueLabel: ms(L.unit.fileMs) },
+  { label: `Integration file, ${L.integration.tests} tests`, value: L.integration.fileMs, series: "check" as const, valueLabel: ms(L.integration.fileMs) },
+  { label: `System file, ${L.system.tests} tests`, value: L.system.fileMs, series: "check" as const, valueLabel: ms(L.system.fileMs) },
+  { label: "Any one of them, from a cold start", value: coldHigh * 1000, series: "neutral" as const, valueLabel: `${coldLow.toFixed(2)}–${coldHigh.toFixed(2)} s` },
+  { label: `The whole suite, ${wholeSuite.tests} tests, from a cold start`, value: wholeSuite.seconds * 1000, series: "neutral" as const, valueLabel: `${wholeSuite.seconds.toFixed(1)} s` },
+]
+const sizes = [
+  ["Network access", "No", "localhost only", "Yes"],
+  ["Database", "No", "Yes", "Yes"],
+  ["File system access", "No", "Yes", "Yes"],
+  ["Use external systems", "No", "Discouraged", "Yes"],
+  ["Multiple threads", "No", "Yes", "Yes"],
+  ["Sleep statements", "No", "Yes", "Yes"],
+  ["System properties", "No", "Yes", "Yes"],
+  ["Time limit (seconds)", "60", "300", "900+"],
+] as const
+
+// When to run what
+const t = trials
+const cadenceItems: CadenceItem[] = [
+  { id: "unit", label: "Unit file", seconds: L.unit.coldSeconds, shown: `${L.unit.coldSeconds} s` },
+  { id: "integration", label: "Integration file", seconds: L.integration.coldSeconds, shown: `${L.integration.coldSeconds} s` },
+  { id: "system", label: "System file", seconds: L.system.coldSeconds, shown: `${L.system.coldSeconds} s` },
+  { id: "suite", label: "Whole suite", seconds: wholeSuite.seconds, shown: `${wholeSuite.seconds.toFixed(1)} s` },
+  { id: "tsc", label: "tsc", seconds: t.types.check.seconds[1], shown: range(t.types.check.seconds, "s", 1) },
+  { id: "lint", label: "Lint", seconds: t.lint.check.seconds[1], shown: range(t.lint.check.seconds, "s", 1) },
+  { id: "read", label: "Opus reviews the server for regressions", seconds: t.testing.read.seconds[1], shown: range(t.testing.read.seconds, "s"), reader: true },
+]
+const cadenceSources = [
+  { label: "our timing of each test level", href: sourceHref(L.unit.coldSource) },
+  { label: "compiler and lint timings on TypeScript 7.0.2", href: sourceHref(t.types.check.source) },
+  { label: "the AI-review experiment, standard-testing row", href: sourceHref(t.testing.read.source) },
+]
+
+// Gallery
+const g = async (id: GalleryKind["id"], name: string, when: string): Promise<GalleryKind> => ({ id, name, when: inline(when), html: await highlight(slice("03/gallery", id).code) })
+const kinds: GalleryKind[] = [
+  await g("example", "Example", "One input, one expected answer. The default, and the easiest to read when it fails."),
+  await g("table", "Table-driven", "Many inputs through the same check. Adding a case is adding a row."),
+  await g("golden", "Golden file", "Large output, such as a notice or a report, compared with an approved copy. You review the diff and approve it or reject it."),
+  await g("contract", "Contract", "Two programs agree on one schema, and a test holds each side to it. It catches the change the other side never heard about."),
+  await g("characterization", "Characterization", "Pins what old code does today, right or wrong, so a change shows you exactly what moved."),
+  await g("regression", "Regression", "One test for each bug that shipped, so it cannot ship twice."),
+]
+
+// Mutation testing
+const fee = slice("03/late-fee", "original")
+const originalHtml = await highlight(fee.code)
+const mutantHtml: Record<string, string> = {}
+const labels: Record<string, string> = {}
+for (const m of mutants) {
+  const s = slice("03/late-fee", m.id)
+  const code = s.code.split("\n").map((l) => l.replace(/^ {4}/, "")).join("\n").replace(/^fn: /, "").replace(/,$/, "")
+  mutantHtml[m.id] = await highlight(code, { marks: s.marks })
+  labels[m.id] = inline(m.label)
+}
+
+const s = section("03")
+---
+<SectionLayout num="03" page="teach" description="Standard testing: levels, test doubles, what each level costs, and tests that can fail.">
+  <Beat id="what-holds-behaviour" title="Types and lint pass. Is it right?" kicker="From last time" wide>
+    <p slot="lead">This library late-fee function passes type checking and lint. Read the rule in its comment, then decide whether the example test checks that rule.</p>
+    <div class="t3-recall">
+      <CodePanel snippet="03/recall" region="fn" title="late-fee.ts" static />
+      <div>
+        <CodePanel snippet="03/recall" region="test" title="late-fee.test.ts" static />
+        <RunPanel client:visible title="late-fee.test.ts" lines={recallLines} prompt="A book comes back a month late. Does the test pass?" answer="No. lateFee(30) returns 750, because the function never applies the cap of $5 (500 cents) that its comment states. The test expects 500, so it fails, and it has caught the bug." note="Output captured from Node when the site was built. The page shows the function and its test as two files; the site runs them together as one file, recall.ts, which is the name on the command line." />
+      </div>
+    </div>
+    <p class="caption">A test runs the code on an input and compares the result with an expectation. Check whether the assertion would notice an incorrect late fee.</p>
+  </Beat>
+
+  <Beat id="levels" title="Test levels: which components run?" kicker="Try it" wide>
+    <p slot="lead">This diagram shows the parts of a small web app. A browser sends requests to the HTTP handler, which calls a service; the service reads and writes through a store, which talks to the database. The push channel is the live connection the server uses to send updates to browsers that are already open, such as new results. Move the test boundary to compare a unit test, an integration test, an in-process system test, and an end-to-end test. The labels identify real components, test replacements, and components left out.</p>
+    <Levels client:visible />
+    <p class="caption">Compare which components run together at each level. Broader tests can detect interaction problems that a single-function test cannot exercise.</p>
+  </Beat>
+
+  <Beat id="doubles" title="Test doubles" wide>
+    <p slot="lead">When a test replaces a dependency, that replacement is a test double. These examples replace a library-loan store or a mailer; the categories come from Gerard Meszaros's <em>xUnit Test Patterns</em>.</p>
+    <Doubles client:visible cards={doubles} />
+    <p class="caption">Select a test double and run its example. Notice whether it returns a prepared answer, records a call, or enforces behaviour of its own.</p>
+  </Beat>
+
+  <Beat id="mock-and-fake" title="The same case, with a mock and with a fake" kicker="Try it" wide>
+    <p slot="lead">The rule: a book that is out cannot be lent, and the member is told so. Two tests of the same case: one written with a mock, one with a fake. The mock is told in advance which call to expect, and accepts it. The fake, <code>FakeLoans</code>, keeps a map of who holds each book and throws an error if a loan is saved for a book that someone already has, as the real store does. Its code is shown below the test.</p>
+    <CodePanel snippet="03/lend-mock" region="lend" title="lend.ts" static />
+    <div class="t3-pair">
+      <div>
+        <CodePanel snippet="03/lend-mock" region="test" title="With a mock" static />
+        <RunPanel client:visible title="lend-mock.test.ts" lines={mockLines} prompt="Does the test pass on the mock?" note="Output captured from Node when the site was built." />
+      </div>
+      <div>
+        <CodePanel snippet="03/lend-fake" region="test" title="With a fake" static />
+        <CodePanel snippet="03/lend-fake" region="fake" title="The fake: FakeLoans" static />
+        <RunPanel client:visible title="lend-fake.test.ts" lines={fakeLines} prompt="Does the test pass on the fake?" note="Output captured from Node when the site was built." />
+      </div>
+    </div>
+    <PredictReveal client:visible prompt="Run both first. Why does one test pass and the other fail?" label="Show why">
+      <p class="reveal-answer">The mock test passes because the mock accepts exactly the call it was told to expect, so it agrees with whatever <code>lend</code> does. The fake test fails because <code>FakeLoans</code> applies the store's rule: <code>lend</code> saves a loan for Dune without checking, the fake throws because Ada already has Dune, and the member is never told the book is out.</p>
+      <p class="caption">Only the fake's test shows that <code>lend</code> breaks the rule. The mock's green result came from the belief written into the mock, not from the rule.</p>
+    </PredictReveal>
+  </Beat>
+
+  <Beat id="speed" title="How long each level takes" kicker="Measured" wide>
+    <p slot="lead">We timed three test files of the polling server, one per level, each run five times. The unit file has {L.unit.tests} tests of {L.unit.what}. The integration file has {L.integration.tests} tests of {L.integration.what}. The system file has {L.system.tests} tests of {L.system.what}. Each system test sends HTTP requests to the app, as a browser would, without opening a network connection. Times "inside the test runner" leave out starting the runner itself.</p>
+    <PredictReveal client:visible prompt={`The unit file takes ${ms(L.unit.fileMs)} inside the test runner. How long does the system file take?`} label="Show the times">
+      <p class="reveal-answer">The system file takes <strong>{ms(L.system.fileMs)}</strong> inside the test runner, about {Math.round(L.system.fileMs / L.unit.fileMs)} times the unit file's {ms(L.unit.fileMs)}. Starting the runner for any one file takes longer than that: {coldLow.toFixed(2)}–{coldHigh.toFixed(2)} s.</p>
+      <ChartFrame kind="measured" title="Time per test file, inside the runner and from a cold start (medians, log scale)" sources={levelSources}>
+        <BarChart label="Milliseconds per test file" log domain={[1, 4000]} ticks={[1, 10, 100, 1000]} unit=" ms" bars={speedBars} />
+      </ChartFrame>
+      <div class="t3-tiles">
+        {Object.values(L).map((l) => (
+          <div class="tile tile-check">
+            <p class="tile-who">{l.level}: the median single test</p>
+            <p class="tile-big">{ms(l.perTestMs)}</p>
+            <p class="tile-sub">{l.what}</p>
+          </div>
+        ))}
+      </div>
+      <p class="caption">"The median single test" is the middle value of the file's tests, each timed on its own. A file's time also includes its shared setup, such as building the app or the database, and the first test in a file pays for that setup; that is why a file takes longer than its number of tests times the median test. The whole-suite bar is the time from starting the runner to its exit: all {wholeSuite.tests} tests, in parallel, on this copy of the server. Inside the runner, the system file takes about {Math.round(L.system.fileMs / L.integration.fileMs)} times the integration file, which takes about {Math.round(L.integration.fileMs / L.unit.fileMs)} times the unit file. Starting the runner costs more than any of them, and the whole suite takes {wholeSuite.seconds.toFixed(1)} s.</p>
+    </PredictReveal>
+    <details class="t3-sizes card">
+      <summary>Google's test sizes, for comparison</summary>
+      <p>Google sorts tests by what they may touch, not by name. The table is from Simon Stewart's post <a href="https://testing.googleblog.com/2010/12/test-sizes.html">Test Sizes</a> on the Google Testing Blog (2010).</p>
+      <div class="t3-table-wrap">
+        <table class="t3-table">
+          <thead><tr><th>Feature</th><th>Small</th><th>Medium</th><th>Large</th></tr></thead>
+          <tbody>{sizes.map(([f, a, b, c]) => <tr><th scope="row">{f}</th><td>{a}</td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>By that table, the unit file is small. The other two use a database, in memory: by a strict reading they are medium. None of the three leaves the process.</p>
+    </details>
+  </Beat>
+
+  <Beat id="cadence" title="When to run what" kicker="Try it" wide>
+    <p slot="lead">Place each check on a cadence. The times here are from a cold start, including starting the test runner or the tool (the {coldLow.toFixed(2)}–{coldHigh.toFixed(2)} s bar above), because an agent that runs a check after an edit starts it fresh each time. "Opus reviews the server for regressions" is the standard-testing row of the opening page's scoreboard. Drag a check, or click it and then click a row. There is no single right answer: watch the bar for the checks you run on every edit. The slider sets how often an agent edits.</p>
+    <Cadence client:visible items={cadenceItems} sources={cadenceSources} />
+    <p class="caption">Schedule the Opus review after every edit and compare its duration with the edit interval. The chart uses cold-start timings, including tool startup.</p>
+  </Beat>
+
+  <Beat id="kinds" title="Kinds of tests" kicker="Try it" wide>
+    <p slot="lead">Explore six kinds of tests using library-app examples. Each tab has a small demo that runs in this page.</p>
+    <Gallery client:visible kinds={kinds} />
+  </Beat>
+
+  <Beat id="mutation" title="Mutation testing" kicker="Try it" wide>
+    <p slot="lead">Mutation testing changes the code in small ways and runs your tests on each change. Each change is a mutant. StrykerJS does this for TypeScript.</p>
+    <Mutation client:visible originalHtml={originalHtml} mutantHtml={mutantHtml} labels={labels} />
+    <p class="caption">Click a mutant to see its code. Predict, run, then add tests and watch which mutants each one kills. A test that passes on a particular mutant does not detect that change. Section 04 uses a tool to generate mutants for a whole module; this smaller demo executes the displayed code in your browser.</p>
+  </Beat>
+
+  <Beat id="concept-question" title="Green on both" kicker="Vote">
+    <ConceptQuestion
+      client:visible
+      id="03-green-on-both"
+      question="A test passes on the correct version of a function and on a broken one. What has it tested?"
+      options={[
+        { id: "a", html: "That the function is correct." },
+        { id: "b", html: "Only what the two versions do the same way. It cannot catch the bug that separates them." },
+        { id: "c", html: "Both versions, so it is a strong test." },
+        { id: "d", html: "Nothing. Delete it." },
+      ]}
+      answer="b"
+      why="B. The test may still pin something worth keeping, so deleting it (D) goes too far. But for the bug that separates the two versions, it is blind. That is why a test should be seen to fail on the broken version before you trust it."
+    />
+  </Beat>
+
+  <Beat id="your-turn" title="Your turn" kicker="Exercise">
+    <p slot="lead">In the polling-app exercise, Ada changes her vote while a slide showing the live results is open on the big screen. The existing tests pass. Add a failing test at each of the three required levels, then repair the code.</p>
+    <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
+  </Beat>
+</SectionLayout>

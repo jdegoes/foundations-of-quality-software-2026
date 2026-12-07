@@ -1,0 +1,23 @@
+---
+// Section 09's scene: forty phones at the booth, one of them pressing "Something went wrong",
+// and a single line of text travelling to the agent.
+---
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="Forty phones at a booth, one pressing a button that sends one sentence">
+  <!-- forty phones, eight by five -->
+  {Array.from({ length: 40 }, (_, i) => {
+    const x = 16 + (i % 8) * 22
+    const y = 24 + Math.floor(i / 8) * 34
+    return i === 21
+      ? <rect x={x - 3} y={y - 4} width="20" height="32" rx="4" class="illo-line" />
+      : <rect x={x} y={y} width="14" height="24" rx="3" class="illo-thin" />
+  })}
+  <circle cx="133" cy="98" r="15" class="illo-ripple" />
+  <!-- the one sentence -->
+  <path d="M150 98c30 0 46 0 70 0" class="illo-line" />
+  <path d="M212 91l9 7-9 7" class="illo-line" />
+  <path d="M230 70h112v58H252l-14 12v-12h-8z" class="illo-line illo-report" />
+  <path d="M244 88h84M244 102h66" class="illo-thin" />
+  <!-- the button -->
+  <rect x="240" y="160" width="104" height="28" rx="14" class="illo-fill" />
+  <path d="M133 120c0 40 40 54 104 54" class="illo-thin" stroke-dasharray="3 4" />
+</svg>
