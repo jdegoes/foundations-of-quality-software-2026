@@ -37,7 +37,9 @@ const cards: ErrorCard[] = [
 ]
 
 // Languages
-const rows: ModelRow[] = errorModels.map((m) => ({
+// Four contrasting rows: forced (Java), warns (Rust), one channel (TypeScript), and Effect.
+const keep = ["java", "rust", "typescript", "effect"]
+const rows: ModelRow[] = keep.map((id) => errorModels.find((m) => m.id === id)!).map((m) => ({
   id: m.id,
   language: m.language,
   expected: inline(m.expected),
@@ -73,21 +75,26 @@ const domainHtml = await highlight(slice("01/layers", "domain").code)
 const defectHtml = await highlight(slice("01/layers", "defect").code)
 
 // Concept question
+// A new case for transfer: the "Network timeout" card from the sort, at a layer that has already retried.
 const options = [
-  { id: "a", html: inline("Pass `FileNotFound` up unchanged, so `startServer` fails with a file error.") },
-  { id: "b", html: inline("Turn it into `ConfigMissing` with the path, so the top level can tell the person which file to create.") },
-  { id: "c", html: inline("Catch it and return the default settings.") },
+  { id: "a", html: inline("Pass `NetworkTimeout` up unchanged, so the HTTP handler receives a network error.") },
+  { id: "b", html: inline("Turn it into `PaymentUnavailable`, so the shop can tell the customer that payment is down and to try again later.") },
+  { id: "c", html: inline("Retry the charge again.") },
   { id: "d", html: inline("Turn it into a defect with `Effect.orDie`.") },
 ]
+
+// Reading E off a signature: three declarations, highlighted from a checked snippet.
+const readE = await highlight(slice("01/read-e", "signatures").code)
 ---
 <SectionLayout num="01" page="teach" description="Typed errors: expected failures in the type, defects at the edge, and the compiler checking the difference.">
   <Beat id="recall" title="What did the compiler prove?" kicker="From last time">
-    <p slot="lead">Thirty seconds. Section 00's check was the type checker. What does it catch, and what does it leave open?</p>
-    <PredictReveal client:visible mode="discuss" prompt="Tell your neighbour what the type checker caught in section 00, and one mistake it let through. Then compare with our notes.">
+    <p slot="lead">Thirty seconds. In section 00, the type checker proved that each value fits where it is used. Here is a signature it would accept:</p>
+    <pre class="recall-sig"><code>function loadConfig(path: string): Config</code></pre>
+    <PredictReveal client:visible mode="discuss" prompt="With your neighbour: what can go wrong when you call loadConfig, and where does its type say so? Then compare with our notes.">
       <div class="recall card">
         <p class="eyebrow">Section 00, {previous.label.toLowerCase()}, catches</p>
         <p class="recall-claim">{previous.catches}</p>
-        <p class="recall-next">Ordinary return types do not list the exceptions a call may throw. This lesson adds expected failures to the type so the compiler can check their handlers.</p>
+        <p class="recall-next">A missing file, no permission to read it, or broken JSON can all go wrong, and nothing in <code>Config</code> says so: an ordinary return type does not list the failures a call may throw. This section puts expected failures into the type, so the compiler can check that each one is handled.</p>
       </div>
     </PredictReveal>
   </Beat>
@@ -99,7 +106,7 @@ const options = [
   </Beat>
 
   <Beat id="reading-effect" title="Reading Effect code" wide>
-    <p slot="lead">The rest of this section uses Effect, the TypeScript library the polling app is written in. An Effect is a description of work that has not run yet; its type says what it produces and how it can fail. These are the only names you need to read the examples. The reference at the end of the page has more, with code.</p>
+    <p slot="lead">The rest of this section uses Effect, the TypeScript library the polling app is written in. An Effect is a description of work that has not run yet; its type says what it produces and how it can fail. These are the only names you need to read the examples. Three more, with code, are at the end of the page.</p>
     <dl class="effect-read">
       <div><dt><code>Effect.Effect&lt;A, E&gt;</code></dt><dd>Work that succeeds with a value of type <code>A</code> or fails with an expected error of type <code>E</code>. <code>Effect.Effect&lt;Quote&gt;</code>, with no <code>E</code>, cannot fail with an expected error.</dd></div>
       <div><dt><code>Effect.succeed(x)</code> and <code>Effect.fail(e)</code></dt><dd>An Effect that succeeds with <code>x</code>, and one that fails with the expected error <code>e</code>, which goes into <code>E</code>.</dd></div>
@@ -125,9 +132,9 @@ const options = [
   </Beat>
 
   <Beat id="languages" title="How other languages split them" wide>
-    <p slot="lead">Most languages give the two kinds different mechanisms. Some make you handle the expected kind. TypeScript has one mechanism for both.</p>
-    <ErrorModels client:visible rows={rows} sourcesHref={url("/sources/#language-documentation")} />
-    <p class="caption">Filter the table by whether handling is compiler-checked. Effect represents expected failures in its error type, allowing TypeScript to check which remain unhandled.</p>
+    <p slot="lead">Most languages give the two kinds different mechanisms, and some make you handle the expected kind. Plain TypeScript has one mechanism for both. Four rows show the range: Java makes you handle expected errors, Rust warns you, TypeScript does neither, and Effect adds the missing channel to TypeScript.</p>
+    <ErrorModels rows={rows} sourcesHref={url("/sources/#language-documentation")} />
+    <p class="caption">Effect represents expected failures in its error type, so TypeScript can check which remain unhandled, as Java's compiler does for checked exceptions.</p>
   </Beat>
 
   <Beat id="error-union" title="The compiler tracks the union" kicker="Try it" wide>
@@ -136,22 +143,30 @@ const options = [
     <p class="caption">Turn handlers off one at a time and read the message. Without the declared type, the leftover errors would widen the inferred <code>E</code> and nothing would complain. Every message is tsc 7.0.2's own.</p>
   </Beat>
 
-  <Beat id="concept-question" title="What should loadConfig do?" kicker="Vote">
-    <p slot="lead">A new example, not the config.ts from the start of the section. A server cannot start without its configuration file. Three functions are involved, each knowing something different: <code>readFile</code> knows only that a path does not exist; <code>loadConfig</code> knows that the file is the configuration and that the server needs it; <code>startServer</code> knows only that startup failed. <code>loadConfig</code> can pass an error up unchanged, turn it into a new expected error such as <code>ConfigMissing</code>, recover with a default, or turn it into a defect.</p>
-    <ConceptQuestion
-      client:visible
-      id="01-load-config"
-      question="readFile fails with FileNotFound inside loadConfig. The server cannot start without its config, and the person running it can create the file. What should loadConfig turn the error into?"
-      options={options}
-      answer="b"
-      why="B. The person can fix it, so it is expected, and loadConfig is the layer that knows a missing file means missing config. A leaks a file detail that startServer cannot interpret. C is the catch-all from the start of this section. D is tempting, but it reports a fixable mistake as a crash with a stack trace."
-    />
+  <Beat id="read-e" title="Read the failures off the signature" kicker="Try it" wide>
+    <p slot="lead">With <code>E</code> in the type, a signature tells you which expected errors a caller must handle, before you read the body. Three declarations, each a function that returns an Effect:</p>
+    <div class="read-e" set:html={readE} />
+    <PredictReveal client:visible prompt="For each function, which expected errors must a caller handle? And which one can fail only with a defect?" label="Show the answer">
+      <p class="reveal-answer">Read <code>E</code>, the second type argument. <code>loadConfig</code>'s caller must handle <code>ConfigMissing</code>. <code>readText</code>'s caller must handle two errors, <code>FileNotFound</code> and <code>PermissionDenied</code>, the union in its <code>E</code>. <code>quote</code> has no <code>E</code>: it cannot fail with an expected error, so anything that goes wrong inside it is a defect, and a caller has nothing to handle.</p>
+    </PredictReveal>
   </Beat>
 
   <Beat id="layers" title="The same error at different layers" kicker="Try it" wide>
     <p slot="lead">Consider a server that cannot start without its configuration file. A missing file can mean different things to <code>readFile</code>, <code>loadConfig</code>, and <code>startServer</code>; select each function to see what it knows.</p>
     <SameError client:visible layers={layers} readHtml={readHtml} domainHtml={domainHtml} defectHtml={defectHtml} />
-    <p class="caption">Select <code>loadConfig</code> and compare the two conversions. Which one gives <code>startServer</code>, and through it the person running the server, enough information to create the missing file?</p>
+    <p class="caption">Select <code>loadConfig</code> and compare the two conversions. Which one gives <code>startServer</code>, and through it the person running the server, enough information to create the missing file? This settles the "File not found" card from the sort: expected, at the layer that knows what the file is.</p>
+  </Beat>
+
+  <Beat id="concept-question" title="A timeout after three retries" kicker="Vote">
+    <p slot="lead">A new case: the "Network timeout" card from the sort. In a shop's checkout, <code>chargeCard</code> calls the payment provider. It has already retried three times, and the provider is still not answering, so it fails with <code>NetworkTimeout</code>. The checkout service decides what that error becomes before the HTTP handler sees it. The customer cannot fix the network, but can try again later or pay another way.</p>
+    <ConceptQuestion
+      client:visible
+      id="01-timeout"
+      question="What should the checkout service turn NetworkTimeout into?"
+      options={options}
+      answer="b"
+      why="B. The customer can act on it, by trying later or paying another way, so it stays an expected error; and checkout is the layer that knows a timeout here means the payment is unavailable. A leaks a network detail that the HTTP handler cannot turn into a useful answer. C: chargeCard has already retried three times, so a fourth try only makes the customer wait longer. D reports something the customer can act on as a crash with a stack trace."
+    />
   </Beat>
 
   <Beat id="defects-at-the-edge" title="Catch defects at the edge, and only there" wide>
@@ -160,38 +175,18 @@ const options = [
     <p class="caption">Play both runs, and compare what the user sees with what the logs say.</p>
   </Beat>
 
-  <Beat id="vocabulary" title="The words in Effect" kicker="Reference" wide>
-    <p slot="lead">These Effect 4.2 APIs define, propagate, and handle the failures used in the exercise.</p>
+  <Beat id="vocabulary" title="Three more words in Effect" kicker="Reference" wide>
+    <p slot="lead">The names in "Reading Effect code", at the start of this section, cover the examples. The exercise also uses these three. Together with that list, they are the whole vocabulary the exercise needs.</p>
     <div class="vocab">
       <div class="vocab-item">
-        <p class="vocab-term"><code>Data.TaggedError</code></p>
-        <p class="vocab-def">An error class with a <code>_tag</code>, which handlers match on.</p>
-        <CodePanel snippet="01/vocabulary" region="tagged" title="shop.ts" static />
-      </div>
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Effect.Effect&lt;A, E&gt;</code></p>
-        <p class="vocab-def">Succeeds with <code>A</code> or fails with <code>E</code>. Read <code>E</code> off the signature.</p>
-        <CodePanel snippet="01/vocabulary" region="signature" title="shop.ts" static />
-      </div>
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Effect.fail</code> and <code>Effect.die</code></p>
-        <p class="vocab-def"><code>Effect.fail</code> creates an expected failure in <code>E</code>; <code>Effect.die</code> creates a defect outside that error type.</p>
+        <p class="vocab-term"><code>Effect.die</code></p>
+        <p class="vocab-def">Creates a defect, outside <code>E</code>, where <code>Effect.fail</code> creates an expected failure in it.</p>
         <CodePanel snippet="01/vocabulary" region="fail-die" title="shop.ts" static />
-      </div>
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Effect.catchTag</code></p>
-        <p class="vocab-def">Handles one tag and removes it from <code>E</code>.</p>
-        <CodePanel snippet="01/vocabulary" region="catch-tag" title="shop.ts" static />
       </div>
       <div class="vocab-item">
         <p class="vocab-term"><code>Effect.catchTags</code></p>
         <p class="vocab-def">Handles several tags at once.</p>
         <CodePanel snippet="01/vocabulary" region="catch-tags" title="shop.ts" static />
-      </div>
-      <div class="vocab-item">
-        <p class="vocab-term"><code>Effect.orDie</code></p>
-        <p class="vocab-def">Turns every error left in <code>E</code> into a defect.</p>
-        <CodePanel snippet="01/vocabulary" region="or-die" title="shop.ts" static />
       </div>
       <div class="vocab-item">
         <p class="vocab-term"><code>Cause</code></p>

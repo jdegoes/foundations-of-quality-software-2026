@@ -7,23 +7,17 @@ import PresenterBar from "../components/PresenterBar.astro"
 import PageNav from "../components/PageNav.astro"
 import PickYourRungs from "../sections/closing/PickYourRungs.tsx"
 import FullLadder from "../sections/closing/FullLadder.astro"
+import LadderPicture from "../sections/closing/LadderPicture.astro"
 import PredictReveal from "../components/PredictReveal.tsx"
 import { rungs } from "../data/ladder.ts"
 import { judgeRatio, opusRatioSpan } from "../sections/closing/costs.ts"
 import { evalJudges, range } from "../data/trials.ts"
-import { sections, sectionHref } from "../data/sections.ts"
 import "../styles/sections/closing.css"
 
 const span = opusRatioSpan()
 const list = (xs: ReadonlyArray<string>) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`
 const techniques = list(span.techniques.map((t) => t.toLowerCase()))
 const k = (n: number) => n.toLocaleString("en-US")
-
-const pages = [
-  { id: "teach", label: "Teach" },
-  { id: "exercise", label: "Exercise" },
-  { id: "debrief", label: "Debrief" },
-] as const
 ---
 <BaseLayout title="Closing" description="Closing: pick the cheapest check that catches each kind of defect, and what each check costs." bodyClass="page-closing">
   <Fragment slot="actions">
@@ -41,7 +35,7 @@ const pages = [
     </header>
 
     <Beat id="which-check" title="Which check catches it?" kicker="Try it" wide>
-      <p slot="lead">Each kind of defect below has one check built to catch it; other checks may catch some cases. The first column, Reading, is a person or an AI agent reading the code. After it, the columns run in ladder order (the order of the opening's “What catches what” rungs, which is also the order of the sections). Broadly, the first checks run in about a second with no model tokens, and the later ones take longer or need someone to investigate. The list above the table gives each check's measured cost for one run and the code it was timed on; the times come from different code, so read them as a rough guide, not a ranking. Choose a defect, click the column of the check you think is built for it, then press Show it to compare your answer with the workshop's recommendation.</p>
+      <p slot="lead">Each kind of defect below has one check built to catch it; other checks may catch some cases. The first column, Reading, is a person or an AI agent reading the code. After it, the columns run in ladder order (the order of the opening's “What catches what” rungs, which is also the order of the sections). Broadly, the first checks run in about a second with no model tokens, and the later ones take longer or need someone to investigate. Each answer shows the measured cost of the checks involved and the code each was timed on. Choose a defect, click the column of the check you think is built for it, then press Show it to compare your answer with the workshop's recommendation.</p>
       <PickYourRungs client:visible />
       <p class="caption">The suggested checks reflect this workshop's judgement about each problem. The cost table below links to the measurements; code review remains useful for problems your checks do not cover.</p>
     </Beat>
@@ -55,21 +49,11 @@ const pages = [
       </PredictReveal>
     </Beat>
 
-    <section class="closing-index" aria-labelledby="closing-index-title">
-      <h2 id="closing-index-title">Back through the morning</h2>
-      <ol class="closing-sections">
-        {sections.map((s) => (
-          <li>
-            <span class="closing-num">{s.num}</span>
-            <span class="closing-title">{s.ready ? <a href={sectionHref(s)}>{s.title}</a> : s.title}</span>
-            <span class="closing-pages">
-              {pages.map((p) => (s.ready ? <a href={sectionHref(s, p.id)}>{p.label}</a> : <span>{p.label}</span>))}
-            </span>
-          </li>
-        ))}
-      </ol>
+    <Beat id="the-ladder" title="The whole ladder, with costs" kicker="Summary" wide>
+      <p slot="lead">The day as one picture. Each rung is a check, in the order you met them, labelled with the kind of defect it is built for, what one run costs, and what it takes to write. Click a rung to go back to its section.</p>
+      <LadderPicture />
       <p class="caption"><a href={url("/")}>The opening</a> · <a href={url("/sources/")}>Where every number comes from</a></p>
-    </section>
+    </Beat>
     <footer class="closing-foot"><PageNav href={url("/closing/")} /></footer>
   </main>
   <PresenterBar />

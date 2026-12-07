@@ -1,55 +1,52 @@
-// Two agents in separate sessions, stepped one turn at a time. The attacker may add tests and may
-// not edit the source; the defender may edit the source and may not delete tests. A held-out set,
-// which neither sees, gives the verdict. A diagram, not a run.
-import { useState } from "preact/hooks"
+// Two agents in separate sessions, drawn as two columns with their permissions and turns, and the
+// held-out attacks below. Beside it, the failure the split prevents: one agent with both jobs
+// "repairs" by deleting the failing attack. A diagram and an illustrative diff, not a run.
 import { Icon } from "../../components/Icon.tsx"
 
-interface Turn {
-  readonly who: "attacker" | "defender" | "verdict"
-  readonly text: string
-}
-
-const TURNS: ReadonlyArray<Turn> = [
-  { who: "attacker", text: "Writes tests that fail on the code as it is. A test that passes is thrown out." },
-  { who: "defender", text: "Changes the source until every test passes. It cannot delete or edit a test." },
-  { who: "attacker", text: "Attacks the repaired code with new tests. Anything that fails is a new finding." },
-  { who: "defender", text: "Repairs again." },
-  { who: "attacker", text: "Finds nothing new that fails. The rounds stop." },
-  { who: "verdict", text: "Held-out attacks, which neither agent has seen, run against the final code." },
-]
-
-const ROLE = {
-  attacker: { name: "Attacker", may: "may add tests", mayNot: "may not edit the source" },
-  defender: { name: "Repairer", may: "may edit the source", mayNot: "may not delete or edit tests" },
-} as const
+const ROLES = [
+  {
+    id: "attacker",
+    name: "Attacker",
+    may: "may add tests",
+    mayNot: "may not edit the source",
+    turns: ["Writes tests that fail on the code as it is; a test that passes on it proves nothing and does not count.", "Attacks each repaired version with new tests, until nothing new fails."],
+  },
+  {
+    id: "repairer",
+    name: "Repairer",
+    may: "may edit the source",
+    mayNot: "may not delete or edit tests",
+    turns: ["Changes the source until every attack passes.", "Repairs again after each new attack."],
+  },
+] as const
 
 export default function AttackerDefender() {
-  const [step, setStep] = useState(0)
-  const turn = TURNS[step]
   return (
     <div class="ad">
       <div class="ad-lanes">
-        {(["attacker", "defender"] as const).map((who) => (
-          <div key={who} class={`ad-lane card ${turn?.who === who ? "is-active" : ""}`}>
-            <p class="ad-name">{ROLE[who].name}</p>
-            <p class="ad-rule"><Icon name="check" /> {ROLE[who].may}</p>
-            <p class="ad-rule ad-not"><Icon name="cross" /> {ROLE[who].mayNot}</p>
+        {ROLES.map((r) => (
+          <div key={r.id} class="ad-lane card">
+            <p class="ad-name">{r.name}</p>
+            <p class="ad-rule"><Icon name="check" /> {r.may}</p>
+            <p class="ad-rule ad-not"><Icon name="cross" /> {r.mayNot}</p>
             <ol class="ad-turns">
-              {TURNS.map((t, i) => (t.who === who && i <= step ? <li key={i}><span class="ad-n">{i + 1}</span>{t.text}</li> : null))}
+              {r.turns.map((t, i) => <li key={i}><span class="ad-n">{i + 1}</span>{t}</li>)}
             </ol>
           </div>
         ))}
       </div>
-      <div class={`ad-verdict ${turn?.who === "verdict" ? "is-active" : ""}`}>
+      <div class="ad-verdict">
         <span class="ad-name">Held-out attacks</span>
-        <span>{step === TURNS.length - 1 ? TURNS[step]?.text : "Kept away from both agents until the end."}</span>
+        <span>Kept away from both agents, then run against the final code.</span>
       </div>
-      <div class="code-controls">
-        <button type="button" class="btn" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
-        <button type="button" class="btn btn-primary" disabled={step === TURNS.length - 1} onClick={() => setStep(step + 1)}>
-          Next turn <Icon name="arrow" />
-        </button>
-        <span class="ad-count">Turn {step + 1} of {TURNS.length}</span>
+      <div class="ad-counter card">
+        <p class="ad-name">Without the split: one agent with both jobs</p>
+        <p>The attack that expects <code>accepts(0)</code> to be false fails. The agent may edit anything, and the quickest way to green is this change to the test file:</p>
+        <pre class="ad-diff">{`  test/attacks.test.ts
+- test("an order of 0 items is refused", () => {
+-   assert.equal(accepts(0), false)
+- })`}</pre>
+        <p>Every test now passes, and the bug is still there. With the jobs split, the repairer is not allowed to make this change, and the held-out attacks would catch the bug even if it did. (Illustrative: a diff we wrote to show the move, not output from a run.)</p>
       </div>
     </div>
   )

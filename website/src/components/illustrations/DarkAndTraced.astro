@@ -2,7 +2,7 @@
 // Section 10's scene: on the left, a dashboard that shows one line and a question over it; on the
 // right, the same run as a tree of timed spans. No span names, no numbers.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A dashboard with one line of numbers and a question mark, next to a tree of timed spans">
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="On the left, dark/: a dashboard where the ballots and the counted votes disagree, with a question mark. On the right, traced/: a tree of timed spans that can say which poll and which step">
   <!-- dashboard -->
   <rect x="12" y="30" width="150" height="104" rx="10" class="illo-line" />
   <path d="M87 134v16M64 150h46" class="illo-line" />
@@ -18,4 +18,9 @@
   <path d="M260 96h40" class="illo-bar illo-bar-2" />
   <path d="M302 120h12" class="illo-bar illo-bar-2" />
   <path d="M316 144h16" class="illo-bar illo-bar-2" />
+  <!-- labels -->
+  <text x="87" y="66" text-anchor="middle" class="illo-word">ballots ≠ counted</text>
+  <text x="87" y="172" text-anchor="middle" class="illo-word">dark/: one number</text>
+  <text x="267" y="174" text-anchor="middle" class="illo-word">which poll? which step?</text>
+  <text x="267" y="208" text-anchor="middle" class="illo-word">traced/: spans</text>
 </svg>

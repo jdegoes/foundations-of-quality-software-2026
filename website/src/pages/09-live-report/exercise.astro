@@ -50,8 +50,8 @@ const boothRules = [
       { name: "It no longer happens", detail: "The repaired booth passes the checks for the reported failure." },
     ]}
     leaveAlone={[
-      { path: "check/", why: "It holds the tests that judge your repair, and a copy of the booth as it shipped, with its bug, so the check can compare your repair against it. Leave it closed until you are green." },
-      { path: "afternoon.mjs", why: "Simulates one afternoon of use at the booth: forty participants joining and voting. It also measures the behaviour the check evaluates, so reading it gives the problem away. Run it through `pnpm start`; leave its source unread during the exercise." },
+      { path: "check/", why: "The tests that judge your repair, and the booth as it shipped. Closed until you are green." },
+      { path: "afternoon.mjs", why: "One simulated afternoon at the booth; its source gives the problem away. Run it through `pnpm start`." },
     ]}
     testYourself={[
       "Give one agent the sentence and the code. Give another the report your instrumented booth produces. Ask both what happened and how sure they are.",

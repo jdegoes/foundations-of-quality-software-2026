@@ -21,6 +21,8 @@ export interface SignatureCard {
   readonly cheats?: ReadonlyArray<Cheat>
   /** One sentence on why. */
   readonly why: string
+  /** A worked example: shown answered, with no guess. */
+  readonly worked?: boolean
 }
 
 export default function SignatureDeck({ cards }: { cards: ReadonlyArray<SignatureCard> }) {
@@ -28,13 +30,13 @@ export default function SignatureDeck({ cards }: { cards: ReadonlyArray<Signatur
   const [proved, setProved] = useState<ReadonlyArray<string>>([])
   const card = cards[index]
   if (!card) return null
-  const shown = proved.includes(card.id)
+  const shown = card.worked === true || proved.includes(card.id)
   return (
     <div class="deck">
       <div class="tabs deck-tabs" role="tablist" aria-label="Signatures" onKeyDown={onTabListKey}>
         {cards.map((c, i) => (
           <button key={c.id} type="button" role="tab" aria-selected={i === index} tabIndex={i === index ? 0 : -1} class="tab deck-tab" onClick={() => setIndex(i)}>
-            {i + 1}
+            {c.worked ? "Example" : i}
           </button>
         ))}
       </div>

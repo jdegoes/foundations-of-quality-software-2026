@@ -1,5 +1,6 @@
-// Where the idea comes from, in three steps: the competent programmer hypothesis, the coupling
-// effect, and the limit Just et al. measured. The last step asks for a guess before it shows the
+// Where the idea comes from, in three steps, the first two on canRenew: the competent programmer
+// hypothesis (a plausible slip is one symbol off), the coupling effect (suite B kills two single
+// mutants and their combination, captured from Node), and the limit Just et al. measured. The last step asks for a guess before it shows the
 // share of real faults no mutant stands in for. The figures are passed in from trials.ts.
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
@@ -13,48 +14,15 @@ export interface PremiseProps {
   uncoupledPct: number
   sourceHref: string
   sourceLabel: string
+  /** The two single mutants of canRenew and their combination, highlighted (snippet 04/coupling). */
+  versionsHtml: string
+  /** That snippet's output, captured from Node: which of suite B's tests fail on each version. */
+  couplingLines: ReadonlyArray<string>
 }
 
 const STEPS = ["Small changes", "Combined faults", "Limits of mutation testing"] as const
 
-function Near() {
-  return (
-    <svg class="illo pm-svg" viewBox="0 0 360 200" role="img" aria-label="Programs drawn as points. The correct program and the buggy one differ by one symbol of source code, close together.">
-      <rect class="illo-thin" x="10" y="10" width="340" height="180" rx="10" />
-      <text class="pm-label" x="24" y="34">All programs</text>
-      <circle class="illo-thin" cx="90" cy="140" r="4" />
-      <circle class="illo-thin" cx="300" cy="60" r="4" />
-      <circle class="illo-thin" cx="270" cy="160" r="4" />
-      <circle class="illo-thin" cx="60" cy="70" r="4" />
-      <circle class="illo-fill" cx="180" cy="100" r="7" />
-      <circle class="illo-line" cx="212" cy="112" r="7" />
-      <path class="illo-ripple" d="M187 103 L205 109" />
-      <text class="pm-label" x="140" y="82">correct</text>
-      <text class="pm-label" x="196" y="140">yours: one symbol off</text>
-    </svg>
-  )
-}
-
-function Stack() {
-  return (
-    <svg class="illo pm-svg" viewBox="0 0 360 200" role="img" aria-label="A larger bug drawn as three small changes in a row. The coupling hypothesis relates detection of individual changes to detection of their combination.">
-      <circle class="illo-fill" cx="50" cy="150" r="7" />
-      <path class="illo-line" d="M58 146 L120 120" />
-      <circle class="illo-line" cx="128" cy="116" r="6" />
-      <path class="illo-line" d="M135 112 L200 90" />
-      <circle class="illo-line" cx="208" cy="86" r="6" />
-      <path class="illo-line" d="M215 82 L282 56" />
-      <circle class="illo-line" cx="290" cy="52" r="7" />
-      <path class="illo-ripple" d="M58 156 C150 170 260 120 288 62" />
-      <text class="pm-label" x="30" y="180">correct</text>
-      <text class="pm-label" x="88" y="104">change 1</text>
-      <text class="pm-label" x="170" y="72">change 2</text>
-      <text class="pm-label" x="250" y="34">a larger bug</text>
-    </svg>
-  )
-}
-
-export default function Premise({ faults, coupledPct, newOperatorPct, uncoupledPct, sourceHref, sourceLabel }: PremiseProps) {
+export default function Premise({ faults, coupledPct, newOperatorPct, uncoupledPct, sourceHref, sourceLabel, versionsHtml, couplingLines }: PremiseProps) {
   const [step, setStep] = useState(0)
   const [shown, setShown] = useState(false)
   return (
@@ -71,21 +39,20 @@ export default function Premise({ faults, coupledPct, newOperatorPct, uncoupledP
       </ol>
       <div class="pm-body card">
         {step === 0 && (
-          <div class="pm-pair">
-            <Near />
-            <div>
-              <p class="pm-name">The competent programmer hypothesis</p>
-              <p>This hypothesis treats a programmer's implementation as close to a correct one. Small errors, such as an incorrect operator or boundary, motivate the small changes made by mutation operators. In the diagram, "one symbol off" means one operator or boundary of the source code changed.</p>
-            </div>
+          <div class="pm-limit">
+            <p class="pm-name">The competent programmer hypothesis</p>
+            <p>This hypothesis treats a programmer's implementation as close to a correct one: the bugs people actually write are usually one symbol off. On <code>canRenew</code>, a plausible slip is writing the renewal limit as</p>
+            <p><code>if (loan.renewals &gt; 2) return false</code> instead of <code>if (loan.renewals &gt;= 2) return false</code></p>
+            <p>which lets a third renewal through. That is exactly the kind of change a mutation operator makes: StrykerJS's EqualityOperator turns <code>&gt;=</code> into <code>&gt;</code>. So a suite that notices the mutant also notices the slip.</p>
           </div>
         )}
         {step === 1 && (
-          <div class="pm-pair">
-            <Stack />
-            <div>
-              <p class="pm-name">The coupling effect, a hypothesis</p>
-              <p>The coupling hypothesis proposes that tests detecting simple faults will often also detect combinations of those faults. This motivates testing small mutations, but does not guarantee that every larger bug will be detected.</p>
-            </div>
+          <div class="pm-limit">
+            <p class="pm-name">The coupling effect, a hypothesis</p>
+            <p>The coupling hypothesis proposes that tests detecting simple faults will often also detect combinations of those faults. Here are two single mutants of <code>canRenew</code> and a larger bug made of both, run against suite B, the suite that kills every single mutant:</p>
+            <div class="code"><div class="code-body" dangerouslySetInnerHTML={{ __html: versionsHtml }} /></div>
+            <pre class="pm-out" aria-label="Output, captured from Node when the site was built">{couplingLines.join("\n")}</pre>
+            <p>The tests that catch each small change also catch the two together. This is why testing small mutations is worth doing, but it is a tendency, not a guarantee: the next step measures how often it fails on real bugs.</p>
           </div>
         )}
         {step === 2 && (

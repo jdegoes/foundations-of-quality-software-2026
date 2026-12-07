@@ -1,18 +1,49 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import Scoreboard from "../../components/Scoreboard.astro"
-import { url } from "../../lib/url.ts"
-import { originalSuite, range, repeats, sourceHref, trials, wholeSuite } from "../../data/trials.ts"
+import RoomTally from "../../components/RoomTally.tsx"
+import ChartFrame from "../../components/charts/ChartFrame.tsx"
+import DotPlot from "../../components/charts/DotPlot.tsx"
+import { originalSuite, sourceHref, trials, wholeSuite } from "../../data/trials.ts"
 
 const word = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
 const t = trials.testing
 ---
 <SectionLayout num="03" page="debrief" description="Standard testing debrief.">
-  <Debrief question="Did each of your tests fail on the code you were given before you fixed it, and did your unit test catch the bug the check inserted?">
-    <p class="debrief-lead">For comparison, a separate experiment inserted {word[t.planted]} regressions on purpose into the full polling server: changes that each break a rule stated only by a test. The server's improved test suite (after mutation testing added tests to it) states all {word[t.planted]} of those rules; its original suite states {word[originalSuite.found]}. Opus reviewed the code with its tests removed; the automated check ran the server's test suite.</p>
-    <Scoreboard trial="testing" />
-    <p class="debrief-lead">The check here is the improved test suite. Mutation testing, the technique of section 04, took the server's <a href={sourceHref(originalSuite.testsSource)}>{originalSuite.tests} tests to {originalSuite.improvedTests}</a>: each added test was written to fail on a deliberately broken copy of the code that the original tests let pass. Before mutation testing, the original suite found <a href={sourceHref(originalSuite.source)}>{originalSuite.found} of {originalSuite.planted}</a> of these regressions: it missed one. How a test suite compares with AI review therefore depends on which regressions the suite can detect.</p>
-    <p class="debrief-note">Two numbers elsewhere in this section, explained. This section's timing chart (<a href={url("/03-standard-testing/#speed")}>"How long each level takes"</a> on the teach page) shows {wholeSuite.tests} tests: the same {originalSuite.improvedTests}, plus two tests added later. They were added after the improved suite had been measured on the opening page's {repeats.regressions.planted} regressions, and cover the two it missed: it caught {repeats.regressions.check.found} of {repeats.regressions.planted} without them. That chart's {wholeSuite.seconds.toFixed(1)} s is the test runner alone; the {range(t.check.seconds, "s", 1)} on the card above is the whole check command, which first makes a copy of the server and then runs the tests.</p>
+  <Debrief
+    question="Did each of your tests fail on the code you were given before you fixed it, and did your unit test catch the bug the check inserted?"
+    more={["Which of your three tests would you trust on the next change, and which only because you watched it fail first?"]}
+  >
+    <p class="debrief-lead"><strong>A test suite is only as good as the rules it states.</strong> In a separate experiment, we inserted {word[t.planted]} regressions on purpose into the full polling server, each breaking a rule stated only by a test. The server's original test suite caught {word[originalSuite.found]} of them. After mutation testing (section 04) added tests to it, the improved suite caught all {word[t.planted]}. Opus, reviewing the code with its tests removed, found {t.read.found.join(" and ")} in its two reviews. The opening page's table lists these numbers among many others; here they stand side by side, because they are this section's point.</p>
+    <ChartFrame
+      kind="measured"
+      title={`Regressions caught, out of ${t.planted}: two versions of the same test suite, and two Opus reviews`}
+      sources={[
+        { label: "the original suite and the two reviews", href: sourceHref(originalSuite.source) },
+        { label: "the improved suite", href: sourceHref(t.check.source) },
+      ]}
+    >
+      <DotPlot
+        label={`Regressions caught, out of ${t.planted}`}
+        rows={[
+          { label: "The original test suite", dots: [], domain: [0, t.planted], summary: `${originalSuite.found} of ${t.planted}`, check: { value: originalSuite.found, label: `${originalSuite.found}, every run` } },
+          { label: "The improved test suite", dots: [], domain: [0, t.planted], summary: `${t.check.found} of ${t.planted}`, check: { value: t.check.found, label: `${t.check.found}, every run` } },
+          { label: "Opus, two separate reviews", dots: t.read.found, domain: [0, t.planted], summary: `${t.read.found.join(", ")} of ${t.planted}` },
+        ]}
+      />
+    </ChartFrame>
+    <p class="debrief-note">Each blue ring is one version of the suite, which gives the same result on every run; each orange dot is one Opus review. Against the original suite, a careful review did as well or better; against the improved one, it did not. Why the suite's size and run time differ between pages is explained on <a href={sourceHref(wholeSuite.source)}>the sources page</a>.</p>
+    <RoomTally
+      client:visible
+      id="03-testing"
+      title="What the room's agents found by reading, beside your tests"
+      checkName="pnpm check"
+      rows={[
+        { id: "found", label: "Tables whose agent found the bug at each of the three levels by reading", check: "your three tests, once each has failed on the given code", placeholder: "for example, 2 of 8" },
+        { id: "redfirst", label: "Tables whose three tests all failed on the given code first", check: "required: the check runs them on the given code", placeholder: "for example, 6 of 8" },
+        { id: "inserted", label: "Tables whose unit test caught the bug the check inserted", check: "required: the check breaks your overlay and expects red", placeholder: "for example, 5 of 8" },
+        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 3 min" },
+      ]}
+    />
   </Debrief>
 </SectionLayout>

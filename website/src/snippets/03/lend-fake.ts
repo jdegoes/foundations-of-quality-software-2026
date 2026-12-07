@@ -7,13 +7,13 @@ interface Loan {
   readonly member: string
 }
 interface Loans {
-  /** The real store refuses a loan for a book that is already out. */
-  save(loan: Loan): void
+  /** Records a loan and returns true. The real store throws if the book is already out. */
+  save(loan: Loan): boolean
 }
 
 /** Lend a book. If someone already has it, say so instead. */
 function lend(loans: Loans, title: string, member: string): string {
-  loans.save({ title, member })
+  if (!loans.save({ title, member })) return `${title} is out`
   return `${member} has ${title}`
 }
 
@@ -34,6 +34,7 @@ class FakeLoans implements Loans {
     const holder = this.holders.get(title)
     if (holder !== undefined) throw new Error(`${title} is already on loan to ${holder}`)
     this.holders.set(title, member)
+    return true
   }
 }
 // #endregion
@@ -43,8 +44,6 @@ test("Bo asks for Dune, which Ada has", () => {
   const fake = new FakeLoans()
   fake.save({ title: "Dune", member: "Ada" })
 
-  const answer = lend(fake, "Dune", "Bo")
-
-  assert.equal(answer, "Dune is out")
+  assert.equal(lend(fake, "Dune", "Bo"), "Dune is out")
 })
 // #endregion

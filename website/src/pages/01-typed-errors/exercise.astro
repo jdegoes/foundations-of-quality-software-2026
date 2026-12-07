@@ -20,9 +20,9 @@ const s = section("01")
     ]}
     steps={[
       "Turn every failure that a voter can do something about into its own typed error, in the error channel of an Effect. Effect calls these expected errors, kept in `E`. The rest are defects, kept out of `E`.",
-      "`Data.TaggedError` defines one. `yield*` it inside `Effect.gen` to fail (see \"The Effect words you need\"). `Effect.catchTags` handles it: it matches each error by its tag, runs your handler, and removes that error from `E`. (`Schema.TaggedError` is for an error that must be sent between processes, for example as JSON in an HTTP response; these errors stay in one process, so you do not need it.)",
+      "`Data.TaggedError` defines one. `yield*` it inside `Effect.gen` to fail (see \"The Effect words you need\", beside these steps). `Effect.catchTags` handles it: it matches each error by its tag, runs your handler, and removes that error from `E`. (`Schema.TaggedError` is for an error that must be sent between processes, for example as JSON in an HTTP response; these errors stay in one process, so you do not need it.)",
       "`cast`, the function in `src/vote.ts` that stores one vote, fails with `ParticipantRemoved` (the voter was removed from the session; told so, they can stop voting or ask the presenter to let them back in), `PollNotActive` (the poll is not open; they can wait for the next one) or `InvalidResponse` (the answer is not one of the poll's options; they can pick another), and nothing else.",
-      "`reply`, also in `src/vote.ts`, calls `cast` and turns the outcome into the sentence the voter's phone shows. Make it an `Effect.Effect<string>`: no `E`, so it cannot fail. Say so in its type, start by handling only the closed poll (`PollNotActive`), and let the compiler tell you what is left. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
+      "`reply`, also in `src/vote.ts`, calls `cast` and turns the outcome into the sentence the voter's phone shows. Make it an `Effect.Effect<string>`: no `E`, so it cannot fail, and say so in its type. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
       "A broken database is not on that list, because no voter can repair it. Leave it a defect: an exception thrown inside `Effect.sync` already is one.",
       "Write each voter's sentence in `say`, an object in `src/vote.ts`, so that every failure has its own. Then run `pnpm check`.",
     ]}
@@ -38,15 +38,7 @@ const s = section("01")
     <FivePhones slot="scene" />
     <div slot="side" class="card ex-words">
       <h3>The Effect words you need</h3>
-      <ul>
-        <li><code>Data.TaggedError</code>: an error class with a <code>_tag</code>.</li>
-        <li><code>Effect.Effect&lt;A, E&gt;</code>: succeeds with <code>A</code> or fails with <code>E</code>.</li>
-        <li><code>Effect.gen(function* () {"{ … }"})</code>: runs steps in order. Inside it, <code>yield*</code> runs an effect and gives its result, and <code>yield* new PollNotActive()</code> fails with that error.</li>
-        <li><code>Effect.fail</code>, or <code>yield*</code> an error inside <code>Effect.gen</code>: an expected failure, in <code>E</code>.</li>
-        <li><code>Effect.catchTags</code>: handles failures by tag and removes them from <code>E</code>.</li>
-        <li><code>Effect.sync</code>: a throw inside it is a defect.</li>
-      </ul>
-      <p><a href={url("/01-typed-errors/#vocabulary")}>Examples earlier in this section</a></p>
+      <p>Every name the steps use is in one place on the teach page: <a href={url("/01-typed-errors/#reading-effect")}>"Reading Effect code"</a>, plus the three at the end, <a href={url("/01-typed-errors/#vocabulary")}>"Three more words in Effect"</a> (<code>Effect.die</code>, <code>Effect.catchTags</code> and <code>Cause</code>). One reminder for step 2: inside <code>Effect.gen</code>, <code>yield* new PollNotActive()</code> fails with that error.</p>
     </div>
   </ExerciseScreen>
 </SectionLayout>

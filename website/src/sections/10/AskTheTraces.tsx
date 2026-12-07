@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "preact/hooks"
 import { causeNames, readVote } from "./VoteCause.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
 import { traces, type Trace } from "./traces.ts"
+import { PICK_EVENT, readPicks } from "./picks.ts"
 
 type Where = "all" | "failed" | "server"
 
@@ -29,7 +30,11 @@ const attributes: ReadonlyArray<{ key: string; label: string; note?: string; get
   { key: "http.response.status_code", label: "http.response.status_code", get: (t) => String(t.fields["http.response.status_code"]), compare: false },
   { key: "failed.step", label: "error.type", note: "of the failed step", get: (t) => String(t.fields["failed.step"]), compare: false },
   { key: "user.id", label: "user.id", get: (t) => String(t.fields["user.id"]), compare: false },
+  { key: "cart.total_cents", label: "cart.total_cents", get: (t) => String(t.fields["cart.total_cents"]), compare: false },
 ]
+
+/** Recorded on every span whatever the room chose: when it happened, and how it ended. */
+const ALWAYS = new Set(["hour", "http.response.status_code", "failed.step"])
 
 interface Row {
   value: string
@@ -104,11 +109,22 @@ export default function AskTheTraces() {
   const w = wheres.find((x) => x.id === where)!
   const selected = all.filter(w.test).length
   const hasSelection = where !== "all"
-  const attr = attributes.find((a) => a.key === group)
-  const groupRows = useMemo(() => (attr ? rowsFor(all, w.test, attr.get) : []), [where, group])
+  const [picks, setPicks] = useState<ReadonlyArray<string> | null>(null)
+  const [useAll, setUseAll] = useState(false)
+  useEffect(() => {
+    const update = () => { setPicks(readPicks()); setUseAll(false) }
+    update()
+    window.addEventListener(PICK_EVENT, update)
+    return () => window.removeEventListener(PICK_EVENT, update)
+  }, [])
+  const limited = picks !== null && !useAll
+  const active = limited ? attributes.filter((a) => ALWAYS.has(a.key) || picks.includes(a.key)) : attributes
+  const missing = limited ? picks.filter((k) => !attributes.some((a) => a.key === k)) : []
+  const attr = active.find((a) => a.key === group)
+  const groupRows = useMemo(() => (attr ? rowsFor(all, w.test, attr.get) : []), [where, group, limited])
   const ranked = useMemo(
-    () => attributes.filter((a) => a.compare !== false).map((a) => ({ a, rows: rowsFor(all, w.test, a.get) })).map((x) => ({ ...x, d: distance(x.rows) })).sort((x, y) => y.d - x.d),
-    [where],
+    () => active.filter((a) => a.compare !== false).map((a) => ({ a, rows: rowsFor(all, w.test, a.get) })).map((x) => ({ ...x, d: distance(x.rows) })).sort((x, y) => y.d - x.d),
+    [where, limited, picks],
   )
   const showCompare = hasSelection && compared === where
   const [vote, setVote] = useState<number | null>(null)
@@ -121,6 +137,14 @@ export default function AskTheTraces() {
 
   return (
     <div class="att">
+      {picks !== null && (
+        <p class="att-picks card" aria-live="polite">
+          {limited
+            ? <>Comparing only what the room chose to record: <code>{picks.join(", ")}</code>, plus the hour, the status and the failed step, which every span records.{missing.length > 0 && <> Not in this teaching data, so they cannot be compared: <code>{missing.join(", ")}</code>.</>}{" "}</>
+            : <>Showing every attribute, not only the room's three.{" "}</>}
+          <button type="button" class="btn btn-sm" onClick={() => setUseAll(!useAll)}>{limited ? "Show every attribute" : "Back to the room's three"}</button>
+        </p>
+      )}
       <div class="att-query card">
         <div class="att-clause">
           <span class="att-kw">Where</span>
@@ -133,7 +157,7 @@ export default function AskTheTraces() {
         <div class="att-clause">
           <span class="att-kw">Group by</span>
           <div class="att-chips" role="group" aria-label="Group by">
-            {attributes.map((a) => (
+            {active.map((a) => (
               <button key={a.key} type="button" class="btn btn-sm" aria-pressed={group === a.key} onClick={() => setGroup(group === a.key ? null : a.key)}>
                 <code>{a.label}</code>{a.note && <span class="att-btn-note">{a.note}</span>}
               </button>
@@ -165,13 +189,14 @@ export default function AskTheTraces() {
         ) : showCompare ? (
           <>
             <div class="att-result-head">
-              <h3>Every attribute, selected against the rest</h3>
+              <h3>{limited ? "The recorded attributes" : "Every attribute"}, selected against the rest</h3>
               <span class="att-legend">
                 <span class="att-key att-in" /> selected ({selected}) <span class="att-key att-out" /> the rest ({all.length - selected})
               </span>
             </div>
             {vote && <p class="att-vote">The room voted earlier for {vote}: {causeNames[vote - 1]}. Does the comparison agree?</p>}
-            <p class="att-note">“Differs” is half the sum of the gaps between the two shares, value by value: 0% is the same mix, 100% is no overlap. Leaves out the status code and the failed step, which describe how a checkout ended, and <code>user.id</code>, where every value is different.</p>
+            <p class="att-note">“Differs” is half the sum of the gaps between the two shares, value by value: 0% is the same mix, 100% is no overlap. Leaves out the status code and the failed step, which describe how a checkout ended, and <code>user.id</code> and <code>cart.total_cents</code>, where almost every value is different, so any two groups look completely different.</p>
+            {limited && ranked.every((x) => x.a.key === "hour") && <p class="att-vote">None of the room's three can be compared, so only the hour is left: these attributes cannot separate the causes. Press “Show every attribute” to see what would have.</p>}
             <div class="att-grid">
               {ranked.map(({ a, rows, d }, i) => (
                 <div key={a.key} class={`att-card card ${i === 0 ? "is-top" : ""}`}>
@@ -185,7 +210,7 @@ export default function AskTheTraces() {
             </div>
           </>
         ) : (
-          <PredictButton key={where} prompt="Which attribute will differ most between these checkouts and the rest?" label="Compare every attribute" onReveal={() => setCompared(where)} />
+          <PredictButton key={where} prompt="Which attribute will differ most between these checkouts and the rest?" label={limited ? "Compare the recorded attributes" : "Compare every attribute"} onReveal={() => setCompared(where)} />
         )}
       </div>
     </div>

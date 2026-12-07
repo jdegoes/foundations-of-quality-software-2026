@@ -18,7 +18,7 @@ const link = (p: SitePage | undefined) => (p && p.ready ? p.href : undefined)
       ? <a href={link(previous)} rel="prev"><span aria-hidden="true">←</span> Previous: {previous.label}</a>
       : <span class="page-nav-off">Previous: {previous.label}</span>)}
   </span>
-  <a class="page-nav-home" href={url("/#sections")}>All sections</a>
+  <a class="page-nav-home" href={url("/#what-catches-what")}>All sections</a>
   <span class="page-nav-side page-nav-next">
     {next && (link(next)
       ? <a href={link(next)} rel="next">Next: {next.label} <span aria-hidden="true">→</span></a>

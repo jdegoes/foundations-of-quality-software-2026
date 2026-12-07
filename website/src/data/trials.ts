@@ -523,6 +523,13 @@ export const errorsNoFullRead = {
   foundByAll: 3,
   foundByHalf: 1,
   foundByNone: 1,
+  /**
+   * Which bugs each review found, by the record's bug numbers only (never their descriptions), in
+   * the order of `repeats.errors.reads`: the earlier audit (4), then the three kit reads (3, 3, 4).
+   * From "Typed errors, resolved": bugs 1, 4 and 5 found by every read; bug 2 by two of the four
+   * (the audit, and the one kit read that found 4: "missed by two of the three repeats"); bug 3 by none.
+   */
+  byReview: [[1, 2, 4, 5], [1, 4, 5], [1, 4, 5], [1, 2, 4, 5]] as const,
   source: { doc: "research/review-trials.md", section: CONCLUSION, row: "Typed errors, resolved" } satisfies Source,
 } as const
 

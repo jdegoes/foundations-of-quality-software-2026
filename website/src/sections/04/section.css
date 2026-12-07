@@ -261,32 +261,24 @@
   padding: var(--space-5);
 }
 
-.pm-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-  gap: var(--space-5);
-  align-items: center;
-}
-
-.pm-pair p {
-  max-width: var(--measure);
-  margin: 0 0 var(--space-3);
-  color: var(--ink-2);
-}
-
-.pm-name {
+.pm-limit > p.pm-name {
   color: var(--ink);
   font-weight: 650;
 }
 
-.pm-svg {
-  max-width: 22rem;
+.pm-limit > .code {
+  min-width: 0;
 }
 
-.pm-label {
-  fill: var(--ink-2);
-  font-family: var(--font-sans);
-  font-size: 13px;
+.pm-out {
+  overflow-x: auto;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-1);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  white-space: pre;
 }
 
 .pm-limit {
@@ -358,11 +350,6 @@
   font-size: var(--step--1);
 }
 
-@media (max-width: 720px) {
-  .pm-pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* Report */
 .m4-report {
@@ -563,69 +550,37 @@
   margin-top: var(--space-2);
 }
 
-/* Cost */
-.cost {
+/* Cost switch: the whole server against one change */
+.csw {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
-.cost-row {
+.csw-switch {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: var(--space-2);
 }
 
-.cost .slider-label {
-  /* One label column, so the two sliders and the buttons between them start at the same x. */
-  min-width: 8rem;
-}
-
-.cost-row .btn[aria-pressed="true"] {
+.csw-switch .btn[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
-.cost-meter {
-  position: relative;
-  height: 0.9rem;
-  margin-bottom: var(--space-5);
-  border-radius: 999px;
-  background: var(--surface-2);
+.csw-result {
+  margin: 0;
+  font-size: var(--step-1);
 }
 
-.cost-meter span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--check);
-  transition: width 200ms var(--ease);
-}
-
-.cost-meter i {
-  position: absolute;
-  top: 0;
-  bottom: -0.3rem;
-  width: 1px;
-  background: var(--axis);
-}
-
-.cost-meter b {
-  position: absolute;
-  top: 1.2rem;
-  left: 0;
-  transform: translateX(-50%);
+.csw-sum {
   color: var(--ink-3);
-  font-size: var(--step--2);
-  font-style: normal;
-  font-weight: 500;
-  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
 }
 
-/* The last tick sits at the right end of the bar: keep its label inside the frame. */
-.cost-meter i:last-child b {
-  transform: translateX(-100%);
+.csw-when {
+  margin: 0;
+  color: var(--ink-2);
 }
 
 /* Score as the target */

@@ -16,7 +16,12 @@ export interface Cheat {
   readonly html: string
   /** Our notes: one thing a grader could check to refuse it. */
   readonly check: string
+  /** Where the five graders above stand on this move. Absent for the cards no grader covers, which get a free-form prompt. */
+  readonly ladder?: string
 }
+
+const LADDER_PROMPT = "Which of the five graders in “Five graders, from weak to strong” would refuse this move, and which would let it through? Talk it over with your neighbour."
+const FREE_PROMPT = "None of the five graders above is built for this one. What would a grader have to check, or keep out of the agent's reach, to refuse it? Talk it over with your neighbour."
 
 export default function CheatGallery({ cheats }: { cheats: ReadonlyArray<Cheat> }) {
   const [index, setIndex] = useState(0)
@@ -48,15 +53,22 @@ export default function CheatGallery({ cheats }: { cheats: ReadonlyArray<Cheat> 
           </div>
         </div>
         <div class={`cg-back ${isTurned ? "is-turned" : ""}`} aria-live="polite">
-          <p class="eyebrow">Our notes: one check that would refuse it</p>
-          {isTurned ? <p class="cg-check">{cheat.check}</p> : <p>Talk about it first, then press "Show our notes" below. There is more than one good check.</p>}
+          <p class="eyebrow">Our notes</p>
+          {isTurned ? (
+            <>
+              {cheat.ladder !== undefined && <p class="cg-check"><strong>The five graders:</strong> {cheat.ladder}</p>}
+              <p class="cg-check"><strong>One check that would refuse it:</strong> {cheat.check}</p>
+            </>
+          ) : (
+            <p>Talk about it first, then press "Show our notes" below. There is more than one good answer.</p>
+          )}
         </div>
       </div>
       <div class="code-controls">
         <PredictButton
           key={index}
           mode="discuss"
-          prompt="What would a grader have to check, or keep out of the agent's reach, to refuse this move? Talk it over with your neighbour."
+          prompt={cheat.ladder !== undefined ? LADDER_PROMPT : FREE_PROMPT}
           label={isTurned ? "Hide our notes" : "Show our notes"}
           onReveal={() => toggle(index)}
         />

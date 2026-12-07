@@ -2,7 +2,7 @@
 // Section 08's scene: a presenter screen with two polls, one live, and two phones tapping at the
 // same moment. Their two requests overlap on a timeline under the screen.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A presenter screen with two polls, and two phones tapping at the same moment">
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A presenter screen with two polls and a tally marked with a question mark, and two phones, A and B, tapping at the same moment; their two requests overlap on a timeline">
   <!-- presenter screen with two polls -->
   <rect x="80" y="10" width="200" height="104" rx="10" class="illo-line" />
   <path d="M180 114v14M150 128h60" class="illo-line" />
@@ -26,4 +26,10 @@
   <path d="M92 168h120M140 188h120" class="illo-line" />
   <path d="M92 162v12M212 162v12M140 182v12M260 182v12" class="illo-thin" />
   <path d="M140 160v40M212 160v40" class="illo-thin" stroke-dasharray="3 4" />
+  <!-- labels: which phone sent which request, and a tally nobody can trust yet -->
+  <text x="47" y="206" text-anchor="middle" class="illo-word">phone A</text>
+  <text x="313" y="206" text-anchor="middle" class="illo-word">phone B</text>
+  <text x="86" y="172" text-anchor="end" class="illo-word">A</text>
+  <text x="266" y="192" text-anchor="start" class="illo-word">B</text>
+  <text x="236" y="62" text-anchor="middle" class="illo-q">?</text>
 </svg>

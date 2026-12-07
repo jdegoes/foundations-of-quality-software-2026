@@ -7,10 +7,8 @@ import ConceptQuestion from "../../components/ConceptQuestion.tsx"
 import SentenceInbox from "../../sections/09/SentenceInbox.tsx"
 import SentenceVsReport from "../../sections/09/SentenceVsReport.astro"
 import DeterminismDial from "../../sections/09/DeterminismDial.tsx"
-import RecordEdges from "../../sections/09/RecordEdges.tsx"
 import Tape from "../../sections/09/Tape.tsx"
 import WhatTravels from "../../sections/09/WhatTravels.tsx"
-import SnapshotLog from "../../sections/09/SnapshotLog.tsx"
 import { inline } from "../../lib/inline.ts"
 import { section, sectionHref } from "../../data/sections.ts"
 import "../../styles/sections/09.css"
@@ -20,12 +18,13 @@ const machines = section("08")
 const properties = section("05")
 const sentence = "I was told the book would be held for me, and then it wasn't."
 
-const priorArt = [
-  { name: "rr", href: "https://rr-project.org/", what: "Records a Linux program once, then replays it exactly in a debugger, forwards and backwards." },
-  { name: "Replay.io", href: "https://www.replay.io/", what: "Records a browser session so a developer can debug it later, stepping through the code as it ran." },
-  { name: "FoundationDB", href: "https://apple.github.io/foundationdb/testing.html", what: "Runs a whole database cluster inside one deterministic, single-threaded simulation, with simulated network and disks, so any run can be repeated exactly." },
-  { name: "Antithesis", href: "https://antithesis.com/", what: "Runs your software in a deterministic hypervisor, so any bug it finds replays the same way." },
-  { name: "Session replay", href: "https://docs.sentry.io/product/explore/session-replay/", what: "Error trackers record what the user saw and clicked before an error. You can watch it, but it does not rerun your code." },
+const priorArt: ReadonlyArray<{ name: string; href: string; what: string; kind: "watch" | "rerun" }> = [
+  { name: "Session replay", href: "https://docs.sentry.io/product/explore/session-replay/", what: "error trackers record what the user saw and clicked before an error. You can watch it, but it does not rerun your code.", kind: "watch" },
+  { name: "Logs", href: "https://opentelemetry.io/docs/concepts/signals/logs/", what: "lines the program wrote as it ran. They say what was replied, not the state behind it.", kind: "watch" },
+  { name: "rr", href: "https://rr-project.org/", what: "records a Linux program once, then replays it exactly in a debugger, forwards and backwards.", kind: "rerun" },
+  { name: "Replay.io", href: "https://www.replay.io/", what: "records a browser session so a developer can step through the code as it ran.", kind: "rerun" },
+  { name: "FoundationDB", href: "https://apple.github.io/foundationdb/testing.html", what: "runs a whole database cluster in one deterministic simulation, so any run can be repeated exactly.", kind: "rerun" },
+  { name: "Antithesis", href: "https://antithesis.com/", what: "runs your software in a deterministic hypervisor, so any bug it finds replays the same way.", kind: "rerun" },
 ]
 
 const conceptOptions = [
@@ -65,51 +64,65 @@ const conceptOptions = [
   <Beat id="determinism-dial" title="Run it twice" kicker="Try it" wide>
     <p slot="lead">Back from the measured experiment to a teaching example, a new one: this checkout program processes three shoppers in your browser. Run it twice and compare the results before controlling its clock, random values, and service responses.</p>
     <DeterminismDial client:visible />
-    <CodePanel snippet="09/checkout" region="program" title="checkout.ts" />
-    <p class="caption">The program really runs in your browser. Name each source of difference before you show the switches. A source can match by chance; run both again.</p>
+    <CodePanel snippet="09/checkout" region="program" title="checkout.ts" focus={[[11, 12, 16, 17, 18, 19, 20]]} />
+    <p class="caption">The six kinds of edge are marked in the code with “← edge”; the focus button dims every other line. The program really runs in your browser. Name each source of difference before you show the switches. A source can match by chance; run both again.</p>
   </Beat>
 
   <Beat id="record-at-the-edges" title="Record at the edges" wide>
     <p slot="lead">The checkout program reads time, random values, and service responses through interfaces. These are its external inputs. Record the returned values, then supply those same values through the interfaces during replay. The list of recorded values, in the order they were read, is called the <em>tape</em>. The recorded report a user's button sends is the tape plus the requests and their replies, and a snapshot of the state to start from.</p>
-    <RecordEdges client:visible />
-    <CodePanel views={[{ snippet: "09/edges", region: "edges", label: "The edges" }, { snippet: "09/edges", region: "record", label: "Record" }, { snippet: "09/edges", region: "replay", label: "Replay" }, { snippet: "09/record-layer", region: "record", label: "In Effect" }]} />
-    <p class="caption">Compare the live, recording, and replay implementations of each interface. In Effect, an edge like this is a <em>service</em>: an interface the program asks for by name, such as <code>Rates</code> in the “In Effect” tab. A <em>layer</em> is an implementation you supply for that service when you run the program, so a test can supply a recording or replaying one without changing the program.</p>
+    <p>You have already seen this happen: in “Run it twice”, the list under the switches shows, for each edge, whether run 2 reads the world or the tape. The code below is how the dial does it.</p>
+    <CodePanel views={[{ snippet: "09/edges", region: "edges", label: "The edges" }, { snippet: "09/edges", region: "record", label: "Record" }, { snippet: "09/edges", region: "replay", label: "Replay" }]} />
+    <p class="caption">Compare the live, recording, and replay implementations of each interface. The program never changes; only the edges it is given do.</p>
+    <details class="lr-fold">
+      <summary>The same idea in Effect</summary>
+      <p>In Effect, an edge like this is a <em>service</em>: an interface the program asks for by name, such as <code>Rates</code> below. A <em>layer</em> is an implementation you supply for that service when you run the program, so a test can supply a recording or replaying one without changing the program. This section's exercise uses plain functions instead.</p>
+      <CodePanel snippet="09/record-layer" region="record" title="record-layer.ts" />
+    </details>
   </Beat>
 
   <Beat id="the-tape" title="Find the first incorrect reply" wide>
     <p slot="lead">Return to the library app. Reservations form a first-come queue: a returned book is held for the first person waiting, and another person cannot borrow it while it is held. Compare those rules with the requests and replies recorded below.</p>
     <Tape client:visible />
-    <p class="caption">Predict where the replies first disagree, then search the log. This is a simulated teaching example, separate from the polling-booth exercise.</p>
+    <p class="caption">Predict where the replies first disagree, then search the log. Once it is found, compare what a log line can tell you about that request with what a replay shows. This is a simulated teaching example, separate from the polling-booth exercise.</p>
   </Beat>
 
   <Beat id="what-travels" title="Remove personal data from a recorded report" wide>
-    <p slot="lead">A recorded report may include requests and personal data from several users sharing an app. Remove unnecessary personal data before sharing the report, and set a retention limit. In the report below, the <code>snapshot</code> field is the desk's state at 13:00, where the replay starts; “Snapshot plus log”, just below, explains why reports start from one. This desk's replies depend only on the requests and the time each was made, so its tape is short: the <code>at</code> field on each request is the one external input it needs.</p>
+    <p slot="lead">A recorded report may include requests and personal data from several users sharing an app. Remove unnecessary personal data before sharing the report, and set a retention limit. In the report below, the <code>snapshot</code> field is the desk's state at 13:00, where the replay starts, as on the tape above. A log of every request grows without end, so real systems save the whole state now and then, a snapshot, and replay only the requests after the latest one. This desk's replies depend only on the requests and the time each was made, so its tape is short: the <code>at</code> field on each request is the one external input it needs.</p>
     <WhatTravels client:visible />
     <p class="caption">Try deleting names, then replacing them with aliases. Aliases keep the replay working, because each person keeps one consistent id.</p>
-  </Beat>
-
-  <Beat id="snapshot-plus-log" title="Snapshot plus log" wide>
-    <p slot="lead">A log of every request grows without end. Real systems save the whole state now and then, and replay from the latest snapshot.</p>
-    <SnapshotLog client:visible />
-    <p class="caption">Adjust the request count and snapshot interval. The number of requests to replay stays below the number of requests between snapshots.</p>
   </Beat>
 
   <Beat id="after-the-fix" title="After the fix" >
     <p slot="lead">Back to the library app. Once an agent has helped repair its hold queue, review the fix and decide how to respond to the people affected. Include these three follow-up tasks:</p>
     <ol class="lr-check card">
       <li><span class="lr-n" aria-hidden="true">1</span><div><strong>Tell the person who reported it</strong> what happened and what changed. They took the time to press “Something went wrong” and describe the problem.</div></li>
-      <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> A book went to the wrong person: at the first incorrect reply you found in the log above, a returned book was held for someone who was not first in line. Whose hold counts now? That is a decision about people, not code.</div></li>
+      <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> That is a decision about people, not code; talk it over below.</div></li>
       <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed.</div></li>
     </ol>
+    <PredictReveal client:visible mode="discuss" prompt="At request 14, the returned copy of Dune was held for ben, but cy had reserved it first, at 13:15. Ben may already have collected it. Whose hold counts now, and who tells the other person?">
+      <div class="lr-recall card">
+        <p>The code can now hand the next returned book to the right person, but it cannot decide this. Options include honouring ben's hold and moving cy to the front of the next return, or recalling the book. Either way, someone has to tell both people what happened and why.</p>
+      </div>
+    </PredictReveal>
   </Beat>
 
   <Beat id="prior-art" title="Others who record and replay" kicker="Reference" wide>
-    <ul class="lr-art">
-      {priorArt.map((p) => (
-        <li class="card"><a href={p.href}><strong>{p.name}</strong></a><span>{p.what}</span></li>
-      ))}
-    </ul>
-    <p class="caption">Compare the guarantees each approach provides. Session replay helps you inspect what a user saw; reproducing program execution also requires the relevant external inputs.</p>
+    <p slot="lead">Tools that record a run split into two kinds. Some let you watch what happened; others rerun the code, which needs the external inputs this section is about.</p>
+    <div class="lr-contrast">
+      <div class="card">
+        <h3>Watch what happened</h3>
+        <ul>
+          {priorArt.filter((p) => p.kind === "watch").map((p) => <li><a href={p.href}><strong>{p.name}</strong></a>: {p.what}</li>)}
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Rerun the code</h3>
+        <ul>
+          {priorArt.filter((p) => p.kind === "rerun").map((p) => <li><a href={p.href}><strong>{p.name}</strong></a>: {p.what}</li>)}
+        </ul>
+      </div>
+    </div>
+    <p class="caption">A log or a session recording shows the wrong reply; only a rerun shows the state that produced it, as the replay of request 14 above did.</p>
   </Beat>
 
   <Beat id="concept-question" title="A replay that drifts" kicker="Vote">

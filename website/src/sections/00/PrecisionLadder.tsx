@@ -1,8 +1,10 @@
-// The same value typed four ways, each more precise. Six invalid examples are checked against each
+// The same value typed five ways, each more precise. Seven invalid examples are checked against each
 // version by tsc 7 at build time; the counter shows how many still compile.
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
+
+const words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
 
 export interface PrecisionStep {
   readonly label: string
@@ -13,7 +15,7 @@ export interface PrecisionStep {
 
 export interface PrecisionLadderProps {
   steps: ReadonlyArray<PrecisionStep>
-  /** The six invalid examples, highlighted one per line. */
+  /** The invalid examples, highlighted one per line. */
   programs: ReadonlyArray<string>
   /** Plain words for each wrong program. */
   meanings: ReadonlyArray<string>
@@ -69,7 +71,7 @@ export default function PrecisionLadder({ steps, programs, meanings }: Precision
       </ul>
       <div class="code-controls">
         {!isChecked ? (
-          <PredictButton key={index} prompt="How many of the six still compile against this type?" label="Compile" onReveal={() => setChecked([...checked, index])} />
+          <PredictButton key={index} prompt={`How many of the ${words[programs.length] ?? programs.length} still compile against this type?`} label="Compile" onReveal={() => setChecked([...checked, index])} />
         ) : index < steps.length - 1 ? (
           <>
             <p class="pl-status reveal-answer">{admitted === programs.length ? `All ${programs.length} still compile: this type lets every one of the invalid examples through.` : `${admitted} of ${programs.length} still compile: ${stillIn.join("; ").toLowerCase()}. tsc now refuses ${refusedNow.join("; ").toLowerCase()}.`} A tick means tsc accepted an invalid example.</p>
@@ -78,7 +80,7 @@ export default function PrecisionLadder({ steps, programs, meanings }: Precision
             </button>
           </>
         ) : (
-          <p class="pl-done reveal-answer">None of the six still compile: the compiler rejects every invalid example, and the brands cost nothing at run time: both ids are still strings.</p>
+          <p class="pl-done reveal-answer">None of the {words[programs.length] ?? programs.length} still compile: the compiler rejects every invalid example, including the reply from another queue, and the brands cost nothing at run time: every id is still a string.</p>
         )}
       </div>
     </div>

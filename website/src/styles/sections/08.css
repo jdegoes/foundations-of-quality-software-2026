@@ -1,6 +1,93 @@
 /* ---------- 08: state machines ---------- */
 /* Kept in its own file, imported by the section's pages, so parallel section work cannot collide. */
 
+/* Folded code and rules */
+.sm-fold,
+details.sm-rules {
+  margin: var(--space-4) 0;
+}
+.sm-fold > summary,
+details.sm-rules > summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.sm-fold[open] > summary {
+  margin-bottom: var(--space-3);
+}
+details.sm-rules[open] > summary {
+  margin-bottom: var(--space-2);
+}
+.sm-sub {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--step-1);
+}
+
+/* Check the server */
+.cs {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.cs-running {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.cs-result {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-left: 4px solid var(--good);
+}
+.cs-result.is-bad {
+  border-left-color: var(--bad);
+}
+.cs-verdict {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.cs-verdict svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.2em;
+}
+.cs-history {
+  display: grid;
+  gap: var(--space-2);
+}
+.cs-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--step--1);
+}
+.cs-track {
+  position: relative;
+  height: 1.8rem;
+  border-radius: var(--radius-1);
+  background: var(--surface-2, var(--line));
+}
+.cs-bar {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  border-radius: var(--radius-1);
+  background: var(--accent-soft);
+  outline: 1px solid var(--accent);
+}
+.cs-times,
+.cs-why {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.cs-times {
+  padding-left: 1.2rem;
+}
+
 .sm-recall {
   display: grid;
   gap: var(--space-3);
@@ -644,6 +731,20 @@ tr.is-shown .df-seat {
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 600;
+}
+
+.pc-gap {
+  fill: none;
+  stroke: var(--bad);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.pc-mark {
+  fill: var(--bad);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* ---------- 08: thousands of histories ---------- */

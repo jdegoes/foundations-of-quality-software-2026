@@ -5,7 +5,58 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
 import { desk } from "../../snippets/09/library.ts"
-import { deployed, play, replyText, requestText, sameReply, tape } from "./afternoon.ts"
+import { deployed, play, replyText, requestList, requestText, sameReply, tape } from "./afternoon.ts"
+import type { Desk } from "../../snippets/09/library.ts"
+
+const BOOKS = ["Dune", "Emma", "Kindred"] as const
+const where = (state: Desk, b: string) => {
+  const s = state[b]
+  return !s ? "on the shelf" : s.lentTo ? `lent to ${s.lentTo}` : s.heldFor ? `held for ${s.heldFor}` : "on the shelf"
+}
+const line = (state: Desk, b: string) => `${b}: ${where(state, b)}; in line: ${state[b]?.queue.length ? state[b]?.queue.join(", ") : "nobody"}`
+
+/** A log line against a replay of the same request. The log can only show what was replied; the
+ *  replay reruns requests 1 to n from the snapshot, through the deployed desk and then through the
+ *  rules, so it shows the state that explains the reply and what the fixed desk would have said. */
+function LogVsReplay({ n }: { n: number }) {
+  const [replayed, setReplayed] = useState<"none" | "deployed" | "fixed">("none")
+  const entry = tape[n]
+  if (!entry) return null
+  const upTo = requestList.slice(0, n + 1)
+  const run = replayed === "fixed" ? play(desk, upTo) : play(deployed, upTo)
+  const before = run[n - 1]?.state ?? {}
+  const result = run[n]
+  return (
+    <div class="tp-lvr card">
+      <p class="eyebrow">A log line against a replay of request {n + 1}</p>
+      <div class="tp-lvr-grid">
+        <div>
+          <p class="tp-k">Log line</p>
+          <p><code>{entry.at} {requestText(entry.request)} → {replyText(entry.reply)}</code></p>
+          <p class="tp-why">That is all a log keeps: what was asked and what was replied. It shows the wrong reply, but not why the desk gave it.</p>
+        </div>
+        <div>
+          <p class="tp-k">Replay</p>
+          <div class="code-controls">
+            <button type="button" class="btn" aria-pressed={replayed === "deployed"} onClick={() => setReplayed("deployed")}>Replay 1–{n + 1} on the desk as deployed</button>
+            <button type="button" class="btn" aria-pressed={replayed === "fixed"} onClick={() => setReplayed("fixed")}>Replay 1–{n + 1} on the fixed desk</button>
+          </div>
+          {replayed !== "none" && result && (
+            <div aria-live="polite">
+              <p class="tp-why">Reran {n + 1} requests from the snapshot. Just before request {n + 1}, the desk was:</p>
+              <ul class="tp-lvr-state">
+                {BOOKS.map((b) => <li key={b}>{line(before, b)}</li>)}
+              </ul>
+              <p><strong>Request {n + 1} replied: {replyText(result.reply)}.</strong> {replayed === "deployed"
+                ? (sameReply(result.reply, entry.reply) ? "The same as the recording: the replay reproduces the failure, with the state that explains it." : "Different from the recording.")
+                : "On the fixed desk the same requests give the reply the rules ask for, so the recording now doubles as a regression test."}</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const recorded = play(deployed)
 const rules = play(desk)
@@ -39,6 +90,7 @@ export default function Tape() {
 
   return (
     <div class="tp">
+      <p class="tp-snap"><span class="tp-k">Snapshot</span> The desk at 13:00, every book on the shelf and nobody in line. A replay starts here and reads only the requests after it.</p>
       <div class="tp-grid">
         <div class="tp-log card">
           <div class="tp-head" aria-hidden="true">
@@ -98,6 +150,8 @@ export default function Tape() {
           )}
         </div>
       </div>
+
+      {found && <LogVsReplay n={firstBad} />}
 
       <label class="slider">
         <span class="slider-label">Cursor</span>

@@ -103,6 +103,16 @@ samp {
   white-space: nowrap;
 }
 
+/* On a phone, a long inline snippet may wrap at its spaces rather than widen the page. */
+@media (max-width: 560px) {
+  :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
+
 kbd {
   display: inline-block;
   min-width: 1.6em;

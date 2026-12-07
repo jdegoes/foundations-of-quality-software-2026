@@ -31,8 +31,11 @@ export default function BarChart({ bars, log: isLog = false, domain, ticks, unit
   const dom: readonly [number, number] = domain ?? (isLog ? [Math.min(...bars.map((b) => b.value)) / 2, max * 1.5] : [0, max * 1.1])
   const scale = isLog ? log(dom) : linear(dom)
   const tickValues = ticks ?? (isLog ? decades(dom) : [dom[0], (dom[0] + dom[1]) / 2, dom[1]])
+  // The longest value label, in characters: the track leaves that much room after the longest bar,
+  // so a label such as "2,233 (91%)" never runs past the chart on a phone.
+  const valueChars = Math.max(...bars.map((b) => String(b.valueLabel ?? b.value).length))
   return (
-    <div class="bars" role="group" aria-label={label}>
+    <div class="bars" role="group" aria-label={label} style={{ "--value-ch": String(valueChars) } as Record<string, string>}>
       <div class="bars-grid" aria-hidden="true">
         {tickValues.map((t) => (
           <span key={t} style={{ left: `${scale(t)}%` }} />

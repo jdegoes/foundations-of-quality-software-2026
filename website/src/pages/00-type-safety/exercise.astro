@@ -3,7 +3,7 @@ import SectionLayout from "../../layouts/SectionLayout.astro"
 import ExerciseScreen from "../../components/ExerciseScreen.astro"
 import { section } from "../../data/sections.ts"
 import ClosingReport from "../../components/illustrations/ClosingReport.astro"
-import CodePanel from "../../components/CodePanel.astro"
+import { url } from "../../lib/url.ts"
 ---
 <SectionLayout num="00" page="exercise" description="Type safety exercise: a closing report that is wrong, and no crash.">
   <ExerciseScreen
@@ -21,8 +21,8 @@ import CodePanel from "../../components/CodePanel.astro"
       "Rename the files in `src/` to `.ts`, and their imports with them.",
       "Make a poll id, a presenter token id and an option id three different types to the compiler, even when all three are `1`. (A presenter token is what lets one device, such as the stage screen or a phone, run the session as the presenter; the report revokes the token of a lost phone.) A brand exists only for the compiler: the running program still sees `1`.",
       "Use `Brand` from `effect` (see \"The words you need\"). Make each id in one place, with `Brand.nominal` or a single cast there. Either works.",
-      "An option belongs to one poll. Each poll has a name: `poll`, the function in `src/room.ts` that makes a poll, takes it as its second argument (`poll(1, \"editor\", …)` and `poll(2, \"indent\", …)` in `src/main.ts`). Make that name the poll's type parameter, and use it in the brand of the poll's options, as `Order<Name>` and `LineId<Name>` do in \"A brand that names its owner\", under \"The words you need\".",
-      "Then `credit` in `src/room.ts`, which takes a poll and one of its options, must refuse an option from another poll. Put `NoInfer` on the option's type: TypeScript then takes the poll's name from the poll alone, and the error points at the option, which is the real mistake. Without `NoInfer`, TypeScript also infers the name from the option. With Effect's `Brand` the call is still refused, but the error lands on the poll argument instead. With a brand written by hand instead of Effect's `Brand`, like the `TicketId` brand on the teach page (`string & { readonly [brand]: … }`), TypeScript widens the name (infers a broader type than you meant, here the union of both polls' names) and accepts the mistake.",
+      "An option belongs to one poll. Each poll has a name: `poll`, the function in `src/room.ts` that makes a poll, takes it as its second argument (`poll(1, \"editor\", …)` and `poll(2, \"indent\", …)` in `src/main.ts`). Make that name the poll's type parameter, and use it in the brand of the poll's options, as the fifth type in \"Say more in the type\", on the teach page, does with a ticket's queue.",
+      "`credit` in `src/room.ts`, which takes a poll and one of its options, must refuse an option from another poll.",
       "Run `pnpm exec tsc` and fix what it names. Then run `pnpm check`.",
     ]}
     rules={[
@@ -55,10 +55,7 @@ import CodePanel from "../../components/CodePanel.astro"
 type OrderId = Brand.Branded<number, "OrderId">
 const OrderId = Brand.nominal<OrderId>()
 const id: OrderId = OrderId(7) // still the number 7 at run time`}</code></pre>
-      <p>This example uses orders, not the exercise's ids.</p>
-      <h4 class="ex-words-sub">A brand that names its owner</h4>
-      <p>A type parameter can go inside a brand. Here each order has a name, and its line ids carry that name, so a line from the dinner order is a different type from a line of the lunch order. <code>refund</code> takes an order and one of its lines; <code>NoInfer</code> makes TypeScript take the order's name from the order alone, so the line must match it. The compiler's message is shown under the code.</p>
-      <CodePanel snippet="00/owned-brand" region="example" title="orders.ts" compilerOn marks={false} />
+      <p>This example uses orders, not the exercise's ids. For a brand that names its owner, with a type parameter and <code>NoInfer</code>, see the fifth type in <a href={url("/00-type-safety/#precision")}>"Say more in the type"</a>.</p>
     </div>
   </ExerciseScreen>
 </SectionLayout>

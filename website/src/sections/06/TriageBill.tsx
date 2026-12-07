@@ -1,5 +1,8 @@
 // What a list of claimed bugs costs to check by hand, against running the same number of failing
-// tests. Every figure is computed from the sliders; the defaults are illustrative.
+// tests. The share that is real starts from curl's published confirmed rates (two presets); the
+// minutes and seconds are assumptions, labelled as such, for the room to set to its own numbers.
+// Every figure is computed from the sliders.
+import type { ComponentChildren } from "preact"
 import { useState } from "preact/hooks"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 
@@ -14,29 +17,43 @@ interface Knob {
 
 const KNOBS: ReadonlyArray<Knob> = [
   { id: "findings", label: "Claimed bugs", min: 5, max: 200, step: 5, unit: "" },
-  { id: "precision", label: "Share that are real", min: 5, max: 100, step: 5, unit: "%" },
-  { id: "minutes", label: "Minutes to check one claim by hand", min: 5, max: 120, step: 5, unit: " min" },
-  { id: "seconds", label: "Seconds to run one failing test", min: 1, max: 30, step: 1, unit: " s" },
-  { id: "read", label: "Minutes to read one failing test", min: 1, max: 30, step: 1, unit: " min" },
+  { id: "precision", label: "Share that are real", min: 1, max: 100, step: 1, unit: "%" },
+  { id: "minutes", label: "Minutes to check one claim by hand (assumed)", min: 5, max: 120, step: 5, unit: " min" },
+  { id: "seconds", label: "Seconds to run one failing test (assumed)", min: 1, max: 30, step: 1, unit: " s" },
+  { id: "read", label: "Minutes to read one failing test (assumed)", min: 1, max: 30, step: 1, unit: " min" },
 ]
 
 const hours = (minutes: number) => (minutes >= 600 ? `${Math.round(minutes / 60)} h` : `${(minutes / 60).toFixed(1)} h`)
 
-export default function TriageBill() {
-  const [v, setV] = useState({ findings: 40, precision: 20, minutes: 30, seconds: 3, read: 3 })
+export interface TriageBillProps {
+  /** curl's published confirmed rates: "north of" this before 2025, "below" this in 2025. */
+  curlBeforePct: number
+  curl2025Pct: number
+  /** A note shown beside the result. */
+  children?: ComponentChildren
+}
+
+export default function TriageBill({ curlBeforePct, curl2025Pct, children }: TriageBillProps) {
+  const [v, setV] = useState({ findings: 40, precision: curlBeforePct, minutes: 30, seconds: 3, read: 3 })
   const byHand = v.findings * v.minutes
   const wasted = Math.round(v.findings * (1 - v.precision / 100)) * v.minutes
   const real = Math.round(v.findings * (v.precision / 100))
   // Each failing test still has to be read, to check it fails for the reason it claims.
   const testMinutes = v.findings * (v.seconds / 60 + v.read)
+  const preset = (pct: number) => setV({ ...v, precision: pct })
   return (
     <ChartFrame
       kind="computed"
       title="The bill for one list of findings"
       formula="by hand = claims × minutes to check; false alarms = claims × (1 − share real) × minutes to check; as tests = claims × (seconds to run + minutes to read)"
-      note="The starting values are made up. Set them to your own team's numbers."
+      note={`The share that is real starts at curl's measured rates: north of ${curlBeforePct}% before 2025, below ${curl2025Pct}% in 2025. The minutes and seconds are our assumptions, not measurements; set them to your own team's numbers.`}
     >
       <div class="tb">
+        <div class="tb-presets" role="group" aria-label="Share that are real, from curl">
+          <span class="slider-label">Start from curl:</span>
+          <button type="button" class="btn" aria-pressed={v.precision === curlBeforePct} onClick={() => preset(curlBeforePct)}>Before 2025, {curlBeforePct}% real</button>
+          <button type="button" class="btn" aria-pressed={v.precision === curl2025Pct} onClick={() => preset(curl2025Pct)}>2025, {curl2025Pct}% real</button>
+        </div>
         <div class="tb-knobs">
           {KNOBS.map((k) => (
             <label key={k.id} class="slider">
@@ -64,6 +81,7 @@ export default function TriageBill() {
             <div class="tile-big">{testMinutes >= 120 ? hours(testMinutes) : `${Math.round(testMinutes)} min`}</div>
             <div class="tile-sub">Review each failing test to confirm that the failure demonstrates a rule violation. This estimate excludes reports whose tests do not fail.</div>
           </div>
+          {children}
         </div>
       </div>
     </ChartFrame>

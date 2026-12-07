@@ -55,10 +55,11 @@ const options = [
 ---
 <SectionLayout num="02" page="teach" description="Linting: mistakes the compiler accepts, the rules that catch them, and lint inside the agent's loop.">
   <Beat id="recall" title="Does it compile, or is it right?" kicker="From last time">
-    <p slot="lead">Thirty seconds. The last two sections ended with the compiler checking your code. If <code>tsc</code> passes in strict mode, what do you know, and what don't you?</p>
-    <PredictReveal client:visible mode="discuss" prompt="Tell your neighbour what a clean strict tsc run proves about your code, and one kind of mistake it does not rule out. Then compare with our notes.">
+    <p slot="lead">Thirty seconds. The last two sections ended with the compiler checking your code. Here is one line from the next example, where <code>save</code> is an async function that writes an order to the database:</p>
+    <pre class="recall-line"><code>orders.forEach(async (order) =&gt; {"{"} await save(order) {"}"})</code></pre>
+    <PredictReveal client:visible mode="discuss" prompt="With your neighbour: will strict tsc complain about this line? And is it right? Then compare with our notes.">
       <div class="recall card">
-        <p class="recall-claim">The compiler proves the types fit. It does not check that you used the language and the library the way they are meant to be used.</p>
+        <p class="recall-claim">Strict tsc accepts it: the types fit. But <code>forEach</code> does not wait for the promises the callback returns, so the code after this line runs before any order is saved. The compiler proves the types fit; it does not check that you used the language and the library the way they are meant to be used. The next example shows what does.</p>
         <p class="recall-next">Last section, typed errors, added one more thing it proves: {previous.catches.charAt(0).toLowerCase() + previous.catches.slice(1)}</p>
       </div>
     </PredictReveal>
@@ -90,28 +91,17 @@ const options = [
         <CodePanel snippet="02/depth" variant="typed" title="greeting.ts" compilerLabel="Lint" predict="The last two lines look alike as text. Which template literal will the type-aware rule flag?" answer="It flags ${customer} on the last line (line 10, column 19). customer is a Customer object, so the template would print [object Object]; name is a string, so ${name} passes. The two lines differ only in the types of what goes in them." />
       </div>
     </div>
-    <p class="caption">Guess first, then switch lint on in each panel.</p>
-    <div class="tools card">
-      <p class="eyebrow">Which tool is which</p>
-      <dl class="tools-list">
-        <div><dt><code>tsc</code></dt><dd>The TypeScript 7.0.2 compiler. It checks the types.</dd></div>
-        <div><dt>Oxlint</dt><dd>The linter. It runs the rules and prints the messages.</dd></div>
-        <div><dt><code>tsrs</code></dt><dd>A port of TypeScript 7.1 to Rust. Oxlint asks it for the types its type-aware rules need.</dd></div>
-        <div><dt>Effect Language Service</dt><dd>Effect's own rules, named <code>effecttsgo/…</code>. They run in your editor, and inside Oxlint.</dd></div>
-        <div><dt><code>@effect/tsgo</code></dt><dd>The npm package that ships the Effect Language Service. Its command <code>effect-tsgo oxlint</code> runs Oxlint with Effect's rules added, which is what <code>pnpm lint</code> does in this section's exercise.</dd></div>
-      </dl>
-      <p class="tools-note">The compiler and the linter's type engine are different versions because they are separate programs: Oxlint ships its own port of TypeScript instead of calling the installed compiler. Each reports only its own kind of message: tsc reports type errors, and Oxlint reports broken lint rules.</p>
-    </div>
+    <p class="caption">Guess first, then switch lint on in each panel. To answer type questions, the linter asks its own copy of the type checker; the exercise page names the tools.</p>
   </Beat>
 
   <Beat id="rules" title="Keep the rules that catch bugs" kicker="Reference" wide>
-    <p slot="lead">In the last example, the two templates differ only in the type of what goes in them, so only a rule that knows the types could tell <code>name</code> from <code>customer</code>. Most of the rules that catch bugs are like that. Here are the Effect rules the exercises run, and the TypeScript rules that matter most when an agent writes the code. The table opens on a short list: the rules that catch the mistakes on this page, and a few like them.</p>
-    <LintRules client:visible rules={rules} />
-    <p class="caption">The descriptions are the tool's own. Many name Effect APIs this workshop does not use (layers, which build services and appear only in section 03's exercise; Scope, Stream, Option, Runtime, Effect.fn); the short list is the part that matters here. A linter full of style warnings teaches people, and agents, to ignore it. Turn on the rules that catch bugs, and make them errors.</p>
+    <p slot="lead">In the last example, the two templates differ only in the type of what goes in them, so only a rule that knows the types could tell <code>name</code> from <code>customer</code>. Most of the rules that catch bugs are like that. Below is the short list: the rules that catch the mistakes on this page, and a few like them, each with what breaks without it.</p>
+    <LintRules rules={rules} />
+    <p class="caption">A linter full of style warnings teaches people, and agents, to ignore it. Turn on the rules that catch bugs, and make them errors.</p>
   </Beat>
 
   <Beat id="agent-loop" title="Lint inside the agent's loop" kicker="Measured" wide>
-    <p slot="lead">In a separate experiment on the full polling server, we inserted {words(lint.planted)} bugs that lint rules detect into an agent-written change (two new features that coding agents had added to the server, merged together; we put the bugs inside that change), on purpose, so we knew exactly how many there were to find. {lint.read.who} (Anthropic's Claude Opus model) found all of them in each of its {words(lint.read.found.length)} reviews. The linter also found all of them, taking {range(lint.check.seconds, "s", 1)} per run and using no model tokens. Below, the two ways of putting a check inside an agent's work loop, and what each costs.</p>
+    <p slot="lead">In a separate experiment on the full polling server, we inserted {words(lint.planted)} bugs that lint rules detect into an agent-written change (two new features that coding agents had added to the server, merged together; we put the bugs inside that change), on purpose, so we knew exactly how many there were to find. {lint.read.who} (Anthropic's Claude Opus model) found all of them in each of its {words(lint.read.found.length)} reviews. The linter also found all of them, taking {range(lint.check.seconds, "s", 1)} per run and using no model tokens. Below, the two ways of putting a check inside an agent's work loop, what each costs, and how to set up the cheap one.</p>
     <LintLoop />
     <p class="caption">Run lint as a hook after every edit. The agent gets the message while it still has the file open.</p>
   </Beat>
@@ -123,7 +113,7 @@ const options = [
   </Beat>
 
   <Beat id="concept-question" title="Bug or style?" kicker="Vote" wide>
-    <p slot="lead">Four lines, each flagged by a lint rule. Line 1 is flagged by Effect's <code>unnecessary-pipe</code>, which flags a <code>.pipe()</code> with nothing in it; it is in the table above under the Style filter, not in the short list. Lines 2 to 4 are flagged by rules from the linter's TypeScript rule set. Two of those rules are not in the table above: <code>array-type</code>, a style rule that the workshop's shared configuration turns on (a lint configuration in the workshop folder that every exercise is checked against, on top of its own; the exercise page shows it), and <code>require-array-sort-compare</code>, a bug rule that the exercises do not run. They are here to show a bug rule and a style rule side by side. The messages are the linter's own.</p>
+    <p slot="lead">Four lines, each flagged by a lint rule. The messages are the linter's own.</p>
     <ol class="cq-lines">
       {lines.map((l) => (
         <li>

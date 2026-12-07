@@ -1,8 +1,14 @@
 ---
 // Section 06's scene: a word cloud on a screen at the end of a talk, phones sending words, and one
-// bubble with nothing in it. Line art on a 2px stroke. The words are drawn as lines, not text.
+// bubble with nothing in it, and below them a sign pointing at the rules to attack, which are
+// written at the top of src/entry.ts. Line art on a 2px stroke. The words are drawn as lines; no
+// rule and no bug is named.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A word cloud on a screen, with one empty bubble, and two phones sending words">
+<svg class="illo" viewBox="0 0 360 260" role="img" aria-label="A word cloud on a screen, with one empty bubble, and two phones sending words. Below, a sign: the rules to attack are at the top of src/entry.ts.">
+  <!-- the rules sign -->
+  <rect x="14" y="204" width="332" height="46" rx="8" class="illo-paper" />
+  <text x="30" y="224" class="wc-sign">The rules to attack: top of src/entry.ts</text>
+  <path d="M30 237h70M110 237h90M210 237h60" class="illo-thin" />
   <!-- screen -->
   <rect x="14" y="16" width="232" height="150" rx="10" class="illo-line" />
   <path d="M130 166v18M104 184h52" class="illo-line" />
@@ -30,3 +36,11 @@
   <rect x="298" y="150" width="28" height="10" rx="3" class="illo-thin" />
   <path d="M262 66c-6 0-10 3-12 8M284 156c-14 0-24-4-32-12" class="illo-thin" />
 </svg>
+<style>
+  .wc-sign {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 650;
+  }
+</style>

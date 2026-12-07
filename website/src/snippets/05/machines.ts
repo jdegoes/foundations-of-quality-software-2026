@@ -17,9 +17,10 @@ const lines = Arbitrary.array(line, { maxLength: 3 })
 // map: change every value, and every value tried while shrinking.
 const total = Arbitrary.map(lines, (ls) => ls.reduce((n, l) => n + l.quantity, 0))
 
-// flatMap: let one value choose the next generator.
+// flatMap: let one value choose the next generator. Here n, from 0 to 3, picks
+// a generator of lists of exactly n quantities; each value shows its n.
 const sized = Arbitrary.flatMap(Arbitrary.schema(Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 3 }))), (n) =>
-  Arbitrary.array(quantity, { minLength: n, maxLength: n })
+  Arbitrary.map(Arbitrary.array(quantity, { minLength: n, maxLength: n }), (xs) => ({ n, xs }))
 )
 // #endregion
 

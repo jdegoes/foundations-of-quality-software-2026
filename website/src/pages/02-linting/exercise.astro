@@ -28,7 +28,7 @@ const s = section("02")
     gates={[
       { name: "`tsc` in strict mode", detail: "The project typechecks." },
       { name: "Every rule is on, and nothing is suppressed", detail: "No rule in `.oxlintrc.json` is turned down (set to `warn` or `off` instead of `error`), `src/vote.ts` has no comment that silences a diagnostic, and `pnpm lint` passes." },
-      { name: "The workshop's strict lint", detail: "Besides this exercise's own `.oxlintrc.json`, every exercise is also linted with the workshop's shared strict configuration, `.oxlintrc.json` in the workshop folder (also a hidden file; from this exercise's folder it is `../.oxlintrc.json`). It must pass on `src/`. To run it yourself from this folder: `pnpm exec effect-tsgo oxlint --type-aware --disable-nested-config -c ../.oxlintrc.json src`." },
+      { name: "The workshop's strict lint", detail: "The workshop's shared strict configuration, `.oxlintrc.json` in the workshop folder, passes on `src/`. (How to run it yourself is in \"Which tool is which\", beside the steps.)" },
       { name: "Phones, database, slides and dashboard agree", detail: "The tests in `check/session.test.mjs` pass." },
     ]}
     testYourself={[
@@ -37,5 +37,17 @@ const s = section("02")
     ]}
   >
     <FourAfternoons slot="scene" />
+    <div slot="side" class="card ex-words">
+      <h3>Which tool is which</h3>
+      <ul>
+        <li><code>tsc</code>: the TypeScript 7.0.2 compiler. It checks the types.</li>
+        <li>Oxlint: the linter. It runs the rules and prints the messages.</li>
+        <li><code>tsrs</code>: a port of TypeScript 7.1 to Rust, inside Oxlint. Oxlint asks it for the types its type-aware rules need; it is a separate program from tsc, which is why the versions differ.</li>
+        <li>Effect Language Service: Effect's own rules, named <code>effecttsgo/…</code>. They run in your editor, and inside Oxlint.</li>
+        <li><code>@effect/tsgo</code>: the npm package that ships the Effect Language Service. Its command <code>effect-tsgo oxlint</code> runs Oxlint with Effect's rules added, which is what <code>pnpm lint</code> does.</li>
+      </ul>
+      <p>Two configurations apply here: this exercise's own <code>.oxlintrc.json</code>, and the workshop's shared strict one, <code>.oxlintrc.json</code> in the workshop folder (also hidden; <code>../.oxlintrc.json</code> from here). To run the shared one yourself from this folder:</p>
+      <pre class="ex-snippet"><code>pnpm exec effect-tsgo oxlint --type-aware --disable-nested-config -c ../.oxlintrc.json src</code></pre>
+    </div>
   </ExerciseScreen>
 </SectionLayout>

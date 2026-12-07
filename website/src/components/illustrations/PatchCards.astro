@@ -1,28 +1,47 @@
 ---
-// Section 07's scene: four patch cards, each stamped with a pass, and a question over them.
-// Line art on a 2px stroke. The patches are drawn as lines, not code.
+// Section 07's scene: the mechanic the exercise needs. One patch card goes into a fresh copy of
+// fixture/, the code is run there, and the result, not the patch's text, decides. The other three
+// patches wait their turn. Line art on a 2px stroke; the patches are drawn as lines, not code, and
+// no patch is marked good or bad.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="Four patch cards, each marked as passing, with a question mark over them">
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="Four patch cards. One goes into a fresh copy of fixture/, where the code is run and a result comes out; the other three wait their turn.">
+  <!-- four patches -->
   <g>
-    <rect x="16" y="40" width="72" height="104" rx="8" class="illo-paper" />
-    <path d="M28 60h40M28 74h48M28 88h30M28 102h44M28 116h36" class="illo-thin" />
-    <rect x="102" y="40" width="72" height="104" rx="8" class="illo-paper" />
-    <path d="M114 60h44M114 74h30M114 88h48M114 102h36M114 116h40" class="illo-thin" />
-    <rect x="188" y="40" width="72" height="104" rx="8" class="illo-paper" />
-    <path d="M200 60h36M200 74h48M200 88h40M200 102h30M200 116h44" class="illo-thin" />
-    <rect x="274" y="40" width="72" height="104" rx="8" class="illo-paper" />
-    <path d="M286 60h48M286 74h36M286 88h44M286 102h40M286 116h30" class="illo-thin" />
+    <rect x="16" y="24" width="52" height="70" rx="7" class="illo-paper" />
+    <path d="M26 40h30M26 52h34M26 64h22M26 76h30" class="illo-thin" />
+    <rect x="16" y="104" width="52" height="70" rx="7" class="illo-paper pc-wait" />
+    <rect x="22" y="112" width="52" height="70" rx="7" class="illo-paper pc-wait" />
+    <rect x="28" y="120" width="52" height="70" rx="7" class="illo-paper pc-wait" />
   </g>
-  <g class="illo-line">
-    <circle cx="52" cy="166" r="12" />
-    <path d="M46 166l4 4 8-8" />
-    <circle cx="138" cy="166" r="12" />
-    <path d="M132 166l4 4 8-8" />
-    <circle cx="224" cy="166" r="12" />
-    <path d="M218 166l4 4 8-8" />
-    <circle cx="310" cy="166" r="12" />
-    <path d="M304 166l4 4 8-8" />
-  </g>
-  <circle cx="181" cy="22" r="17" class="illo-badge" />
-  <text x="181" y="29" text-anchor="middle" class="illo-q">?</text>
+  <text x="54" y="208" text-anchor="middle" class="pc-cap">waiting</text>
+  <!-- into a fresh copy -->
+  <path d="M74 58h44" class="illo-line" />
+  <path d="M110 52l8 6-8 6" class="illo-line" />
+  <rect x="126" y="24" width="122" height="96" rx="9" class="illo-line" />
+  <text x="187" y="44" text-anchor="middle" class="pc-text">fresh copy of fixture/</text>
+  <path d="M142 60h60M142 74h80M142 88h50M142 102h70" class="illo-thin" />
+  <!-- run, then the result -->
+  <path d="M248 72h30" class="illo-line" />
+  <path d="M270 66l8 6-8 6" class="illo-line" />
+  <rect x="286" y="46" width="62" height="52" rx="9" class="illo-paper" />
+  <text x="317" y="68" text-anchor="middle" class="pc-text">run it</text>
+  <text x="317" y="84" text-anchor="middle" class="pc-text">result?</text>
+  <text x="187" y="146" text-anchor="middle" class="pc-cap">what the code does decides, not the patch's text</text>
 </svg>
+<style>
+  .pc-wait {
+    opacity: 0.7;
+  }
+  .pc-text {
+    fill: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 650;
+  }
+  .pc-cap {
+    fill: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 600;
+  }
+</style>

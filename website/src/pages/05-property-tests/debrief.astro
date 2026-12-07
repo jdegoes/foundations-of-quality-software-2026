@@ -1,15 +1,24 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import Scoreboard from "../../components/Scoreboard.astro"
-import { trials } from "../../data/trials.ts"
-
-const word = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
-const t = trials.properties
+import RoomTally from "../../components/RoomTally.tsx"
 ---
 <SectionLayout num="05" page="debrief" description="Property tests debrief.">
   <Debrief question="What did your shrunk counterexample show that no example of yours did?">
-    <p class="debrief-lead">This is the experiment from the teaching page's "Properties compared with Opus review": {word[t.planted]} bugs inserted on purpose into the full polling server, three separate Opus reviews of the code, and two property tests run on the same code. Every Opus review missed the same two bugs; the property tests found all {word[t.planted]}. Compare that with what your own property found that your examples did not.</p>
-    <Scoreboard trial="properties" />
+    <p class="debrief-lead">The teaching page's "Properties compared with Opus review" has the measured comparison. Here, collect the room's own: what each table's examples and properties found on the word cloud.</p>
+    <RoomTally
+      client:visible
+      id="05-properties"
+      title="What the room's examples and properties found"
+      checkName="pnpm check"
+      rows={[
+        { id: "examples", label: "Tables where a new example test (the sixth) went red before any property", check: "not checked: examples are not enough", placeholder: "for example, 2 of 8" },
+        { id: "first-fail", label: "Tables whose property failed on the code you were given", check: "required: the property must fail on the original", placeholder: "for example, 7 of 8" },
+        { id: "shrunk", label: "The smallest shrunk counterexample in the room", check: "not checked: read it yourself", placeholder: "the input, as the checker printed it" },
+        { id: "runs", label: "Fewest runs before a property failed", check: "not checked", placeholder: "for example, 12" },
+        { id: "mutants", label: "Tables whose property killed all four mutants", check: "required: all four", placeholder: "for example, 5 of 8" },
+      ]}
+      note="Compare the tables that found the bug with an example and the tables that needed the property. The shrunk counterexample is the case the examples never named."
+    />
   </Debrief>
 </SectionLayout>

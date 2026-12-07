@@ -1,6 +1,6 @@
 ---
-// Types are erased: a diagram of the trip from source to running code, the JavaScript tsc really
-// emits, and two runs on the same network data: one that trusts a cast, one that decodes.
+// Types are erased: the JavaScript tsc really emits for a typed file, then two runs on the same
+// network data: one that trusts a cast, one that decodes.
 import CodePanel from "../../components/CodePanel.astro"
 import RunPanel from "../../components/RunPanel.tsx"
 import { snippet } from "../../lib/snippets.ts"
@@ -17,31 +17,8 @@ const decodeLines = [
 ]
 ---
 <div class="erased">
-  <ol class="erased-flow" aria-label="From source to running code">
-    <li class="erased-stage">
-      <span class="erased-name">Your code</span>
-      <code class="erased-code">const user<span class="erased-type">: User</span> = …</code>
-    </li>
-    <li class="erased-arrow"><span>tsc checks, then removes the types</span></li>
-    <li class="erased-stage">
-      <span class="erased-name">JavaScript</span>
-      <code class="erased-code">const user<span class="erased-type is-gone">: User</span> = …</code>
-    </li>
-    <li class="erased-arrow"><span>Node runs it</span></li>
-    <li class="erased-stage erased-running">
-      <span class="erased-name">Running</span>
-      <span class="erased-input"><span class="erased-from">Arrives from the network, with no type</span><code>{`{ "name": "Ada" }`}</code></span>
-      <span class="erased-down" aria-hidden="true">↓</span>
-      <span class="erased-gate">
-        <span class="erased-gate-label">decode</span>
-        <span class="erased-gate-note">checks the value against a schema: a description of the shape the value must have, which exists at run time</span>
-      </span>
-      <span class="erased-down" aria-hidden="true">↓</span>
-      <span class="erased-code">a value now known to be a User</span>
-    </li>
-  </ol>
-
   <div class="erased-emit">
+    <p class="erased-effect">Switch to "What runs" to see the JavaScript tsc emits for this file: the type annotations are gone, and nothing is left to check a value when the program runs.</p>
     <CodePanel views={[{ snippet: "00/erased", label: "user.ts" }, { snippet: "00/erased", emit: true, label: "What runs (tsc output)" }]} />
   </div>
 
@@ -51,10 +28,10 @@ const decodeLines = [
       <RunPanel client:visible title="cast.ts" label="Run cast.ts" lines={castLines} prompt="1. The JSON has no email. What happens on the last line of cast.ts?" answer="It crashes with a TypeError. The cast told the compiler there was an email, but nothing checked, and user.email is undefined when the program runs." note="Output captured from Node when the site was built." />
     </div>
     <div>
-      <p class="erased-effect">decode.ts uses <code>Schema</code> from Effect, the TypeScript library the polling app is written in. <code>Schema.Struct</code> describes the shape a value must have, and <code>Schema.decodeUnknownSync</code> checks a value against it, throwing if it does not fit.</p>
+      <p class="erased-effect">decode.ts uses <code>Schema</code> from Effect, the TypeScript library the polling app is written in. A schema is a description of the shape a value must have, which, unlike a type, exists when the program runs. <code>Schema.Struct</code> describes the shape, and <code>Schema.decodeUnknownSync</code> checks a value against it, throwing if it does not fit.</p>
       <CodePanel snippet="00/decode" title="decode.ts" static />
       <RunPanel client:visible title="decode.ts" label="Run decode.ts" lines={decodeLines} prompt="2. Same JSON, decoded with a schema first. What happens now?" answer="The decoder refuses the value before any code uses it, naming the missing key, email. The program reports the problem instead of crashing later." note="Output captured from Node when the site was built." />
     </div>
   </div>
-  <p class="caption">Check incoming data against a schema before using it. A cast only changes what the compiler assumes about the value.</p>
+  <p class="caption">Data that arrives from the network has no type. Decode it at the edge, where it enters the program: after the decoder accepts it, the value really has the type the compiler assumes. A cast only changes what the compiler assumes about the value.</p>
 </div>

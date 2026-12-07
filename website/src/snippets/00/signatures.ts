@@ -1,6 +1,13 @@
 // @variant default: --noUncheckedIndexedAccess
 // @expect default 2
 {
+// #region second
+function second<A, B>(a: A, b: B): B {
+  return b
+}
+// #endregion
+}
+{
 // #region identity
 function identity<A>(a: A): A {
   return a

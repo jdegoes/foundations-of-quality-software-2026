@@ -1,6 +1,111 @@
 /* ---------- 09: a live report ---------- */
 /* Kept in its own file, imported by the section's pages, so parallel section work cannot collide. */
 
+/* The tape: snapshot line, and a log line against a replay */
+.tp-snap {
+  margin-bottom: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.tp-snap .tp-k {
+  margin-right: var(--space-2);
+}
+.tp-lvr {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+.tp-lvr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-5);
+}
+.tp-lvr-grid > div > * + * {
+  margin-top: var(--space-2);
+}
+.tp-lvr code {
+  white-space: normal;
+}
+.tp-lvr-state {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--step--1);
+}
+@media (max-width: 720px) {
+  .tp-lvr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Edges on the run-it-twice board */
+.dd-board-head {
+  margin-top: var(--space-4);
+}
+.dd-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.dd-board li {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+}
+.dd-board li.is-tape {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.dd-board-reads {
+  color: var(--ink-2);
+}
+
+/* Folded detail */
+.lr-fold {
+  margin-top: var(--space-4);
+}
+.lr-fold > summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.lr-fold[open] > * + * {
+  margin-top: var(--space-3);
+}
+
+/* Prior art, as a contrast */
+.lr-contrast {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.lr-contrast h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--step-0);
+}
+.lr-contrast ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+}
+.lr-contrast .card {
+  padding: var(--space-4);
+}
+@media (max-width: 640px) {
+  .lr-contrast {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .lr-recall {
   display: grid;
   gap: var(--space-3);
@@ -393,6 +498,16 @@
   }
 }
 
+/* Phones: the longer switch labels ("Environment (time zone and locale)") need the full width. */
+@media (max-width: 480px) {
+  .dd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dd-switch {
+    min-height: 2.4rem;
+  }
+}
+
 /* ---------- 09: record at the edges ---------- */
 
 .re {
@@ -485,9 +600,12 @@
   margin-top: var(--space-2);
   padding: var(--space-2) var(--space-3);
   overflow: hidden;
+  /* The terminal colours the run panels use, in both themes; var(--ink) turned the tape into a
+     light strip in the dark theme. */
+  border: 1px solid #2a2c31;
   border-radius: var(--radius-1);
-  background: var(--ink);
-  color: var(--surface);
+  background: #17181b;
+  color: #e6e5df;
   font-family: var(--font-mono);
   font-size: var(--step--2);
   white-space: nowrap;

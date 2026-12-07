@@ -1,20 +1,26 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import Scoreboard from "../../components/Scoreboard.astro"
-import { lintWeakReader, sourceHref, trials } from "../../data/trials.ts"
-import { words } from "../../sections/01/words.ts"
+import RoomTally from "../../components/RoomTally.tsx"
 import "../../styles/sections/02.css"
-
-const t = trials.lint
 ---
 <SectionLayout num="02" page="debrief" description="Linting debrief.">
-  <Debrief question="What would each mistake have cost if it had shipped?">
-    <p class="debrief-lead">A separate experiment compared AI review and lint on {words(t.planted)} bugs inserted on purpose into the full polling server:</p>
-    <Scoreboard trial="lint" />
-    <p class="debrief-note">
-      The same bugs were also reviewed by {lintWeakReader.who} ({lintWeakReader.about}). The bugs were inside an agent-written change: two new features that coding agents had added to the server. Reviewing only the diff of that change, it found {lintWeakReader.diff} of {t.planted}, and missed the {words(lintWeakReader.missedMostSerious)} most serious: the two with the largest effect on what users would see. Reviewing the whole server after the change was merged, it found {lintWeakReader.audit} of {t.planted}, and described one of the inserted bugs as correct code.
-      {" "}<a href={sourceHref(lintWeakReader.source)}>Source</a>
-    </p>
+  <Debrief
+    question="What would each mistake have cost if it had shipped?"
+    more={["Did your agent, reading the small file, call any of the mistakes correct code? On the teach page, a smaller model did exactly that on the full server."]}
+  >
+    <RoomTally
+      client:visible
+      id="02-lint"
+      title="What the room's agents found by reading, beside the linter"
+      checkName="pnpm lint"
+      rows={[
+        { id: "found", label: "Tables whose agent found every mistake the four rules flag", check: "every one, on every run", placeholder: "for example, 5 of 8" },
+        { id: "endorsed", label: "Tables whose agent called one of those mistakes correct code", check: "never: a rule that is on flags every match", placeholder: "for example, 1" },
+        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 2 min" },
+        { id: "tokens", label: "Typical model tokens for one agent review", check: "none", placeholder: "for example, 30k" },
+      ]}
+      note="Connect each lint message to what the user saw: the phones, the database, the slides and the dashboard. That connection is what the rule saves you from finding out in production."
+    />
   </Debrief>
 </SectionLayout>

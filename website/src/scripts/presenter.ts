@@ -13,6 +13,9 @@ const MIN_ROOT_PX = 12
 const MIN_ZOOM = 0.5
 const MIN_BOX = 160
 const MIN_DRAWING = 280
+const MIN_VISIBLE = 160
+const MIN_VISIBLE_TABLE = 300
+const SCROLLABLE_TEXT = ".chart-foot, .predict-notes-body"
 
 const editable = (target: EventTarget | null): boolean => {
   if (!(target instanceof HTMLElement)) return false
@@ -116,6 +119,8 @@ export function initPresenter(): void {
         if (el.getBoundingClientRect().height / zoom <= MIN_BOX * 1.5) return false
         // A drawing scales down inside its own box; a scrolling box scrolls.
         if (el instanceof SVGSVGElement) return !el.closest("button")
+        // Long notes under a chart, and opened discussion notes, may scroll inside themselves too.
+        if (el.matches(SCROLLABLE_TEXT)) return true
         const overflow = getComputedStyle(el).overflowX
         return overflow === "auto" || overflow === "scroll"
       })
@@ -133,7 +138,13 @@ export function initPresenter(): void {
       })
     if (outer.length === 0) return
     const local = new Map(outer.map((box) => [box, box.getBoundingClientRect().height / zoom]))
-    const least = (box: Element): number => (box instanceof SVGSVGElement ? MIN_DRAWING : MIN_BOX)
+    // The minimum is also kept on screen (MIN_VISIBLE px after the zoom), so a box shortened at a
+    // small zoom still shows a useful amount: several rows of a table, several lines of code.
+    const least = (box: Element): number => {
+      const floor = box instanceof SVGSVGElement ? MIN_DRAWING : MIN_BOX
+      const visible = box.querySelector("table") || box instanceof HTMLTableElement ? MIN_VISIBLE_TABLE : MIN_VISIBLE
+      return Math.max(floor, visible / zoom)
+    }
     // Share the excess among the boxes in proportion to how far each can shrink. A box beside a
     // taller one may not shorten the beat, so take a few passes on what is left.
     for (let pass = 0; pass < 3; pass++) {

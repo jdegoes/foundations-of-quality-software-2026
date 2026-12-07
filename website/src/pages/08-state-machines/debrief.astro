@@ -1,16 +1,25 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import RaceReads from "../../sections/08/RaceReads.astro"
+import RoomTally from "../../components/RoomTally.tsx"
 import "../../styles/sections/08.css"
 ---
 <SectionLayout num="08" page="debrief" description="State machines debrief.">
-  <Debrief question="Did the checker find an overlap that your agent did not? If so, which one, and why did the agent miss it?">
-    <p class="debrief-lead">For comparison, the teaching page measured AI review against the linearizability check on this exercise's original server, which has three races. Every review got the server's source and the session's written rules, and nothing else. The first group was one Opus review, one Sonnet review and three separate Haiku reviews:</p>
-    <RaceReads group="rulesOnly" />
-    <p class="caption">Opus and Sonnet found all three races; each of the three Haiku reviews found two. All three Haiku reviews noticed the race they did not report, the third race, and dismissed it as not a bug, because none of the written rules says that behaviour is wrong. Writing <code>decide</code> forced you to choose an answer for that case, one way or the other. The check's own tests of <code>decide</code> (check 4) hold the intended answer, so a machine that chose differently failed check 4; the linearizability check (check 5) then held the server to your machine. If your agent missed a race the checker found, this may be the one.</p>
-    <p class="rr-intro">A second group, one Opus review and one Haiku review, got the same server and rules plus one more fact: that requests can overlap. Both found all three:</p>
-    <RaceReads group="toldOverlap" />
-    <p class="caption">The AI reviews changed with what they were told: Haiku found 2 of 3 from the rules alone, and 3 of 3 once told that requests can overlap. The check found 3 of 3, because the rules it checks against are code, including the cases the prose leaves unstated; the reviews had only the prose. Compare that with what your own agent found.</p>
+  <Debrief
+    question="Did the checker find an overlap that your agent did not? If so, which one, and why did the agent miss it?"
+    more={["Which case did writing `decide` force you to answer that the six written rules left open?"]}
+  >
+    <RoomTally
+      client:visible
+      id="08-races"
+      title="What the room's agents found by reading the rules"
+      checkName="pnpm check"
+      rows={[
+        { id: "all-races", label: "Tables whose agent found every race in src/server.ts from the rules alone", check: "check 5 prints the smallest overlap the machine cannot explain, every run", placeholder: "for example, 3 of 8" },
+        { id: "unstated", label: "Tables whose agent flagged a case the six rules leave unstated", check: "check 4 holds the intended answer for it", placeholder: "for example, 2 of 8" },
+      ]}
+      note="Set the room's results beside the teaching page's experiment: Opus and Sonnet found all three races from the rules alone, and each of the three Haiku reviews found two."
+    />
+    <p class="caption">All three Haiku reviews on the teaching page noticed the race they did not report, the third race, and dismissed it as not a bug, because none of the written rules says that behaviour is wrong. Writing <code>decide</code> forced you to choose an answer for that case, one way or the other. The check's own tests of <code>decide</code> (check 4) hold the intended answer, so a machine that chose differently failed check 4; the linearizability check (check 5) then held the server to your machine. If your agent missed a race the checker found, this may be the one. When the reviews were also told that requests can overlap, Opus and Haiku both found all three: the reviews changed with what they were told, while the check's rules are code, including the cases the prose leaves unstated.</p>
   </Debrief>
 </SectionLayout>

@@ -1,10 +1,13 @@
-// @variant lint: lint typescript/no-misused-promises
+// @variant lint: lint effecttsgo/floating-effect
 // @expect lint 1
-interface Row { readonly id: string }
-declare function insert(row: Row): Promise<void>
+import { Effect } from "effect"
 
-export function importRows(rows: ReadonlyArray<Row>): void {
-  rows.forEach(async (row) => {
-    await insert(row)
+declare function sendReceipt(email: string): Effect.Effect<void>
+declare function charge(amount: number): Effect.Effect<string>
+
+export const checkout = (email: string, amount: number) =>
+  Effect.gen(function* () {
+    const id = yield* charge(amount)
+    sendReceipt(email)
+    return id
   })
-}

@@ -1,8 +1,9 @@
 ---
-// Section 09's scene: forty phones at the booth, one of them pressing "Something went wrong",
-// and a single line of text travelling to the agent.
+// Section 09's scene: forty phones at the booth, one of them pressing "Something went wrong".
+// Two things can travel to the agent: a single sentence, or a recorded report with the sentence
+// inside it. The exercise is about the difference.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="Forty phones at a booth, one pressing a button that sends one sentence">
+<svg class="illo" viewBox="0 0 360 270" role="img" aria-label="Forty phones at a booth. One presses the Something went wrong button. Two things can travel to the agent: one sentence, or a recorded report that carries the sentence and the recorded requests">
   <!-- forty phones, eight by five -->
   {Array.from({ length: 40 }, (_, i) => {
     const x = 16 + (i % 8) * 22
@@ -17,7 +18,14 @@
   <path d="M212 91l9 7-9 7" class="illo-line" />
   <path d="M230 70h112v58H252l-14 12v-12h-8z" class="illo-line illo-report" />
   <path d="M244 88h84M244 102h66" class="illo-thin" />
+  <text x="286" y="60" text-anchor="middle" class="illo-word">sentence</text>
   <!-- the button -->
   <rect x="240" y="160" width="104" height="28" rx="14" class="illo-fill" />
   <path d="M133 120c0 40 40 54 104 54" class="illo-thin" stroke-dasharray="3 4" />
+  <!-- or a report: the sentence plus the recorded requests -->
+  <path d="M292 188v14" class="illo-line" />
+  <path d="M286 196l6 8 6-8" class="illo-line" />
+  <rect x="246" y="208" width="92" height="52" rx="6" class="illo-line illo-report" />
+  <path d="M258 222h66M258 234h54M258 246h60" class="illo-thin" />
+  <text x="236" y="240" text-anchor="end" class="illo-word">report</text>
 </svg>

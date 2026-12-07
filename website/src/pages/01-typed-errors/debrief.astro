@@ -1,33 +1,29 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import Scoreboard from "../../components/Scoreboard.astro"
-import ChartFrame from "../../components/charts/ChartFrame.tsx"
-import DotPlot from "../../components/charts/DotPlot.tsx"
-import { errorsNoFullRead, repeats, sourceHref } from "../../data/trials.ts"
-import { words } from "../../sections/01/words.ts"
+import RoomTally from "../../components/RoomTally.tsx"
+import { repeats } from "../../data/trials.ts"
 import "../../styles/sections/01.css"
 
 const r = repeats.errors
 ---
 <SectionLayout num="01" page="debrief" description="Typed errors debrief.">
-  <Debrief question="Which expected failures or handlers did your agent identify, and which did the compiler identify?">
-    <p class="debrief-lead">A separate experiment compared Opus reviews with the compiler on {words(r.planted)} error-handling bugs inserted on purpose into the full polling server:</p>
-    <Scoreboard trial="errors" />
-    <p class="debrief-lead">The card above shows the {words(r.withKit)} reviews made with <code>pnpm trial errors</code>. The chart below adds one more review of the same bugs, made in an earlier run of the experiment, which found {r.reads[0]}. Each review was a fresh Opus session with no memory of the others.</p>
-    <ChartFrame
-      kind="measured"
-      title={`Bugs found in each of ${r.reads.length} Opus reviews of the same code, out of ${r.planted}`}
-      sources={[{ label: "the AI-review experiment, the four reviews of these bugs", href: sourceHref(r.readSource) }, { label: "the AI-review experiment, the typed-errors row of the opening page's scoreboard", href: sourceHref(r.checkSource) }]}
-    >
-      <DotPlot
-        label={`Bugs found per review, out of ${r.planted}`}
-        rows={[{ label: `Opus, ${words(r.reads.length)} separate reviews`, dots: r.reads, domain: [0, r.planted], series: "reader", summary: `${r.reads.join(", ")} of ${r.planted}`, check: { value: r.check.found, label: `${r.check.name}, every run` } }]}
-      />
-    </ChartFrame>
-    <p class="debrief-note">
-      Each orange dot is one Opus review. In every review, Opus missed at least one of the {words(errorsNoFullRead.planted)}: {words(errorsNoFullRead.foundByAll)} bugs were found by every review, {words(errorsNoFullRead.foundByHalf)} by half of them and {words(errorsNoFullRead.foundByNone)} by none. <code>tsc</code> named all {words(errorsNoFullRead.planted)} every time.
-      {" "}<a href={sourceHref(errorsNoFullRead.source)}>Source: which bugs each review found</a>
-    </p>
+  <Debrief
+    question="Which expected failures or handlers did your agent identify, and which did the compiler identify?"
+    more={["Did your agent sort every failure the way you did, expected or defect? Where it disagreed, which layer did it think should decide?"]}
+  >
+    <RoomTally
+      client:visible
+      id="01-errors"
+      title="What the room's agents found by reading, beside the compiler"
+      checkName="pnpm check"
+      rows={[
+        { id: "found", label: "Tables whose agent named every failure a voter can do something about", check: "tsc refuses any of them left unhandled, on every run", placeholder: "for example, 4 of 8" },
+        { id: "defect", label: "Tables whose agent kept the broken database a defect (out of E)", check: "the check's tests expect it to stay a defect", placeholder: "for example, 6 of 8" },
+        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 3 min" },
+        { id: "tokens", label: "Typical model tokens for one agent review", check: "none", placeholder: "for example, 50k" },
+      ]}
+      note={`On the opening page, Opus reviewing the full server found ${Math.min(...r.reads)} to ${Math.max(...r.reads)} of ${r.planted} error-handling bugs, never all of them. Compare your room's spread on the small file with that one.`}
+    />
   </Debrief>
 </SectionLayout>

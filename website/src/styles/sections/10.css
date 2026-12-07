@@ -1,6 +1,89 @@
 /* ---------- 10: observability ---------- */
 /* Imported by section 09's pages only. Tokens from tokens.css only. */
 
+/* Choose three attributes */
+.pick-attrs {
+  display: grid;
+  gap: var(--space-3);
+}
+.pa-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pa-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pa-item.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.pa-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pa-why {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.pa-cost {
+  justify-self: start;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  font-size: var(--step--2);
+  font-weight: 600;
+}
+.pa-cheap {
+  background: var(--good-soft);
+  color: var(--ink);
+}
+.pa-cardinality,
+.pa-privacy {
+  background: var(--bad-soft);
+  color: var(--ink);
+}
+.pa-status {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.att-picks {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--step--1);
+}
+.att-picks code {
+  white-space: normal;
+}
+
+/* Signals tied to the shop */
+.signal-example {
+  margin-top: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+
+/* Folded reference */
+.ob-fold > summary {
+  cursor: pointer;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+.ob-fold[open] > summary {
+  margin-bottom: var(--space-3);
+}
+
 .recall {
   padding: var(--space-5);
 }

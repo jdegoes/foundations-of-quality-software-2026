@@ -22,6 +22,8 @@ export interface Cost {
   readonly text: string
   readonly tokens: string
   readonly href: string
+  /** The longest measured run, in seconds, for the ladder picture's bar. */
+  readonly high?: number
 }
 
 export interface RungCost {
@@ -49,7 +51,7 @@ export interface RungCost {
 }
 
 const secs = (s: readonly [number, number]) => range(s, "s", s[0] < 10 ? 1 : 0)
-const check = (what: string, seconds: readonly [number, number], source: Source): Cost => ({ what, text: secs(seconds), tokens: "no tokens", href: sourceHref(source) })
+const check = (what: string, seconds: readonly [number, number], source: Source): Cost => ({ what, text: secs(seconds), tokens: "no tokens", href: sourceHref(source), high: seconds[1] })
 const read = (t: { read: { seconds: readonly [number, number]; tokens: readonly [number, number]; source: Source } }): Cost => ({
   what: "Opus code review",
   text: range(t.read.seconds, "s"),
@@ -88,8 +90,8 @@ export const costs: ReadonlyArray<RungCost> = [
   {
     rung: 5,
     when: "On changed files before completing a task or during review.",
-    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers (eight test processes running mutants in parallel); section 04's cost chart, from a separate set of runs, shows ${range(mutationCost.eightWorkers, "s", 1)}`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source) },
-    where: `StrykerJS on section 04's exercise module, ${exerciseStryker.mutants} mutants`,
+    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers (eight test processes running mutants in parallel); section 04's cost chart, from a separate set of runs, shows ${range(mutationCost.eightWorkers, "s", 1)}`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source), high: exerciseStryker.seconds[1] },
+    where: "section 04's exercise module",
     read: null,
   },
   { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties), where: FULL },
@@ -104,17 +106,17 @@ export const costs: ReadonlyArray<RungCost> = [
   {
     rung: 8,
     when: "On every agent's attempt.",
-    check: { what: evalJudges.check.name, text: `about ${evalJudges.check.seconds} s`, tokens: "no tokens", href: sourceHref(evalJudges.source) },
+    check: { what: evalJudges.check.name, text: `about ${evalJudges.check.seconds} s`, tokens: "no tokens", href: sourceHref(evalJudges.source), high: evalJudges.check.seconds },
     read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
     ratio: ratioOf1(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
     reviewer: "AI reviewer",
-    where: "the hidden tests from section 07, judging all 7 agent attempts at the cache ticket in one run, on the full polling server",
+    where: "all 7 agent attempts at section 07's cache ticket, judged in one run, on the full polling server",
   },
   {
     rung: 9,
     when: "On every change.",
-    check: { what: "the state-machines exercise's whole pnpm check, all five of its checks, on a finished solution", text: range(stateMachineCheck.seconds, "s", 1), tokens: "no tokens", href: sourceHref(stateMachineCheck.source) },
-    where: "the whole check on a finished solution to section 08's exercise, a 76-line server",
+    check: { what: "the state-machines exercise's whole pnpm check, all five of its checks, on a finished solution", text: range(stateMachineCheck.seconds, "s", 1), tokens: "no tokens", href: sourceHref(stateMachineCheck.source), high: stateMachineCheck.seconds[1] },
+    where: "section 08's exercise, a 76-line server",
     read: null,
   },
   {
@@ -135,6 +137,21 @@ export const costs: ReadonlyArray<RungCost> = [
     readWithout: { what: "AI diagnosis without telemetry", text: range(tel.without.seconds ?? [0, 0], "s"), tokens: `${tel.without.right} of ${tel.without.of} right`, href: sourceHref(tel.source) },
   },
 ]
+
+/** The effort of writing each check, by rung index: the authors' judgement, not a measurement. */
+export const setupCost: Readonly<Record<number, string>> = {
+  1: "minutes: precise types, written as you go",
+  2: "minutes: the failures each function can return, in its type",
+  3: "an afternoon, once: choosing the rules; then none",
+  4: "minutes per test",
+  5: "an hour, once: configuring StrykerJS; then minutes per surviving mutant",
+  6: "minutes to an hour per property: finding the rule worth stating",
+  7: "minutes per attack, but someone has to think like an attacker",
+  8: "hours: a hidden test suite the agent never sees",
+  9: "an hour or more: designing the machine",
+  10: "hours: recording at every edge, plus rules for personal data",
+  11: "hours: instrumenting the code, plus somewhere to keep the spans",
+}
 
 /** The span of `ratio` over the five techniques where one Opus review and the check were timed on
  *  the same bugs, and the review tokens there. Computed for the closing page's answer. */

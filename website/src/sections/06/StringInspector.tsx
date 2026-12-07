@@ -204,6 +204,12 @@ export default function StringInspector() {
 
       {shown && (
         <>
+          <p class="si-attack">
+            <strong>As an attack.</strong> Rule: a name may be at most {info.graphemes} {info.graphemes === 1 ? "character" : "characters"}, counted as a person sees them. Input: this string. Expected: accepted.{" "}
+            {info.units > info.graphemes
+              ? `A check written as name.length <= ${info.graphemes} sees ${info.units} and refuses it, so this test fails on that code: a real bug, demonstrated.`
+              : `A check written as name.length <= ${info.graphemes} also sees ${info.units} and accepts it, so this string does not tell the two counts apart. Try the flag or the skin-tone modifier.`}
+          </p>
           <p class="si-nfc">Unicode NFC normalization composes equivalent character sequences where possible: for example, <code>e</code> followed by a combining acute accent becomes <code>é</code>.</p>
           <p class="si-nfc">
             {info.nfc === text

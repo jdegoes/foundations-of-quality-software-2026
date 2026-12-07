@@ -1,7 +1,7 @@
-// How other languages split expected errors from defects, filtered by whether the compiler makes
-// you handle the expected kind. The cells were checked against each language's documentation;
-// each row links to the pages.
-import { useState } from "preact/hooks"
+// How four languages split expected errors from defects: one that makes you handle the expected kind
+// (Java), one that warns (Rust), plain TypeScript, which has one channel for both, and TypeScript with
+// Effect. Rendered statically. The cells were checked against each language's documentation; each row
+// links to the pages, and /sources/ lists the documentation for more languages.
 import type { Doc } from "../../data/languages.ts"
 
 export interface ModelRow {
@@ -17,35 +17,11 @@ export interface ModelRow {
   readonly docs: ReadonlyArray<Doc>
 }
 
-const filters = [
-  { id: "all", label: "All" },
-  { id: "yes", label: "Makes you handle it" },
-  { id: "warns", label: "Warns" },
-  { id: "no", label: "Does not" },
-] as const
-type Filter = (typeof filters)[number]["id"]
-
 const forcedLabel = { yes: "Yes", warns: "Warns", no: "No" } as const
 
-/** The rows shown before "Show all": one of each answer, and the two the section is about. */
-const first = new Set(["rust", "go", "java", "swift", "typescript", "effect"])
-
 export default function ErrorModels({ rows, sourcesHref }: { rows: ReadonlyArray<ModelRow>; sourcesHref: string }) {
-  const [filter, setFilter] = useState<Filter>("all")
-  const [expanded, setExpanded] = useState(false)
-  const matching = rows.filter((r) => filter === "all" || r.forced === filter)
-  const shown = expanded ? matching : matching.filter((r) => first.has(r.id))
-  const hidden = matching.length - shown.length
   return (
     <div class="models">
-      <div class="models-filters" role="group" aria-label="Filter by whether the compiler makes you handle errors">
-        {filters.map((f) => (
-          <button key={f.id} type="button" class="btn btn-sm" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-            {f.label}
-            <span class="models-count">{f.id === "all" ? rows.length : rows.filter((r) => r.forced === f.id).length}</span>
-          </button>
-        ))}
-      </div>
       <div class="models-scroll">
         <table class="models-table">
           <thead>
@@ -57,7 +33,7 @@ export default function ErrorModels({ rows, sourcesHref }: { rows: ReadonlyArray
             </tr>
           </thead>
           <tbody>
-            {shown.map((r) => (
+            {rows.map((r) => (
               <tr key={r.id} class={`models-row is-${r.id}`}>
                 <th scope="row">
                   {r.language}
@@ -80,13 +56,8 @@ export default function ErrorModels({ rows, sourcesHref }: { rows: ReadonlyArray
           </tbody>
         </table>
       </div>
-      {hidden > 0 && (
-        <p class="models-more">
-          <button type="button" class="btn btn-sm btn-quiet" onClick={() => setExpanded(true)}>Show {hidden} more</button>
-        </p>
-      )}
       <p class="models-note">
-        Each row links to the documentation it was checked against; <a href={sourcesHref}>the sources page</a> lists them all.
+        Each row links to the documentation it was checked against; <a href={sourcesHref}>the sources page</a> lists the documentation for nine more languages.
       </p>
     </div>
   )

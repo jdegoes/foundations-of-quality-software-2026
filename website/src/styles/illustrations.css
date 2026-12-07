@@ -4,6 +4,13 @@
   height: auto;
   overflow: visible;
 }
+/* A small label naming what a part of the scene is: a test level, a claim. */
+.illo-level {
+  fill: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
 .illo-line,
 .illo-thin,
 .illo-paper,

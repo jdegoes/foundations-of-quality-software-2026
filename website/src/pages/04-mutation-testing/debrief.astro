@@ -3,6 +3,7 @@ import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 import BarChart from "../../components/charts/BarChart.tsx"
+import RoomTally from "../../components/RoomTally.tsx"
 import { exerciseStryker as x, sourceHref } from "../../data/trials.ts"
 import "../../sections/04/section.css"
 
@@ -34,5 +35,17 @@ const sources = [
       ]} />
     </ChartFrame>
     <p class="debrief-note">Both sets of tests cover every line. Only the one that checks what the lines do catches the bugs it was never shown.</p>
+    <RoomTally
+      client:visible
+      id="04-mutation"
+      title="The room's first pnpm check, beside what the check requires"
+      checkName="pnpm check"
+      rows={[
+        { id: "score", label: "Tables whose first run reached a mutation score of 90% or more", check: "90% or more to pass", placeholder: "for example, 3 of 8" },
+        { id: "hidden", label: `Tables whose tests caught all ${x.hidden} hidden bugs on the first run`, check: `all ${x.hidden} to pass`, placeholder: "for example, 2 of 8" },
+        { id: "both", label: "Tables with a high score but at least one hidden bug missed", check: "fails the hidden-bug step", placeholder: "for example, 1 of 8" },
+      ]}
+      note="Compare your score with your hidden-bug count. A table in the last row reached the score and still missed a bug the check kept hidden: the score was the target, not the evidence."
+    />
   </Debrief>
 </SectionLayout>

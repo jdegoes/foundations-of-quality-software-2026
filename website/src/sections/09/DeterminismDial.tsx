@@ -10,13 +10,13 @@ import { emptyTape, recording, replaying, type Edges, type Tape } from "../../sn
 import { checkout, type Line } from "../../snippets/09/checkout.ts"
 
 type Edge = keyof Tape
-const EDGES: ReadonlyArray<{ readonly id: Edge; readonly label: string }> = [
-  { id: "now", label: "Clock" },
-  { id: "random", label: "Random numbers" },
-  { id: "id", label: "Generated ids" },
-  { id: "arrivals", label: "Arrival order" },
-  { id: "rate", label: "Network replies (the exchange rate)" },
-  { id: "env", label: "Environment (time zone and locale)" },
+const EDGES: ReadonlyArray<{ readonly id: Edge; readonly label: string; readonly world: string }> = [
+  { id: "now", label: "Clock", world: "the real time" },
+  { id: "random", label: "Random numbers", world: "a fresh random number" },
+  { id: "id", label: "Generated ids", world: "a freshly generated id" },
+  { id: "arrivals", label: "Arrival order", world: "which request finishes first" },
+  { id: "rate", label: "Network replies (the exchange rate)", world: "another server's reply" },
+  { id: "env", label: "Environment (time zone and locale)", world: "this laptop's settings" },
 ]
 
 const MACHINES: ReadonlyArray<Readonly<Record<string, string>>> = [
@@ -183,6 +183,15 @@ export default function DeterminismDial() {
               </button>
             ))}
           </div>
+          <p class="eyebrow dd-board-head">Where run 2 gets each value</p>
+          <ul class="dd-board" aria-live="polite">
+            {EDGES.map((e) => (
+              <li key={e.id} class={on.has(e.id) ? "is-tape" : ""}>
+                <strong>{e.label}</strong>
+                <span class="dd-board-reads">{on.has(e.id) ? "reads the tape: the value run 1 wrote down" : `reads the world: ${e.world}`}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

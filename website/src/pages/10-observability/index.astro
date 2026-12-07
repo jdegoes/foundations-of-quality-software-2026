@@ -2,7 +2,6 @@
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Beat from "../../components/Beat.astro"
 import CodePanel from "../../components/CodePanel.astro"
-import RunPanel from "../../components/RunPanel.tsx"
 import PredictReveal from "../../components/PredictReveal.tsx"
 import ConceptQuestion from "../../components/ConceptQuestion.tsx"
 import OneNumber from "../../sections/10/OneNumber.astro"
@@ -14,9 +13,9 @@ import ErrorKinds from "../../sections/10/ErrorKinds.tsx"
 import Pipeline from "../../sections/10/Pipeline.tsx"
 import GoingDark from "../../sections/10/GoingDark.tsx"
 import VoteCause, { VoteAnswer } from "../../sections/10/VoteCause.tsx"
+import PickAttributes from "../../sections/10/PickAttributes.tsx"
 import { COUNT, SEED, summary } from "../../sections/10/traces.ts"
 import { inline } from "../../lib/inline.ts"
-import { snippet } from "../../lib/snippets.ts"
 import { section, sectionHref } from "../../data/sections.ts"
 import { telemetryTrials } from "../../data/trials.ts"
 import "../../styles/sections/10.css"
@@ -26,16 +25,10 @@ const replay = section("09")
 const sum = summary()
 const inc = telemetryTrials.incidents
 
-const run = snippet("10/attributes").run
-const runLines = [
-  { text: "node checkout.ts", tone: "cmd" as const },
-  ...(run?.stdout ?? "").trim().split("\n").map((text) => ({ text, tone: "out" as const })),
-]
-
 const signals = [
-  { name: "Log line", is: "A message written at one moment.", answers: "What happened here, if someone thought to write this line before it happened." },
-  { name: "Metric", is: "A number over time, split by a few labels.", answers: "How many, how fast, since when. Cheap to keep. It cannot say which request." },
-  { name: "Span", is: "One timed step, in a tree of steps, with attributes.", answers: "Which requests, which step, and with what data." },
+  { name: "Log line", is: "A message written at one moment.", answers: "What happened here, if someone thought to write this line before it happened.", example: "In the shop: “TypeError at payment”. It says something crashed, not for whom." },
+  { name: "Metric", is: "A number over time, split by a few labels.", answers: "How many, how fast, since when. Cheap to keep. It cannot say which request.", example: "In the shop: the dashboard's checkouts 250, orders 201. It says how many failed, not which ones." },
+  { name: "Span", is: "One timed step, in a tree of steps, with attributes.", answers: "Which requests, which step, and with what data.", example: "In the shop: payment.authorize failed, payment.method gift_card, service.version 2.4.1. It says which checkouts, and what they share." },
 ]
 
 const names: ReadonlyArray<[string, string, string]> = [
@@ -64,6 +57,7 @@ const options = [
       <div class="recall card">
         <p>The report recorded enough shared activity and external inputs to reproduce a reported failure. It could include several people's requests, even though one person reported the problem.</p>
         <p>Observability adds a way to investigate patterns across recorded requests. Logs, metrics, and traces can provide evidence collected before anyone reports a problem.</p>
+        <p>In 09, someone had to press a button. Today nobody reports anything: orders just drop.</p>
       </div>
     </PredictReveal>
     <p class="caption"><a href={sectionHref(replay)}>Section 09</a>, if you need it.</p>
@@ -84,11 +78,9 @@ const options = [
   <Beat id="measured" title="AI diagnosis with and without telemetry" kicker="Measured" wide>
     <p slot="lead">Before investigating the shop, consider a measured experiment in another app. <strong>Telemetry</strong> is what a program records about itself while it runs: logs, metrics and traces. (A trace is explained just below, under “What a trace is”.) The app is a separate one, not the polling server: it merges batches of votes, including paper ballots, and it had three incidents with three different causes: a failover (a switch to a standby server partway through), a restore (data put back from a backup) that landed before a slow merge of vote batches had finished, and paper ballots added after their batch had already been merged. All three ended in the same crash. The authors' record does not give the app's size or the crash message. Every AI reviewer received the app's source and the crash log. One group also received the telemetry recorded during the incident; the other did not. Each group had {inc.without.of} reviews, {inc.readers}, spread across the three incidents.</p>
     <PredictReveal client:visible prompt={`Without telemetry, how many of the ${inc.without.of} AI reviews named the actual cause?`} label="Show diagnosis results">
-      <p><strong>None.</strong> Without telemetry, {inc.without.right} of {inc.without.of} reviews named the actual cause. With telemetry, {inc.with.right} of {inc.with.of} did, and each took less than half as long.</p>
+      <p class="reveal-answer"><strong>None.</strong> Without telemetry, {inc.without.right} of {inc.without.of} reviews named the actual cause. With telemetry, {inc.with.right} of {inc.with.of} did, and each took less than half as long.</p>
       <TelemetryTrial which="incidents" />
       <p class="caption">Every review without telemetry said the evidence could not decide between the causes, and guessed by which seemed most likely. The same models, given telemetry, named the actual cause in every review.</p>
-      <p class="tt-intro">A second, smaller experiment used the full polling server from the earlier sections (about 4,500 lines), with spans added to its code. A span is one timed step of a request, with facts about it attached; “What a trace is”, just below, shows some. In that app the presenter, who hosts the session, can remove a participant, a feature not used elsewhere on this site. Three bugs were inserted on purpose, and each can leave a removed participant's vote in the totals; the incident triggered only one of them. Every reviewer had the code and the incident report, a written account of what people saw go wrong in the previous day's session. One group also had the spans the app recorded during that session; the other did not.</p>
-      <TelemetryTrial which="secondApp" />
     </PredictReveal>
   </Beat>
 
@@ -102,28 +94,31 @@ const options = [
           <p class="signal-name">{g.name}</p>
           <p class="signal-is">{g.is}</p>
           <p class="signal-answers">{g.answers}</p>
+          <p class="signal-example">{g.example}</p>
         </div>
       ))}
     </div>
     <p class="caption">One trace from a made-up teaching set of {COUNT} checkouts, generated from seed {SEED}. Tags marked OTel are OpenTelemetry's standard names.</p>
   </Beat>
 
+  <Beat id="choose-attributes" title="Choose three attributes" kicker="Try it" wide>
+    <p slot="lead">Suppose the checkout span started out with only timings and HTTP fields. Before you see what the shop's own attributes add, decide as a room: if the checkout span could record only three more attributes, which would you add? Each candidate carries a cost tag. “A few values” is cheap. One value per user or per checkout is fine on a span but useless for comparing groups, and ruinous as a metric label. Personal or payment data costs privacy, and a card number must never be recorded.</p>
+    <PickAttributes client:visible />
+    <p class="caption">Your three are saved in this browser. “Ask the traces”, further down, compares only them, so a pick that cannot separate the causes will show it. You can change the pick at any time, or tell “Ask the traces” to use every attribute.</p>
+  </Beat>
+
   <Beat id="attributes" title="Attributes make a trace answer questions" wide>
     <p slot="lead">The same trace, first with only timings and HTTP fields, then with the shop's own attributes. Read the three questions before you switch.</p>
-    <p>Below the trace is the code that records two of its spans, in Effect. <code>Effect.fn("name")</code> wraps a function so that each call runs inside a new span with that name, nested inside whatever span is open when it is called. <code>Effect.annotateCurrentSpan</code> adds attributes to the span that is open at that moment, the innermost one. The program runs with a tracer that prints each span, with its attributes, at the moment the span <em>ends</em>. The trace's other spans, such as <code>cart.load</code> and <code>payment.authorize</code>, are not in this code.</p>
     <TraceWaterfall client:visible domainSwitch />
-    <div class="attr-code">
-      <CodePanel snippet="10/attributes" region="fn" title="checkout.ts" static />
-      <RunPanel client:load title="checkout.ts" lines={runLines} prompt="Which spans will print, and with which attributes?" note="The same cart as the trace above: 3 items, a total of 6,564 cents, coupon SPRING10, paid by card. Output captured from Node when this site was built." />
-    </div>
-    <p class="cardinality card"><strong>Ids belong on spans, not on metrics.</strong> A span records one step of one request, so <code>user.id</code> costs one field on it. As a metric label, every new user makes a new time series to store: a separate stored line of numbers for each value of the label.</p>
-    <p class="caption">Compare the trace with and without attributes such as payment method and coupon. These fields let you distinguish requests whose timings and HTTP status look alike.</p>
+    <p>Below is the code that records two of those spans, in Effect. <code>Effect.fn("name")</code> wraps a function so that each call runs inside a new span with that name, nested inside whatever span is open when it is called. <code>Effect.annotateCurrentSpan</code> adds attributes to the span that is open at that moment, the innermost one. Press the focus button to pick out the two lines that record the attributes you just switched on: <code>cart.coupon</code> on <code>coupon.apply</code>, and <code>payment.method</code> on <code>POST /checkout</code>.</p>
+    <CodePanel snippet="10/attributes" region="fn" title="checkout.ts" focus={[[2, 11]]} />
+    <p class="caption">Compare the trace with and without attributes such as payment method and coupon. These fields let you distinguish requests whose timings and HTTP status look alike. The trace's other spans, such as <code>cart.load</code> and <code>payment.authorize</code>, are recorded the same way elsewhere in the shop's code.</p>
   </Beat>
 
   <Beat id="ask-the-traces" title="Ask the traces" kicker="Try it" wide>
     <p slot="lead">These are the {sum.total} simulated checkouts behind the shop dashboard. Filter a group, compare its attributes with the remaining requests, and use the differences to evaluate your earlier explanation.</p>
     <AskTheTraces client:visible />
-    <p class="caption">Choose “Status 500 or above” under “Where”. Group by one attribute to look at it; or, after the room has guessed, press “Compare every attribute” to rank them all at once. Then reveal the answer to the room's vote below. Honeycomb, a tracing service, offers the same comparison under the name <a href="https://docs.honeycomb.io/investigate/analyze/identify-outliers/">BubbleUp</a>. The data is the made-up teaching set, seed {SEED}.</p>
+    <p class="caption">Choose “Status 500 or above” under “Where”. Group by one attribute to look at it; or, after the room has guessed, press the compare button to rank them all at once. Then reveal the answer to the room's vote below. If you recorded <code>user.id</code>, group by it: almost every value appears once, with “more values” trailing off. On a span that costs one field; as a metric label, each of those values would be a separate stored line of numbers, a time series, which is why ids belong on spans and never on metrics. Honeycomb, a tracing service, offers the same comparison under the name <a href="https://docs.honeycomb.io/investigate/analyze/identify-outliers/">BubbleUp</a>. The data is the made-up teaching set, seed {SEED}.</p>
   </Beat>
 
   <Beat id="which-was-new" title="Which cause was new today?" kicker="Answer">
@@ -146,23 +141,26 @@ const options = [
   <Beat id="pipeline" title="Where the spans go" wide>
     <p slot="lead">You write the instrumentation once. Where the spans end up is a choice made at the end of the pipeline.</p>
     <Pipeline client:visible />
-    <p class="caption">The same spans, the same attributes, in both. Only the exporter and what comes after it change. An <em>exporter</em> is the part of an OpenTelemetry setup that sends finished spans somewhere: a file, a collector, or a vendor's service. <code>telemetry.jsonl</code> and <code>pnpm traces</code> are the file and the command you will use in this section's exercise.</p>
+    <p class="caption">Only the <em>exporter</em>, the part that sends finished spans somewhere, and what comes after it change; the exercise writes its spans to <code>telemetry.jsonl</code> and reads them with <code>pnpm traces</code>.</p>
   </Beat>
 
   <Beat id="names" title="Standard names and your own" kicker="Reference" wide>
     <p slot="lead">Name an attribute the way OpenTelemetry does wherever it has a name. Everything else is yours.</p>
-    <table class="names card">
-      <thead><tr><th scope="col">Attribute</th><th scope="col">Named by</th><th scope="col">Example</th></tr></thead>
-      <tbody>
-        {names.map(([n, by, ex]) => (
-          <tr class={by === "OpenTelemetry" ? "is-std" : "is-own"}>
-            <th scope="row"><code>{n}</code></th>
-            <td>{by}</td>
-            <td set:html={inline(ex)} />
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <details class="ob-fold">
+      <summary>Show the table of names: OpenTelemetry's, and the shop's own</summary>
+      <table class="names card">
+        <thead><tr><th scope="col">Attribute</th><th scope="col">Named by</th><th scope="col">Example</th></tr></thead>
+        <tbody>
+          {names.map(([n, by, ex]) => (
+            <tr class={by === "OpenTelemetry" ? "is-std" : "is-own"}>
+              <th scope="row"><code>{n}</code></th>
+              <td>{by}</td>
+              <td set:html={inline(ex)} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
     <p class="caption">Use OpenTelemetry's name wherever one exists, so every backend and dashboard knows it. These names come from OpenTelemetry's <a href="https://opentelemetry.io/docs/specs/semconv/">semantic conventions</a>, its published list of standard attribute names. Give the rest a prefix of your own, such as “cart.” in <code>cart.items</code>.</p>
   </Beat>
 

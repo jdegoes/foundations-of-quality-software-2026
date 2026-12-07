@@ -23,7 +23,7 @@ function CostLine({ c, label }: { c: RungCost; label: string }) {
       <span class="pick-who">{label}</span>
       {c.check ? (
         <span>
-          <a href={c.check.href}>{c.check.text}</a>, {c.check.tokens} <span class="pick-what">({c.check.what})</span>
+          <a href={c.check.href}>{c.check.text}</a>, {c.check.tokens} <span class="pick-what">({c.check.what}{c.where ? `; timed on ${c.where}` : ""})</span>
         </span>
       ) : (
         <span class="pick-what">{c.untimed}</span>
@@ -56,22 +56,6 @@ export default function PickYourRungs() {
 
   return (
     <div class="pick">
-      <div class="pick-costlist card">
-        <p class="eyebrow">What one run of each check cost, and the code it was timed on</p>
-        <p class="pick-what">These times come from different code, so they do not rank the checks against each other on the same code. Types, typed errors, lint, tests and properties were timed on the full polling server; the others on the exercise or task named. For those five, the time is for the whole <code>pnpm trial &lt;name&gt; --check</code> command, which first makes a copy of the server and then runs the check, as on the opening page.</p>
-        <ol>
-          {costs.map((c) => (
-            <li key={c.rung}>
-              <strong>{rungs[c.rung]!.label}</strong>{" "}
-              {c.rung === 0
-                ? <span class="pick-what">a person or an AI agent reading; AI reviews took a minute or more each, with model tokens</span>
-                : c.check
-                  ? <span>{c.check.text}, {c.check.tokens}{c.where && <span class="pick-what">: {c.where}</span>}</span>
-                  : <span class="pick-what">{c.short ?? "not timed"}</span>}
-            </li>
-          ))}
-        </ol>
-      </div>
       <div class="pick-scroll" role="region" aria-label="Defect classes against techniques" tabindex={0}>
         <table class="pick-table">
           <thead>

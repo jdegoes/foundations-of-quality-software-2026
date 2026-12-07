@@ -1,11 +1,25 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import Scoreboard from "../../components/Scoreboard.astro"
+import RoomTally from "../../components/RoomTally.tsx"
 ---
 <SectionLayout num="00" page="debrief" description="Type safety debrief.">
-  <Debrief question="Did your agent find the id mix-ups (a poll id, a presenter token id or an option id passed where another belongs) by reading, and how long did it take?">
-    <p class="debrief-lead">For comparison, a separate experiment inserted eight type errors on purpose into the full polling server. Here are the AI-review and compiler results:</p>
-    <Scoreboard trial="types" />
+  <Debrief
+    question="Did your agent find the id mix-ups (a poll id, a presenter token id or an option id passed where another belongs) by reading, and how long did it take?"
+    more={["Which of the mix-ups would have reached the closing report if `tsc` had not refused the call?"]}
+  >
+    <RoomTally
+      client:visible
+      id="00-types"
+      title="What the room's agents found by reading, beside the compiler"
+      checkName="pnpm exec tsc"
+      rows={[
+        { id: "found", label: "Tables whose agent found every id mix-up by reading the plain JavaScript", check: "every mix-up the types describe, on every run", placeholder: "for example, 3 of 8" },
+        { id: "claimed", label: "Tables whose agent called the code correct, or named a problem that was not there", check: "names only the calls the types refuse", placeholder: "for example, 2" },
+        { id: "minutes", label: "Typical time for one agent review", check: "seconds", placeholder: "for example, 2 min" },
+        { id: "tokens", label: "Typical model tokens for one agent review", check: "none", placeholder: "for example, 40k" },
+      ]}
+      note="The opening page compared Opus with tsc on the full polling server. This table is the same comparison on the exercise, with your room's own agents."
+    />
   </Debrief>
 </SectionLayout>

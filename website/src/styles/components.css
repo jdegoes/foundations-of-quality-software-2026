@@ -116,6 +116,14 @@ html.present .presenter-bar {
   margin-top: calc(-1 * var(--space-2));
 }
 
+/* Plain paragraphs in a wide beat, and in a reveal, keep a reading measure: the copy fixes made
+   several of them long, and at full width they ran to 180 characters a line. */
+.beat-body > p:not([class]),
+.predict-content > p:not([class]),
+.predict-notes-body > p:not([class]) {
+  max-width: 72ch;
+}
+
 html.present body {
   padding-bottom: var(--present-bottom, 4.5rem);
 }
@@ -726,6 +734,13 @@ button.code-problem:hover,
   color: var(--ink);
 }
 
+/* The prompt and its opened notes: a gap between them, not two boxes stacked flush. */
+.predict-reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
 .predict-notes-body {
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--line);
@@ -753,18 +768,51 @@ button.code-problem:hover,
   color: #bdbbb3;
 }
 
-.predict-content > * + * {
-  margin-top: var(--space-4);
+/* A grid gap, not sibling margins: a chart in a reveal is often an island, and <astro-island> is
+   display: contents, so a margin on it never applied and the answer sat flush against the chart. */
+.predict-content:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 /* The sentence that opens a reveal and answers its question (STYLE.md, "Answer the question asked,
-   first"). Shared: any page may use it. */
+   first"). Shared: any page may use it. It keeps clear of what is above and below it. */
 .reveal-answer {
   max-width: 72ch;
+  margin-block: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius-1);
   background: var(--surface-2);
+}
+
+.reveal-answer:first-child {
+  margin-top: 0;
+}
+
+.reveal-answer:last-child {
+  margin-bottom: 0;
+}
+
+/* Inside a terminal (RunPanel) the answer keeps the terminal's colours in both themes, and sits
+   inset like the panel's other rows, not as a light slab across a dark panel. */
+.run .reveal-answer {
+  margin: 0 var(--space-4) var(--space-3);
+  border-left-color: #7fa8ee;
+  background: #24262b;
+  color: #e6e5df;
+}
+
+.run .reveal-answer code {
+  background: #33363d;
+  color: #f4f3ee;
+}
+
+/* Inside a reveal, and in other gap-spaced stacks, the gap already spaces it. */
+.predict-content > .reveal-answer,
+.beat-body > .reveal-answer {
+  margin-block: 0;
 }
 
 .sb-rows {
@@ -1084,11 +1132,12 @@ html.present .run-body {
   display: grid;
   gap: var(--space-3);
   --label: 9.5rem;
+  --value-room: max(6rem, calc(var(--value-ch, 6) * 0.55em + 1rem));
 }
 
 .bars-grid {
   position: absolute;
-  inset: 0 6rem 1.6rem calc(var(--label) + var(--space-4));
+  inset: 0 var(--value-room) 1.6rem calc(var(--label) + var(--space-4));
   pointer-events: none;
 }
 
@@ -1117,7 +1166,7 @@ html.present .run-body {
 .bar-track {
   position: relative;
   height: 1.6rem;
-  margin-right: 6rem;
+  margin-right: var(--value-room);
 }
 
 .bar-fill {
@@ -1162,12 +1211,18 @@ html.present .run-body {
 @media (max-width: 640px) {
   .bars {
     --label: 6.5rem;
+    /* Room after the bars for the longest value label (--value-ch, set by BarChart). */
+    --value-room: max(3rem, calc(var(--value-ch, 6) * 0.55em + 1rem));
   }
   .bar-track {
-    margin-right: 4rem;
+    margin-right: var(--value-room);
   }
   .bars-grid {
-    right: 4rem;
+    right: var(--value-room);
+  }
+  /* Five or more ticks crowd a phone's narrow axis: keep every other one. */
+  .bar-axis .bar-track:has(.bar-tick:nth-child(5)) .bar-tick:nth-child(even) {
+    display: none;
   }
 }
 
@@ -1573,6 +1628,12 @@ input[type="range"] {
   padding: var(--space-3) var(--space-3);
   border-bottom: 1px solid var(--line);
   text-align: left;
+  vertical-align: top;
+}
+
+/* Numbers stay on one line; headings, technique names and their descriptions wrap in their own
+   column, so a long description never runs under the next cells and the table fits its box. */
+.st td {
   white-space: nowrap;
 }
 
@@ -1582,10 +1643,22 @@ input[type="range"] {
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  vertical-align: bottom;
 }
 
 .st tbody th {
+  width: 30%;
+  min-width: 14rem;
   font-weight: 650;
+}
+
+.st .st-bugs,
+.st .st-same {
+  white-space: normal;
+}
+
+.st td .st-bugs {
+  min-width: 10rem;
 }
 
 .st td a {
@@ -1881,7 +1954,8 @@ input[type="range"] {
  */
 .ex-top {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  /* Even columns: the command descriptions grew, and need the width more than the question does. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-7);
 }
@@ -1918,20 +1992,21 @@ input[type="range"] {
 }
 
 /* The scene gives way to the commands: ExerciseScreen's script sets --scene-h to the height left
-   above the fold, and hides the scene when too little is left. */
+   above the fold. When too little is left, the scene moves below the timer at its full size, so
+   it is never hidden. */
 .ex-scene svg {
   width: 100%;
   max-height: var(--scene-h, 13rem);
 }
 
-.ex-scene[data-squeezed] {
-  display: none;
+.ex-scene[data-below] {
+  order: 3;
 }
 
 /* One dark panel, one row per command: the command on the left, what it does beside it. */
 .ex-commands {
   display: grid;
-  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
   overflow: hidden;
   /* An edge, so the panel does not melt into the dark theme's background. */
   border: 1px solid var(--line-strong);
@@ -2029,6 +2104,16 @@ input[type="range"] {
   justify-self: end;
 }
 
+/* On a phone the controls do not fit beside four-digit minutes: they go under the digits. */
+@media (max-width: 560px) {
+  .ex-timer .timer-controls {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+}
+
 @media (max-width: 900px) {
   .ex-scene {
     order: 3;
@@ -2083,12 +2168,37 @@ input[type="range"] {
     padding: 0.35rem var(--space-4);
     font-size: var(--step--2);
   }
-  .ex-cmd code {
+  .ex-cmd > code {
     font-size: var(--step--1);
   }
   .ex-top {
     gap: var(--space-6);
   }
+  .ex-timer .timer-digits {
+    font-size: var(--step-3);
+  }
+  .ex {
+    padding-top: var(--space-3);
+  }
+  .ex-run {
+    gap: var(--space-2);
+  }
+}
+
+/* The same density, set by ExerciseScreen's script on any wide screen where a long command list
+   would otherwise push the timer below the fold. */
+.ex-run[data-dense] .ex-cmd {
+  padding: 0.35rem var(--space-4);
+  font-size: var(--step--2);
+}
+
+.ex-run[data-dense] .ex-cmd > code {
+  font-size: var(--step--1);
+}
+
+/* The cd row's note runs under the command across the whole panel, not in the command column. */
+.ex-cd > span {
+  grid-column: 1 / -1;
 }
 
 /* "This page: pnpm site", under the commands. */
@@ -2306,8 +2416,8 @@ input[type="range"] {
 
 .debrief-prompts {
   display: grid;
-  /* The three shared prompts in one row, the section's own question under them. */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* One prompt per row: the section's own prompts first, then the shared one. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -2356,6 +2466,23 @@ input[type="range"] {
 .debrief-lead {
   margin-bottom: var(--space-4);
   color: var(--ink-2);
+}
+
+/* The evidence under a debrief: a gap between its pieces (a scoreboard, then the paragraphs the
+   copy fixes added under it sat flush against the card), and a reading measure for the prose. */
+.debrief-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.debrief-evidence > .debrief-lead {
+  margin-bottom: 0;
+}
+
+.debrief-evidence > p {
+  max-width: 72ch;
+  margin: 0;
 }
 
 .debrief-key {
@@ -3176,8 +3303,15 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.strict-closes {
+  grid-column: 2;
+  color: var(--good);
+  font-size: var(--step--2);
+  font-weight: 650;
+}
+
 .strict-kind {
-  grid-row: span 2;
+  grid-row: span 3;
   align-self: start;
   justify-self: start;
   margin-top: 0.2rem;
@@ -3710,7 +3844,7 @@ a.section-link:hover {
 
 .st-bugs {
   display: block;
-  max-width: 22rem;
+  max-width: 34rem;
   margin-top: var(--space-1);
   color: var(--ink-3);
   font-size: var(--step--1);
@@ -3786,4 +3920,108 @@ a.section-link:hover {
 }
 .ex-words .code {
   margin-top: var(--space-2);
+}
+
+/* A side card on an exercise screen that starts closed. */
+.ex-collapsible summary {
+  cursor: pointer;
+  list-style: revert;
+}
+.ex-collapsible summary h3 {
+  display: inline;
+}
+.ex-collapsible[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+/* A small button, shared (01.css has the same rule). */
+.btn-sm {
+  padding: 0.3rem 0.7rem;
+  font-size: var(--step--1);
+}
+
+/* ---------- Room tally (debriefs) ---------- */
+.tally {
+  margin: 0;
+  padding: var(--space-5);
+}
+.tally-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.tally-title {
+  font-weight: 650;
+}
+.tally-wrap {
+  overflow-x: auto;
+}
+.tally-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+.tally-table th,
+.tally-table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.tally-table thead th {
+  color: var(--ink-3);
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tally-table tbody th {
+  width: 40%;
+  font-weight: 600;
+}
+.tally-input {
+  width: 100%;
+  min-width: 8rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+.tally-foot {
+  margin-top: var(--space-3);
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+.tally-foot p {
+  margin: var(--space-2) 0 0;
+}
+@media (max-width: 640px) {
+  .tally-table thead {
+    display: none;
+  }
+  .tally-table,
+  .tally-table tbody,
+  .tally-table tr,
+  .tally-table th,
+  .tally-table td {
+    display: block;
+    width: 100%;
+  }
+  .tally-table tr {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tally-table th,
+  .tally-table td {
+    padding: var(--space-1) 0;
+    border: 0;
+  }
+  .tally-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--ink-3);
+  }
 }

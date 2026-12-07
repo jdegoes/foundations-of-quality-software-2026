@@ -1,9 +1,8 @@
-// Section 04's beats that draw on trials.ts: the recall, the measured hardening run, the cost chart
-// and cadence, the research cards, and the reference tables. No number here is typed by hand;
+// Section 04's beats that draw on trials.ts: the recall, the measured hardening run, the cost
+// switch, the research cards, and the reference tables. No number here is typed by hand;
 // each comes from trials.ts or from the captured StrykerJS runs.
 import { mutants as lateFeeMutants } from "../../snippets/03/late-fee.ts"
-import { exerciseStryker, mutationCost, mutationHardening, mutationLiterature as L, mutationPapers as P, publishedHref, range, sourceHref, testLevels, trials, wholeSuite, type Published } from "../../data/trials.ts"
-import type { CadenceItem } from "../03/Cadence.tsx"
+import { exerciseStryker, mutationCost, mutationHardening, mutationLiterature as L, mutationPapers as P, publishedHref, range, sourceHref, wholeSuite, type Published } from "../../data/trials.ts"
 import { strykerVersion } from "./captured.ts"
 
 const cite = (p: Published) => ({ href: publishedHref(p), cite: `${p.by}, ${p.date}: “${p.title}”` })
@@ -41,37 +40,23 @@ export const hardening = {
 }
 
 // ---------- Cost and cadence ----------
-const costSources = [{ label: "StrykerJS's cost per mutant", href: sourceHref(mutationCost.source) }]
+// One switch: the whole polling server against a 30-line change. Every input is measured; the
+// result is computed with the formula the chart shows.
 export const cost = {
+  serverMutants: H.mutants,
+  suiteSeconds: wholeSuite.seconds,
   startup: mutationCost.startup,
-  perMutant: mutationCost.perMutant,
-  strykerPerLine: mutationCost.perLine,
-  anchor: `the module you will test in this section's exercise, a short module that summarises audience feedback for a speaker (${mutationCost.mutants} mutants: ${range(mutationCost.oneWorker, "s", 1)} on one worker, ${range(mutationCost.eightWorkers, "s", 1)} on eight)`,
+  perLine: mutationCost.perLine,
+  diffLines: 30,
+  workers: 8,
   exerciseSeconds: range(exerciseStryker.seconds, "s", 1),
-  eightWorkers: range(mutationCost.eightWorkers, "s", 1),
-  suiteTests: wholeSuite.tests,
-  suiteSeconds: `${wholeSuite.seconds.toFixed(1)} s`,
-  sources: costSources,
+  exerciseMutants: exerciseStryker.mutants,
+  sources: [
+    { label: "the polling server's mutants", href: sourceHref(H.mutantsSource) },
+    { label: "the polling server's whole suite, timed", href: sourceHref(wholeSuite.source) },
+    { label: "StrykerJS's start-up and mutants per line", href: sourceHref(mutationCost.source) },
+  ],
 }
-
-const t = trials
-const L3 = testLevels
-export const cadenceItems: CadenceItem[] = [
-  { id: "unit", label: "Unit file", seconds: L3.unit.coldSeconds, shown: `${L3.unit.coldSeconds} s` },
-  { id: "integration", label: "Integration file", seconds: L3.integration.coldSeconds, shown: `${L3.integration.coldSeconds} s` },
-  { id: "system", label: "System file", seconds: L3.system.coldSeconds, shown: `${L3.system.coldSeconds} s` },
-  { id: "suite", label: "Whole suite", seconds: wholeSuite.seconds, shown: `${wholeSuite.seconds.toFixed(1)} s` },
-  { id: "tsc", label: "tsc", seconds: t.types.check.seconds[1], shown: range(t.types.check.seconds, "s", 1) },
-  { id: "lint", label: "Lint", seconds: t.lint.check.seconds[1], shown: range(t.lint.check.seconds, "s", 1) },
-  { id: "stryker", label: "StrykerJS, one module", seconds: exerciseStryker.seconds[1], shown: range(exerciseStryker.seconds, "s", 1) },
-  { id: "read", label: "Opus reviews the server for regressions (section 03)", seconds: t.testing.read.seconds[1], shown: range(t.testing.read.seconds, "s"), reader: true },
-]
-export const cadenceSources = [
-  { label: "test time per level", href: sourceHref(L3.unit.coldSource) },
-  { label: "our timings of tsc and lint on the polling server, TypeScript 7.0.2", href: sourceHref(t.types.check.source) },
-  { label: "StrykerJS on the exercise module", href: sourceHref(exerciseStryker.source) },
-  { label: "the AI-review experiment, standard-testing row (Opus reviewing the full polling server for six regressions)", href: sourceHref(t.testing.read.source) },
-]
 
 // ---------- Research cards ----------
 export const literature = {
@@ -85,11 +70,6 @@ export const literature = {
       claim: "Coverage is not strongly correlated with how good a suite is",
       detail: `${n(L.inozemtseva.suites)} test suites for ${L.inozemtseva.systems} Java systems, each suite's quality measured by its mutation score (the card before this one is why that is a fair measure). Once suite size is controlled, the correlation is low to moderate. The authors' advice: coverage is useful for finding under-tested parts of a program, and "should not be used as a quality target".`,
       ...cite(P.inozemtseva),
-    },
-    {
-      claim: `${L.mutgen.coveragePct}% coverage, a ${L.mutgen.scorePct}% mutation score`,
-      detail: "Tests written by a language model for one problem from HumanEval-Java, a published set of small Java programming exercises used to measure code-writing models, ran every line and every branch, and noticed almost none of the mutants. One subject, not an average.",
-      ...cite(P.mutgen),
     },
   ],
   premise: {
@@ -113,14 +93,9 @@ export const literature = {
       ...cite(P.ach),
     },
     {
-      claim: "Survivors fed back into the prompt",
-      detail: `MuTAP (Dakhel et al., 2023, cited below) shows a model the mutants its tests missed, and asks again: a mutation score of ${L.mutap.scorePct}% on synthetic buggy code, small programs with bugs made on purpose for the study. MutGen (${P.mutgen.by}, ${P.mutgen.date}, the paper behind the "${L.mutgen.coveragePct}% coverage, a ${L.mutgen.scorePct}% mutation score" card above) feeds back the mutants its tests missed or never reached, and reaches ${L.mutgen.humanEvalPct}% on HumanEval-Java and ${L.mutgen.leetCodePct}% on LeetCode-Java, two published sets of small Java programming exercises.`,
-      ...cite(P.mutap),
-    },
-    {
-      claim: "Models that spot equivalent mutants",
-      detail: `Language models improved F1 by ${L.tian.f1GainPct}% on average over earlier equivalent-mutant detectors. At Meta, ACH's detector reached precision ${L.ach.precision} and recall ${L.ach.recall} after simple pre-processing. Precision is the share of mutants it called equivalent that really were; recall is the share of the truly equivalent mutants it found; F1 combines the two into one number.`,
-      ...cite(P.tian),
+      claim: `Without survivors, ${L.mutgen.scorePct}%. With them fed back, ${L.mutgen.humanEvalPct}%`,
+      detail: `Without feedback, tests a language model wrote for one HumanEval-Java problem (HumanEval-Java is a published set of small Java programming exercises used to measure code-writing models) reached ${L.mutgen.coveragePct}% coverage and a ${L.mutgen.scorePct}% mutation score: every line ran, and almost no mutant was noticed. That is one problem, not an average. MutGen shows the model the mutants its tests missed or never reached, and asks again; it averages ${L.mutgen.humanEvalPct}% on HumanEval-Java and ${L.mutgen.leetCodePct}% on LeetCode-Java, a second such set. An earlier system, MuTAP (Dakhel et al., 2023), used the same loop.`,
+      ...cite(P.mutgen),
     },
   ],
 }
@@ -128,6 +103,20 @@ export const literature = {
 // ---------- Reference ----------
 export const reference = {
   version: strykerVersion,
+  /** A minimal stryker.config.json with the workshop runner's settings (tools/mutation.mjs). */
+  config: JSON.stringify(
+    {
+      testRunner: "tap",
+      plugins: ["@stryker-mutator/tap-runner"],
+      tap: { testFiles: ["test/*.test.ts"], nodeArgs: ["--test-reporter=tap"] },
+      mutate: ["src/feedback.ts"],
+      coverageAnalysis: "off",
+      tsconfigFile: "no-tsconfig-for-stryker.json",
+      reporters: ["clear-text"],
+    },
+    null,
+    2,
+  ),
   settings: [
     { key: "testRunner", value: "\"tap\"", why: "The TAP runner runs Node's own test runner. Add the plugin `@stryker-mutator/tap-runner`." },
     { key: "tap.testFiles", value: "[\"test/*.test.ts\"]", why: "Each file runs in its own process, and counts as one test." },

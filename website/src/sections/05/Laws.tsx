@@ -1,4 +1,5 @@
-// From examples to a law, in three steps: examples, one law with a variable, then "for all".
+// From examples to a law, on chunk, in three steps: chunk's three examples rewritten as instances of
+// one rule, the rule with variables, then "for all lists and group sizes", run by Effect's checker.
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 
@@ -6,15 +7,19 @@ export interface LawsProps {
   examplesHtml: string
   lawHtml: string
   propertyHtml: string
+  /** What the property printed when the site was built. */
+  runOutput: string
 }
 
 const STEPS = [
-  { title: "Three examples", text: "Each one checks one list. Together they say nothing about the fourth." },
-  { title: "One law", text: "Name the list instead of writing it out. The examples are now instances of one rule." },
-  { title: "For all lists", text: "Read it as: for all xs, reversing twice gives xs back. A generator picks the xs, many times." },
+  { title: "Three examples", text: "chunk's three examples, each rewritten to say the same thing about one list: joined back together, the groups are the input. Together they say nothing about a fourth list." },
+  { title: "One law", text: "Name the list and the group size instead of writing them out. The three examples are now instances of one rule, and [0] with groups of 2 is just another instance." },
+  { title: "For all", text: "Read it as: for all lists xs and group sizes n, the groups joined back are xs. A generator picks xs and n, a thousand times. This is chunk with its last group kept, so the rule holds." },
 ] as const
 
-export default function Laws({ examplesHtml, lawHtml, propertyHtml }: LawsProps) {
+const BIG = ["chunk([1, 2, 3, 4], 2).flat() = [1, 2, 3, 4]", "chunk(xs, n).flat() = xs", "∀ xs, n. chunk(xs, n).flat() = xs"] as const
+
+export default function Laws({ examplesHtml, lawHtml, propertyHtml, runOutput }: LawsProps) {
   const [step, setStep] = useState(0)
   const html = [examplesHtml, lawHtml, propertyHtml][step] ?? examplesHtml
   const current = STEPS[step] ?? STEPS[0]
@@ -35,8 +40,9 @@ export default function Laws({ examplesHtml, lawHtml, propertyHtml }: LawsProps)
           <div class="code-body" dangerouslySetInnerHTML={{ __html: html }} />
         </div>
         <div class="laws-side">
-          {step === 2 ? <p class="laws-big">∀ xs. reverse(reverse(xs)) = xs</p> : step === 1 ? <p class="laws-big">reverse(reverse(xs)) = xs</p> : <p class="laws-big">reverse([1, 2, 3]) = [3, 2, 1]</p>}
+          <p class="laws-big">{BIG[step]}</p>
           <p class="laws-text">{current.text}</p>
+          {step === 2 && <p class="laws-text">When the site was built, Effect's checker printed: <code>{runOutput}</code>.</p>}
           {step < STEPS.length - 1 && (
             <button type="button" class="btn btn-primary" onClick={() => setStep(step + 1)}>
               Next <Icon name="arrow" />
@@ -45,7 +51,7 @@ export default function Laws({ examplesHtml, lawHtml, propertyHtml }: LawsProps)
         </div>
       </div>
       {step >= 1 && <p class="laws-margin">
-        The law in step 2, <code>reverse(reverse(xs)) = xs</code>, is one of a family that comes from algebra: identity (<code>x + 0 = x</code>), inverses (<code>decode(encode(s)) = s</code>), commutativity (<code>a + b = b + a</code>) and associativity. <code>reverse</code> is an involution: a function that undoes itself. The upside-down A, ∀, is the quantifier "for all".
+        A law like this, where an operation and its undoing bring you back to the input, is one of the patterns below: "There and back again". The upside-down A, ∀, is the quantifier "for all".
       </p>}
     </div>
   )

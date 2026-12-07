@@ -1,8 +1,13 @@
 ---
 // Section 03's scene: one phone, the results page on a laptop and the slide on the stage, each
-// with its own count, and a question over them. No numbers: the room counts for itself.
+// with its own count, and a question over them. Each view is labelled with the test level that can
+// observe it, as in the teach page's levels diagram. No numbers: the room counts for itself.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A phone, a results page on a laptop and a slide on a stage, each showing a vote count">
+<svg class="illo" viewBox="0 0 360 230" role="img" aria-label="A phone, a results page on a laptop and a slide on a stage, each showing a vote count. The phone's own view is what a unit test sees; the room behind all three is what an integration test sees; the results page and the slide's live stream are what a system test sees.">
+  <text x="65" y="122" text-anchor="middle" class="illo-level">unit: the phone</text>
+  <text x="180" y="138" text-anchor="middle" class="illo-level">system: the live stream</text>
+  <text x="260" y="226" text-anchor="middle" class="illo-level">system: the results page</text>
+  <text x="140" y="226" text-anchor="middle" class="illo-level">integration: the room</text>
   <!-- stage slide -->
   <rect x="96" y="12" width="168" height="96" rx="8" class="illo-line" />
   <path d="M180 108v14M150 122h60" class="illo-line" />

@@ -1,13 +1,26 @@
 ---
 import SectionLayout from "../../layouts/SectionLayout.astro"
 import Debrief from "../../components/Debrief.astro"
-import SentenceVsReport from "../../sections/09/SentenceVsReport.astro"
+import RoomTally from "../../components/RoomTally.tsx"
+import { liveReportTrial as t } from "../../data/trials.ts"
 import "../../styles/sections/09.css"
 ---
 <SectionLayout num="09" page="debrief" description="Live report debrief.">
-  <Debrief question="How sure was each agent, and why?">
-    <p class="debrief-lead">For comparison, the teaching page's separate experiment used this exercise's booth, which as handed out has the one bug you looked for, with a second bug added by the authors, so its code had exactly two bugs that look the same to a user. Two users sent the same sentence, word for word (“I was in the workshop and then it said I wasn't signed in, but my vote still showed up on the slide.”); each had hit a different bug. Every AI reviewer got the booth's code. One group also got only the sentence, and answered for both users; the other got one user's recorded report, and answered for that user. Each said which bug it thought the user hit, and how sure it was:</p>
-    <SentenceVsReport />
-    <p class="caption">Both sentence-only reviewers picked the same bug for both users, so each was right for only one of them. The reviewers with a report used its request log and named the right bug every time. Compare that with how sure your two agents were, and with what each one cited as evidence.</p>
+  <Debrief
+    question="How sure was each agent, and why?"
+    more={["What could you establish from the user's sentence alone, before you had a report?"]}
+  >
+    <p class="debrief-lead">For comparison, the teaching page's separate experiment used this exercise's booth, which as handed out has the one bug you looked for, with a second bug added by the authors, so its code had exactly two bugs that look the same to a user. Two users sent the same sentence, word for word (“I was in the workshop and then it said I wasn't signed in, but my vote still showed up on the slide.”); each had hit a different bug. Reviewers given only the sentence named the bug that user hit in {t.sentence.right} of {t.sentence.of} answers; reviewers given the recorded report did in {t.report.right} of {t.report.of}, at {t.report.confidence[0]}–{t.report.confidence[1]}% stated confidence.</p>
+    <RoomTally
+      client:visible
+      id="09-report"
+      title="What the room's agents said"
+      checkName="pnpm check"
+      rows={[
+        { id: "sentence", label: "Tables whose agent, given only the sentence and the code, named the bug and was sure of it", check: "the check needs a replay, not a guess", placeholder: "for example, 2 of 8" },
+        { id: "report", label: "Tables whose agent, given the report, named the first bad reply", check: "replay reproduces the recorded replies from the report", placeholder: "for example, 7 of 8" },
+      ]}
+      note="Compare how sure each agent said it was with what it cited as evidence: a guess from the code, or a line of the request log."
+    />
   </Debrief>
 </SectionLayout>

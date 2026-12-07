@@ -11,10 +11,10 @@ export interface LessonsProps {
 }
 
 const steps = [
-  { when: "March", title: "Incident", text: "An import job reports success. Half the rows are still being written when the next job reads the table." },
-  { when: "March", title: "Postmortem", text: "The cause: an async callback passed to forEach. forEach does not wait for promises, so the function returned before the rows were in." },
-  { when: "March", title: "A rule", text: "The team turns on `no-misused-promises` and fixes the four other places it finds. Turning it off for a line now needs a written reason in review." },
-  { when: "October", title: "The same mistake", text: "A new teammate, or an agent, writes the same loop. The linter refuses it at the edit, before anyone reads it." },
+  { when: "March", title: "Incident", text: "Customers are charged, but no receipt ever arrives. Nothing fails, and no log line mentions receipts." },
+  { when: "March", title: "Postmortem", text: "The cause: `sendReceipt(email)` builds an Effect, a description of work, and nothing runs it. Without `yield*`, the receipt is described and dropped." },
+  { when: "March", title: "A rule", text: "The team turns on Effect's `floating-effect` rule and fixes the other places it finds. Turning it off for a line now needs a written reason in review." },
+  { when: "October", title: "The same mistake", text: "A new teammate, or an agent, forgets a `yield*` again. The linter refuses it at the edit, before anyone reads it." },
 ] as const
 
 export default function LessonsTimeline({ html, diagnostic }: LessonsProps) {
@@ -37,7 +37,7 @@ export default function LessonsTimeline({ html, diagnostic }: LessonsProps) {
         <div class="lessons-code">
           <div class="code is-compiler-on">
             <div class="code-head">
-              <span class="code-file">import.ts</span>
+              <span class="code-file">checkout.ts</span>
               <span class="code-status is-errors"><Icon name="cross" />lint: 1 problem</span>
             </div>
             <div class="code-body" dangerouslySetInnerHTML={{ __html: html }} />

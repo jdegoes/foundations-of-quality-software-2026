@@ -1,29 +1,28 @@
 ---
-// The one-screen debrief after an exercise. Three prompts every section shares, then one of the
-// section's own. Put a Scoreboard or other evidence in the default slot.
+// The one-screen debrief after an exercise. The section's own prompt leads; further prompts of the
+// section's own may follow; one shared prompt closes. Put a RoomTally (the room's own results) or
+// other new evidence in the default slot. Do not repeat a measurement shown on the teach page or the
+// opening (website-relevance-plan.md, "Repeated measurements").
 import { inline } from "../lib/inline.ts"
 
 interface Props {
-  /** The section's own question, last. */
+  /** The section's own prompt. It comes first. */
   question: string
-  /** Replaces the three shared prompts, for a section where one of them does not fit. Optional. */
-  prompts?: readonly [string, string, string]
+  /** More prompts of the section's own, after the first. Optional. */
+  more?: ReadonlyArray<string>
+  /** Replaces the shared closing prompt, for a section where it does not fit. Any number. Optional. */
+  prompts?: ReadonlyArray<string>
 }
 
-const shared = [
-  { n: "1", text: "Which problems did you or your agent find by reviewing the code before running the check?" },
-  { n: "2", text: "What did the check find?" },
-  { n: "3", text: "Which mistakes would you have missed without the check?" },
-]
-const { question, prompts } = Astro.props
-const shown = prompts ? prompts.map((text, i) => ({ n: String(i + 1), text })) : shared
+const shared = ["What did your agent claim before you ran `pnpm check`, and what did the check find that the agent did not?"]
+const { question, more = [], prompts } = Astro.props
+const shown = [question, ...more, ...(prompts ?? shared)].map((text, i) => ({ n: String(i + 1), text, own: i <= more.length }))
 ---
 <div class="debrief">
   <ol class="debrief-prompts">
     {shown.map((p) => (
-      <li><span class="debrief-n" aria-hidden="true">{p.n}</span><span>{p.text}</span></li>
+      <li class:list={[{ "debrief-own": p.own }]}><span class="debrief-n" aria-hidden="true">{p.n}</span><span set:html={inline(p.text)} /></li>
     ))}
-    <li class="debrief-own"><span class="debrief-n" aria-hidden="true">4</span><span set:html={inline(question)} /></li>
   </ol>
   <p class="debrief-key">This page does not list the exercise's mistakes or say where they are. The site has no answer key, so that the exercises still work for anyone who reads ahead. Check your work against <code>pnpm check</code> instead: when every check it runs (the numbered list under “What must pass” on the exercise page) is green (passing), the exercise is done.</p>
   {Astro.slots.has("default") && (

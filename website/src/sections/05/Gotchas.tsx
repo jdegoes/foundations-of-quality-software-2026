@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "preact/hooks"
 import ChartFrame from "../../components/charts/ChartFrame.tsx"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
-import { array, between, check, int, prng, show } from "./pbt.ts"
+import { array, between, check, int, intIn, prng, show } from "./pbt.ts"
 import { onTabListKey } from "../../lib/tabs.ts"
 
 export interface GotchasProps {
@@ -12,6 +12,8 @@ export interface GotchasProps {
   builtHtml: string
   /** Effect's report for the filtered generator, captured from Node at build time. */
   effectReport: string
+  /** Effect's result for the built generator, the same property, captured from Node at build time. */
+  builtReport: string
   flakyHtml: string
   steadyHtml: string
 }
@@ -32,7 +34,7 @@ const isPrime = (n: number) => {
 }
 const MAX_DISCARDS = 1000
 
-function FilterDemo({ filteredHtml, builtHtml, effectReport }: GotchasProps) {
+function FilterDemo({ filteredHtml, builtHtml, effectReport, builtReport }: GotchasProps) {
   const [discards, setDiscards] = useState(0)
   const [running, setRunning] = useState(false)
   const [done, setDone] = useState(false)
@@ -73,7 +75,14 @@ function FilterDemo({ filteredHtml, builtHtml, effectReport }: GotchasProps) {
           </>
         )}
       </div>
-      {done && <div class="code got-code"><div class="code-head"><span class="code-file">The fix: build what you need</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: builtHtml }} /></div>}
+      {done && (
+        <div class="got-fix">
+          <div class="code got-code"><div class="code-head"><span class="code-file">The fix: build what you need</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: builtHtml }} /></div>
+          <p class="got-sub">The same property on the built generator, in Effect, from Node:</p>
+          <pre class="got-pre">{builtReport}</pre>
+          <p class="got-verdict got-ok-line"><Icon name="check" /> Every generated input reached the property, and no value was thrown away. Build the values you need instead of filtering for them.</p>
+        </div>
+      )}
     </div>
   )
 }
@@ -165,20 +174,52 @@ function RunsDemo() {
           </div>
           <div class="got-meter got-odds" role="img" aria-label={`${(p * 100).toFixed(1)}%`}><span style={{ width: `${p * 100}%` }} /></div>
           <p class="got-count"><strong>{(p * 100).toFixed(1)}%</strong> chance that one test run ({runs.toLocaleString("en")} inputs) sees the bug. Each test run starts from a new seed, so a rare case may show up one day and not the next.</p>
+          <p class="got-text">About 10% at the default 100 inputs. The knob is the <code>runs</code> option: <code>Arbitrary.checkEffect(gen, property, {"{ runs: 1000 }"})</code> checks 1,000 inputs, which raises the chance to {((1 - (1 - 1 / 1000) ** 1000) * 100).toFixed(0)}% and makes the test run about ten times as long. Often the better fix is the generator, not the count: if the bug needs a repeated value, draw from a small set, as "Biased generators" shows, and nearly every input can reach it.</p>
         </ChartFrame>
       )}
     </div>
   )
 }
 
+/** The shop is open from 9:00 until 23:00. Wrong on purpose: it stays open through the 23:00 hour. */
+const OPENS = 9
+const CLOSES = 23
+const isOpenAt = (minute: number) => {
+  const hour = Math.floor(minute / 60)
+  return hour >= OPENS && hour <= CLOSES
+}
+/** The rule, stated from the shop's hours. */
+const shouldBeOpen = (minute: number) => minute >= OPENS * 60 && minute < CLOSES * 60
+const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`
+
 function TimeDemo({ flakyHtml, steadyHtml }: GotchasProps) {
+  const [now, setNow] = useState(10 * 60)
+  const [ranSteady, setRanSteady] = useState(false)
+  const flakyHolds = isOpenAt(now) === shouldBeOpen(now)
+  const steady = check(intIn(0, 24 * 60 - 1), (m) => isOpenAt(m) === shouldBeOpen(m), { seed: 3, runs: 200 })
   return (
     <div class="got-demo">
+      <pre class="got-pre got-src">{"// Open from 9:00 until 23:00. It stays open through the 23:00 hour.\nconst isOpenAt = (minute) => { const hour = Math.floor(minute / 60); return hour >= 9 && hour <= 23 }"}</pre>
       <div class="got-two">
         <div class="code got-code"><div class="code-head"><span class="code-file">Reads the clock</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: flakyHtml }} /></div>
         <div class="code got-code"><div class="code-head"><span class="code-file">Takes the time as input</span></div><div class="code-body" dangerouslySetInnerHTML={{ __html: steadyHtml }} /></div>
       </div>
-      <p class="got-text">A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code>, a clock a test controls and moves forward by hand, does this for code that waits.</p>
+      <div class="slider">
+        <label class="slider-label" for="got-now">The time you run the test</label>
+        <input id="got-now" type="range" min={0} max={24 * 60 - 15} step={15} value={now} onInput={(e) => setNow(Number(e.currentTarget.value))} />
+        <span class="slider-value">{clock(now)}</span>
+      </div>
+      <p class={flakyHolds ? "got-ok" : "got-bad"}>
+        The property that reads the clock, run at {clock(now)}: {flakyHolds ? "passes, every one of its 100 runs, because the clock says the same thing each time." : "fails. The same test passed earlier in the day."}
+      </p>
+      {!ranSteady ? (
+        <button type="button" class="btn btn-primary" onClick={() => setRanSteady(true)}>Run the version that generates the time, seed 3</button>
+      ) : (
+        <p class={steady.ok ? "got-ok" : "got-bad"}>
+          {steady.ok ? `Held for ${steady.runs} generated times.` : `The version that generates the time fails at whatever time you run it: on run ${steady.run}, at ${clock(steady.original)}, shrunk to ${clock(steady.shrunk)}. Its seed brings that failure back every time.`}
+        </p>
+      )}
+      <p class="got-text">Move the slider to 23:30 and back. A property that reads the clock, the network or a global counter can pass now and fail tonight, and its seed will not bring the failure back. Make the time an input, and generate it. Effect's <code>TestClock</code>, a clock a test controls and moves forward by hand, does this for code that waits.</p>
     </div>
   )
 }

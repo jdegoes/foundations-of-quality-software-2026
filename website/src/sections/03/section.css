@@ -127,6 +127,13 @@
   color: var(--ink);
 }
 
+/* Phones: four buttons in a row leave "Integration" wider than its button; two rows of two. */
+@media (max-width: 560px) {
+  .lv-stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .lv-scroll {
   overflow-x: auto;
 }
@@ -906,6 +913,83 @@
 .mut-list li.is-survived:has(.mut-equivalent) {
   border-left-color: var(--line-strong);
   background: var(--surface-2);
+}
+
+/* Test doubles: the two sides */
+.dbl-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.dbl-side {
+  padding: var(--space-4) var(--space-5);
+}
+.dbl-side-title {
+  margin: 0 0 var(--space-3);
+  font-weight: 700;
+}
+.dbl-side dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.dbl-side dt {
+  font-weight: 650;
+}
+.dbl-side dd {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}
+.dbl-mislead {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--ink-3);
+}
+@media (max-width: 760px) {
+  .dbl-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Choose a level */
+.lsort-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.lsort-item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+.lsort-text {
+  margin: 0;
+}
+.lsort-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lsort-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--step--1);
+}
+.lsort-verdict.is-right svg {
+  color: var(--good);
+}
+.lsort-verdict.is-wrong svg {
+  color: var(--bad);
+}
+.lsort-hint {
+  color: var(--ink-3);
+  font-size: var(--step--1);
 }
 
 .mut-hint {

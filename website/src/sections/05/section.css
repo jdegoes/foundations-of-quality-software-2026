@@ -1026,3 +1026,70 @@
   color: var(--ink-2);
   font-size: var(--step--1);
 }
+
+/* Rule to property */
+.rtp {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.rtp-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.rtp-cols > * {
+  min-width: 0;
+}
+
+.rtp-out {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.rtp-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rtp-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.rtp-list li svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.15rem;
+}
+
+.rtp-list li.is-held svg {
+  color: var(--ink-3);
+}
+
+.rtp-list li.is-caught svg {
+  color: var(--bad);
+}
+
+.got-fix {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.got-fix > * {
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .rtp-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

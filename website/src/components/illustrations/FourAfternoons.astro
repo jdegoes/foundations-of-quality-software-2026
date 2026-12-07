@@ -1,8 +1,9 @@
 ---
 // Section 02's scene: a phone, a database, a slide and a dashboard, each telling a different
-// story about the same afternoon. Line art on a 2px stroke. It shows no answer.
+// story about the same afternoon, in the words `pnpm start` prints. Line art on a 2px stroke. It
+// shows the disagreement, not its cause.
 ---
-<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="A phone, a database, a projected slide and a dashboard, side by side">
+<svg class="illo" viewBox="0 0 360 220" role="img" aria-label="Four views of the same votes that disagree: a phone says counted, the database has no rows, the slide shows something unexpected, and the dashboard lists refused votes">
   <!-- phone -->
   <rect x="14" y="40" width="52" height="92" rx="9" class="illo-line" />
   <path d="M32 48h16" class="illo-thin" />
@@ -25,4 +26,9 @@
   <text x="116" y="160" text-anchor="middle" class="illo-word">database</text>
   <text x="218" y="160" text-anchor="middle" class="illo-word">slides</text>
   <text x="315" y="160" text-anchor="middle" class="illo-word">dashboard</text>
+  <!-- what each one says -->
+  <text x="40" y="184" text-anchor="middle" class="illo-word illo-claim">“counted”</text>
+  <text x="116" y="184" text-anchor="middle" class="illo-word illo-claim">no rows</text>
+  <text x="218" y="184" text-anchor="middle" class="illo-word illo-claim">?</text>
+  <text x="315" y="184" text-anchor="middle" class="illo-word illo-claim">2 refused</text>
 </svg>
