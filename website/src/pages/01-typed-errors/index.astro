@@ -103,7 +103,8 @@ const options = [
     <dl class="effect-read">
       <div><dt><code>Effect.Effect&lt;A, E&gt;</code></dt><dd>Work that succeeds with a value of type <code>A</code> or fails with an expected error of type <code>E</code>. <code>Effect.Effect&lt;Quote&gt;</code>, with no <code>E</code>, cannot fail with an expected error.</dd></div>
       <div><dt><code>Effect.succeed(x)</code> and <code>Effect.fail(e)</code></dt><dd>An Effect that succeeds with <code>x</code>, and one that fails with the expected error <code>e</code>, which goes into <code>E</code>.</dd></div>
-      <div><dt><code>Effect.sync(() =&gt; …)</code></dt><dd>Runs a plain function. If the function throws, that is a defect, not an expected error, so it stays out of <code>E</code>.</dd></div>
+      <div><dt><code>Effect.sync(() =&gt; …)</code></dt><dd>Runs a plain function. If the function throws, that is a defect (a programming fault, not a failure the caller is expected to handle; the next part explains), so it stays out of <code>E</code>.</dd></div>
+      <div><dt><code>Data.TaggedError("Name")</code></dt><dd>Defines an error class whose tag is <code>Name</code>. <code>catchTag</code> matches on that tag.</dd></div>
       <div><dt><code>x.pipe(f, g)</code></dt><dd>Applies <code>f</code> to <code>x</code>, then <code>g</code> to the result. Handlers are added this way.</dd></div>
       <div><dt><code>Effect.catchTag("Name", handler)</code></dt><dd>Handles the expected error whose tag is <code>Name</code>, and removes it from <code>E</code>.</dd></div>
       <div><dt><code>Effect.orDie</code></dt><dd>Turns every expected error left in <code>E</code> into a defect, so <code>E</code> becomes empty.</dd></div>
@@ -150,11 +151,11 @@ const options = [
   <Beat id="layers" title="The same error at different layers" kicker="Try it" wide>
     <p slot="lead">Consider a server that cannot start without its configuration file. A missing file can mean different things to <code>readFile</code>, <code>loadConfig</code>, and <code>startServer</code>; select each function to see what it knows.</p>
     <SameError client:visible layers={layers} readHtml={readHtml} domainHtml={domainHtml} defectHtml={defectHtml} />
-    <p class="caption">Select <code>loadConfig</code> and compare the two conversions. Which one gives the server's caller enough information to respond to a missing configuration file?</p>
+    <p class="caption">Select <code>loadConfig</code> and compare the two conversions. Which one gives <code>startServer</code>, and through it the person running the server, enough information to create the missing file?</p>
   </Beat>
 
   <Beat id="defects-at-the-edge" title="Catch defects at the edge, and only there" wide>
-    <p slot="lead">A shop has four layers, from the inside out: the domain, the services, the HTTP handler and the process edge. In the domain, a price table returns null, so reading a price from it throws a <code>TypeError</code>: a defect. The services layer and the HTTP handler have typed error handlers for expected errors. Play two versions of this code, and compare what the user sees with what the logs say.</p>
+    <p slot="lead">A shop has four layers, from the inside out: the domain, the services, the HTTP handler and the process edge. In the domain, a price table returns null, so reading a price from it throws a <code>TypeError</code>: a defect. The services layer and the HTTP handler have typed error handlers for expected errors. Play two versions of this shop: one where only the process edge catches defects, and one with a catch-all in the services layer (<code>catchCause</code>, which catches every failure, expected errors and defects alike). Compare what the user sees with what the logs say.</p>
     <DefectEdge client:visible />
     <p class="caption">Play both runs, and compare what the user sees with what the logs say.</p>
   </Beat>

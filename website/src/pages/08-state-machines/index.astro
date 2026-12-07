@@ -104,20 +104,21 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="linearizability" title="Some order that explains every reply" wide>
-    <p slot="lead">To understand overlapping requests, switch to a bank-account example. Each bar shows an operation from call to reply. A history is <strong>linearizable</strong> if you can place a dot inside each bar and run the operations one at a time in dot order to obtain the recorded replies. Because each dot sits inside its own bar, the order respects <strong>real time</strong>: if one operation replied before another was called, it must come first. The list under the bars gives each operation's call and reply times.</p>
+    <p slot="lead">To understand overlapping requests, switch to a bank-account example. From here on, a <em>history</em> is a record of overlapping operations, each with the time it was called and the time it replied; in the seat demo above, a history was a plain sequence of commands, run one at a time. Each bar shows an operation from call to reply. A history is <strong>linearizable</strong> if you can place a dot inside each bar and run the operations one at a time in dot order to obtain the recorded replies. Because each dot sits inside its own bar, the order respects <strong>real time</strong>: if one operation replied before another was called, it must come first. The list under the bars gives each operation's call and reply times.</p>
     <Linearizability client:visible />
-    <CodePanel snippet="08/linearizable" region="check" title="linearizable.ts" />
+    <p>The checker below works the same way, by trying every order. In it, an <code>Op</code> is one operation: its <code>input</code>, its <code>output</code> (the recorded reply), and <code>call</code> and <code>ret</code>, the times it was called and replied. A <code>Model</code> is the account run one operation at a time: <code>init</code> is its starting state, and <code>step</code> returns the next state and the reply. Both types are in the “types” tab.</p>
+    <CodePanel views={[{ snippet: "08/linearizable", region: "check", label: "check" }, { snippet: "08/linearizable", region: "types", label: "types" }]} title="linearizable.ts" />
     <p class="caption">Herlihy and Wing defined linearizability in <a href="https://doi.org/10.1145/78969.78972">“Linearizability: A Correctness Condition for Concurrent Objects”</a> (ACM TOPLAS, 1990). The drawing follows two real checkers, <a href="https://pkg.go.dev/github.com/anishathalye/porcupine">Porcupine</a> and Jepsen's <a href="https://github.com/jepsen-io/knossos">Knossos</a>.</p>
   </Beat>
 
   <Beat id="ways-to-make-it-safe" title="Ways to make it safe, and their price" wide>
     <p slot="lead">Return to the seat-booking server. These four handlers use <code>step</code>, the fourth tab of the code under “Decide, then evolve”: it runs <code>decide</code> on the seat and a command, folds the resulting events into the seat with <code>evolve</code>, and returns the new seat and the events. Each handler keeps two people from holding the same seat in a different way. Compare how they coordinate requests, retry work, and use infrastructure.</p>
     <Strategies client:visible cards={strategyCards} />
-    <p class="caption">Move the slider from many seats to one. The figures are made up; watch which strategy gets worse as requests collide, and what each one costs to run.</p>
+    <p class="caption">Move the slider from many seats to one. The figures are made up; watch which strategy gets worse as requests collide, and what each one costs to run. On each card, “last of the 200 replies, at” is when the last of the 200 requests got its answer, counted from the first request; the chart shows the average wait for one request.</p>
   </Beat>
 
   <Beat id="two-costs" title="Same rules, two costs" kicker="Measured" wide>
-    <p slot="lead">In this section's exercise you will write the same kind of machine for a polling session, and its check generates histories the same way the seat demo above does: random sequences of commands for the pure machine, and sets of overlapping requests for the server. So the exercise's check has two halves: one runs the pure machine on generated command sequences, the other runs generated sets of overlapping requests against the server and checks them against the machine. Run on a finished solution, the check times the two halves separately. These are the two times it printed.</p>
+    <p slot="lead">In this section's exercise you will write the same kind of machine for a polling session, and its check has two halves, each built from something on this page. One runs the pure machine on random sequences of commands, as in the seat demo's 20,000 histories. The other generates sets of overlapping requests, sends them to the server, and checks each recorded set the way you checked the bank-account histories: by looking for one dot order that explains every reply. Run on a finished solution, the check times the two halves separately. These are the two times it printed.</p>
     <ChartFrame
       kind="measured"
       title="Time per generated history in the exercise's check, in ms"

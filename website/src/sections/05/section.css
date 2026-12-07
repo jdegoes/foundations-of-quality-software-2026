@@ -1020,3 +1020,9 @@
 .ftl-summary {
   margin: 0 0 var(--space-3);
 }
+
+.ftl-note {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--step--1);
+}

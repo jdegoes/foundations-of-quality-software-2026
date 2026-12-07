@@ -20,7 +20,7 @@ const sources = [
     ]}
     question="How far did the score move, and did your tests catch the hidden bugs the first time `pnpm check` ran? Which of your agent's tests would break on a correct refactor?"
   >
-    <p class="debrief-lead">The same exercise, run by its authors: the tests you were given, and the authors' own answer.</p>
+    <p class="debrief-lead">The same exercise, solved by the people who wrote this workshop: the tests you were given, and a solution test file we wrote under the same rules (tests only, <code>src/</code> unchanged). On the chart, "the authors' answer" is that file.</p>
     <ChartFrame kind="measured" title="The given tests and the authors' answer, on the exercise" sources={sources} note="Measured on one machine with the exercise's own tools: StrykerJS for the mutation score, and the exercise's pnpm check for the hidden bugs. The hidden bugs are the check's own; it reports only how many your tests catch, not which.">
       <p class="m4-chart-sub">Mutation score</p>
       <BarChart label="Mutation score" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" bars={[

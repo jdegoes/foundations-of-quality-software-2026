@@ -39,7 +39,7 @@ export default function Timer({ minutes }: TimerProps) {
 
   return (
     <div class={`timer ${running ? "is-running" : ""} ${over ? "is-over" : ""}`} role="timer" aria-label="Exercise timer">
-      <span class="timer-label">Room timer</span>
+      <span class="timer-label">Exercise timer</span>
       <span class="timer-digits" aria-live={over ? "assertive" : "off"}>{over ? "Time" : format(left)}</span>
       <span class="timer-controls">
         <button type="button" class="btn btn-quiet" onClick={() => adjust(-60)} aria-label="One minute less" disabled={running && left < 61}>−1</button>

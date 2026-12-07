@@ -13,7 +13,7 @@ interface Stage {
 const stages: Record<Mode, ReadonlyArray<Stage>> = {
   file: [
     { name: "Your code", does: "Opens spans and sets attributes.", changes: false },
-    { name: "SDK", does: "Effect's tracer, or the OpenTelemetry SDK. Times each span and hands it on when it ends.", changes: false },
+    { name: "SDK", does: "Software development kit: the library that times spans. Effect's tracer, or the OpenTelemetry SDK. Times each span and hands it on when it ends.", changes: false },
     { name: "Span writer", does: "A span class that writes one JSON line when each span ends. It stands in for an exporter, the part that sends finished spans somewhere.", changes: true },
     { name: "telemetry.jsonl", does: "A file next to the program.", changes: true },
     { name: "pnpm traces", does: "A command in this section's exercise. Reads the file, groups the spans by trace, prints a tree.", changes: true },

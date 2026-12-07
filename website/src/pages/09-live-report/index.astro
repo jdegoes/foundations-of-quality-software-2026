@@ -17,6 +17,7 @@ import "../../styles/sections/09.css"
 
 const s = section("09")
 const machines = section("08")
+const properties = section("05")
 const sentence = "I was told the book would be held for me, and then it wasn't."
 
 const priorArt = [
@@ -36,14 +37,14 @@ const conceptOptions = [
 ---
 <SectionLayout num="09" page="teach" description="Reproduce a reported failure by recording requests and external inputs, then replaying the program.">
   <Beat id="recall" title="What makes a run reproducible?" kicker="From last time">
-    <p slot="lead">Thirty seconds. In section 08, a failing history came back exactly from its seed. What made that possible?</p>
+    <p slot="lead">Thirty seconds. In section 08, a failing history came back exactly from its seed. What made that possible? A seed is the number the random generator starts from (section 05): the same seed gives the same inputs every time.</p>
     <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: why did the same seed bring back the same failing history, and what would a server need for the same to hold?">
       <div class="lr-recall card">
         <p>The state machine was pure: the same commands and initial state produced the same results. The test seed reproduced the generated command sequence.</p>
         <p>A server also reads clocks, random values, and network responses. Reproducing its behaviour requires controlling or recording those inputs as well as the user's requests.</p>
       </div>
     </PredictReveal>
-    <p class="caption"><a href={sectionHref(machines)}>Section 08</a>, if you need it.</p>
+    <p class="caption"><a href={sectionHref(properties)}>Section 05</a> explains seeds, and <a href={sectionHref(machines)}>section 08</a> used one, if you need them.</p>
   </Beat>
 
   <Beat id="something-went-wrong" title="Something went wrong" kicker="Try it" wide>
@@ -53,7 +54,7 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="sentence-against-report" title="Diagnosis from a sentence or a recorded report" kicker="Measured" wide>
-    <p slot="lead">A separate, measured experiment used the small polling booth from this section's exercise, where people join with a code and vote from their phones, with a second bug added. The booth's code then contained exactly two bugs, and both look the same to a user. Two users each hit one of them, a different one each, and both sent the same sentence, word for word. Every AI reviewer got the booth's code. One group also got only the user's sentence; the other group got the recorded report for that user, with the request log. Each reviewer was asked which bug the user hit, and how sure it was.</p>
+    <p slot="lead">A separate, measured experiment used the small polling booth from this section's exercise, where people join with a code and vote from their phones, with a second bug added. The booth's code then contained exactly two bugs, and both look the same to a user. Two users each hit one of them, a different one each, and both sent the same sentence, word for word. Every AI reviewer got the booth's code. One group also got only the user's sentence; the other group got the recorded report for that user, including its request log: every request in order, with the reply it got, as in the library's report above. Each reviewer was asked which bug the user hit, and how sure it was.</p>
     <PredictReveal client:visible prompt="Two AI reviewers got only the sentence, and each answered for both users. Of those four answers, how many named the bug that user actually hit?" label="Show the results">
       <p><strong>Two of the four.</strong> Both sentence-only reviewers picked the same bug, so each was right for one user and wrong for the other. All three reviewers given a recorded report named the bug their user hit.</p>
       <SentenceVsReport />
@@ -62,14 +63,14 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="determinism-dial" title="Run it twice" kicker="Try it" wide>
-    <p slot="lead">Return to a teaching example: this checkout program processes three shoppers in your browser. Run it twice and compare the results before controlling its clock, random values, and service responses.</p>
+    <p slot="lead">Back from the measured experiment to a teaching example, a new one: this checkout program processes three shoppers in your browser. Run it twice and compare the results before controlling its clock, random values, and service responses.</p>
     <DeterminismDial client:visible />
     <CodePanel snippet="09/checkout" region="program" title="checkout.ts" />
     <p class="caption">The program really runs in your browser. Name each source of difference before you show the switches. A source can match by chance; run both again.</p>
   </Beat>
 
   <Beat id="record-at-the-edges" title="Record at the edges" wide>
-    <p slot="lead">The checkout program reads time, random values, and service responses through interfaces. These are its external inputs. Record the returned values, then supply those same values through the interfaces during replay. The list of recorded values, in the order they were read, is called the <em>tape</em>.</p>
+    <p slot="lead">The checkout program reads time, random values, and service responses through interfaces. These are its external inputs. Record the returned values, then supply those same values through the interfaces during replay. The list of recorded values, in the order they were read, is called the <em>tape</em>. The recorded report a user's button sends is the tape plus the requests and their replies, and a snapshot of the state to start from.</p>
     <RecordEdges client:visible />
     <CodePanel views={[{ snippet: "09/edges", region: "edges", label: "The edges" }, { snippet: "09/edges", region: "record", label: "Record" }, { snippet: "09/edges", region: "replay", label: "Replay" }, { snippet: "09/record-layer", region: "record", label: "In Effect" }]} />
     <p class="caption">Compare the live, recording, and replay implementations of each interface. In Effect, an edge like this is a <em>service</em>: an interface the program asks for by name, such as <code>Rates</code> in the “In Effect” tab. A <em>layer</em> is an implementation you supply for that service when you run the program, so a test can supply a recording or replaying one without changing the program.</p>
@@ -81,8 +82,8 @@ const conceptOptions = [
     <p class="caption">Predict where the replies first disagree, then search the log. This is a simulated teaching example, separate from the polling-booth exercise.</p>
   </Beat>
 
-  <Beat id="what-travels" title="Remove personal data from a replay report" wide>
-    <p slot="lead">A replay report may include requests and personal data from several users sharing an app. Remove unnecessary personal data before sharing the report, and set a retention limit.</p>
+  <Beat id="what-travels" title="Remove personal data from a recorded report" wide>
+    <p slot="lead">A recorded report may include requests and personal data from several users sharing an app. Remove unnecessary personal data before sharing the report, and set a retention limit. In the report below, the <code>snapshot</code> field is the desk's state at 13:00, where the replay starts; “Snapshot plus log”, just below, explains why reports start from one.</p>
     <WhatTravels client:visible />
     <p class="caption">Try deleting names, then replacing them with aliases. Aliases keep the replay working, because each person keeps one consistent id.</p>
   </Beat>
@@ -94,10 +95,10 @@ const conceptOptions = [
   </Beat>
 
   <Beat id="after-the-fix" title="After the fix" >
-    <p slot="lead">After an agent helps repair the code, review the fix and decide how to respond to the people affected. Include these three follow-up tasks:</p>
+    <p slot="lead">Back to the library app. Once an agent has helped repair its hold queue, review the fix and decide how to respond to the people affected. Include these three follow-up tasks:</p>
     <ol class="lr-check card">
       <li><span class="lr-n" aria-hidden="true">1</span><div><strong>Tell the person who reported it</strong> what happened and what changed. They took the time to press “Something went wrong” and describe the problem.</div></li>
-      <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> A book went to the wrong person. Whose hold counts now? That is a decision about people, not code.</div></li>
+      <li><span class="lr-n" aria-hidden="true">2</span><div><strong>Decide what to do about what already happened.</strong> A book went to the wrong person: at the first incorrect reply you found in the log above, a returned book was held for someone who was not first in line. Whose hold counts now? That is a decision about people, not code.</div></li>
       <li><span class="lr-n" aria-hidden="true">3</span><div><strong>Keep the recording as a regression test.</strong> Replay the recorded inputs after future changes to check that the failure remains fixed.</div></li>
     </ol>
   </Beat>

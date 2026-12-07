@@ -53,6 +53,7 @@ export default function FindTheLaw() {
         <code class="ftl-def">{subject.definition}</code>
         <div class="ftl-group" role="group" aria-label="Candidate law">
           <span class="ftl-label">Candidate law</span>
+          <p class="ftl-note"><code>same(a, b)</code> compares two values by their JSON, so two lists are the same when they hold the same elements in the same order.</p>
           <ul class="ftl-laws">
             {subject.laws.map((l) => {
               const r = results[`${subject.id}/${l.id}/${seed}`]

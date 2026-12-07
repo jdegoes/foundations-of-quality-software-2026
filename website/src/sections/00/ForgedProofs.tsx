@@ -29,7 +29,7 @@ export default function ForgedProofs({ hatches }: { hatches: ReadonlyArray<Hatch
               </span>
             </div>
             <div class="hatch-code code is-marks-on" dangerouslySetInnerHTML={{ __html: h.html }} />
-            <p class="hatch-forged">Proof forged on the marked line</p>
+            <p class="hatch-forged">The highlighted line silences the compiler instead of handling the missing address</p>
             <pre class={`hatch-out ${ran ? "is-ran" : ""}`} aria-live="polite">
               {ran ? (
                 <>

@@ -3767,7 +3767,16 @@ a.section-link:hover {
 /* Long inline code in prose and side cards wraps instead of widening the page at phone width. */
 .beat p > code,
 .ex-words li > code,
-.reveal-answer code {
+.reveal-answer code,
+.ex-words p > code {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.ex-words-sub {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--step-0);
+}
+.ex-words .code {
+  margin-top: var(--space-2);
 }

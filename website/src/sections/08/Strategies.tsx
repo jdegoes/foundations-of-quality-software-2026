@@ -54,7 +54,7 @@ export default function Strategies({ cards }: { cards: ReadonlyArray<StrategyCar
           <div key={card.id} class="st-card card">
             <h3>{card.title}</h3>
             <dl>
-              <div><dt>Last reply</dt><dd>{ms(out.lastReply)}</dd></div>
+              <div><dt title="When the last of the 200 requests got its answer, counted from the first request">Last of the {BASE.requests} replies, at</dt><dd>{ms(out.lastReply)}</dd></div>
               <div><dt>Database trips</dt><dd>{out.trips.toLocaleString("en-US")}</dd></div>
               <div><dt>Discarded database trips</dt><dd class={out.wasted > 0 ? "is-warn" : ""}>{out.wasted.toLocaleString("en-US")}</dd></div>
               <div><dt>Lines of code</dt><dd>{card.lines}</dd></div>

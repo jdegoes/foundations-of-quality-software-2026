@@ -33,6 +33,8 @@ export interface RungCost {
   readonly untimed?: string
   /** The same, in a few words, for the cost list above "Which check catches it?". */
   readonly short?: string
+  /** What code the check was timed on, in a few words, for that list. */
+  readonly where?: string
   /** Opus reading for the same defects, where a trial measured it. */
   readonly read: Cost | null
   /** A second read to set beside the first, for telemetry. */
@@ -55,6 +57,7 @@ const read = (t: { read: { seconds: readonly [number, number]; tokens: readonly 
 })
 
 const tel = telemetryTrials.incidents
+const FULL = "the full polling server (about 4,500 lines)"
 
 /** Review time over check time, [low, high]: the shortest review over the longest check, and the
  *  longest review over the shortest check. */
@@ -72,17 +75,18 @@ export const costs: ReadonlyArray<RungCost> = [
     untimed: "AI review costs are listed in the comparisons below; human review was not timed.",
     read: null,
   },
-  { rung: 1, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.types.check.seconds, trials.types.check.source), read: read(trials.types), ratio: timed(trials.types) },
-  { rung: 2, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.errors.check.seconds, trials.errors.check.source), read: read(trials.errors), ratio: timed(trials.errors) },
-  { rung: 3, when: "Before every commit.", check: check(trials.lint.check.name, trials.lint.check.seconds, trials.lint.check.source), read: read(trials.lint), ratio: timed(trials.lint) },
-  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing) },
+  { rung: 1, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.types.check.seconds, trials.types.check.source), read: read(trials.types), ratio: timed(trials.types), where: FULL },
+  { rung: 2, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.errors.check.seconds, trials.errors.check.source), read: read(trials.errors), ratio: timed(trials.errors), where: FULL },
+  { rung: 3, when: "Before every commit.", check: check(trials.lint.check.name, trials.lint.check.seconds, trials.lint.check.source), read: read(trials.lint), ratio: timed(trials.lint), where: FULL },
+  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing), where: `${FULL}, its whole test suite` },
   {
     rung: 5,
     when: "On changed files before completing a task or during review.",
-    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers; section 04's cost chart, from a separate set of runs, shows ${range(mutationCost.eightWorkers, "s", 1)}`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source) },
+    check: { what: `StrykerJS on one module, ${exerciseStryker.mutants} mutants, on eight workers (eight test processes running mutants in parallel); section 04's cost chart, from a separate set of runs, shows ${range(mutationCost.eightWorkers, "s", 1)}`, text: range(exerciseStryker.seconds, "s", 1), tokens: "no tokens", href: sourceHref(exerciseStryker.source) },
+    where: `StrykerJS on section 04's exercise module, ${exerciseStryker.mutants} mutants`,
     read: null,
   },
-  { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties) },
+  { rung: 6, when: "On every change.", check: check(trials.properties.check.name, trials.properties.check.seconds, trials.properties.check.source), read: read(trials.properties), ratio: timed(trials.properties), where: FULL },
   {
     rung: 7,
     when: "During investigation; keep reproducing tests in the suite afterward.",
@@ -98,11 +102,13 @@ export const costs: ReadonlyArray<RungCost> = [
     read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
     ratio: ratioOf(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
     reviewer: "AI reviewer",
+    where: "the hidden tests from section 07, judging agents' attempts at one task on the full polling server",
   },
   {
     rung: 9,
     when: "On every change.",
     check: { what: "the state-machines exercise's whole pnpm check, all five of its checks, on a finished solution", text: range(stateMachineCheck.seconds, "s", 1), tokens: "no tokens", href: sourceHref(stateMachineCheck.source) },
+    where: "the whole check on a finished solution to section 08's exercise, a 76-line server",
     read: null,
   },
   {

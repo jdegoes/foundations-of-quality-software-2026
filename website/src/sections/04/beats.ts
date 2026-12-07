@@ -46,7 +46,9 @@ export const cost = {
   startup: mutationCost.startup,
   perMutant: mutationCost.perMutant,
   strykerPerLine: mutationCost.perLine,
-  anchor: `the module you will test in this section's exercise, a short module that summarises audience feedback for a speaker (${mutationCost.mutants} mutants: ${range(mutationCost.oneWorker, "s", 1)} on one worker, ${range(mutationCost.eightWorkers, "s", 1)} on eight; a separate set of runs from the five timed for "When to run it" below, which took ${range(exerciseStryker.seconds, "s", 1)} at eight workers)`,
+  anchor: `the module you will test in this section's exercise, a short module that summarises audience feedback for a speaker (${mutationCost.mutants} mutants: ${range(mutationCost.oneWorker, "s", 1)} on one worker, ${range(mutationCost.eightWorkers, "s", 1)} on eight)`,
+  exerciseSeconds: range(exerciseStryker.seconds, "s", 1),
+  eightWorkers: range(mutationCost.eightWorkers, "s", 1),
   sources: costSources,
 }
 
@@ -58,7 +60,7 @@ export const cadenceItems: CadenceItem[] = [
   { id: "tsc", label: "tsc", seconds: t.types.check.seconds[1], shown: range(t.types.check.seconds, "s", 1) },
   { id: "lint", label: "Lint", seconds: t.lint.check.seconds[1], shown: range(t.lint.check.seconds, "s", 1) },
   { id: "stryker", label: "StrykerJS, one module", seconds: exerciseStryker.seconds[1], shown: range(exerciseStryker.seconds, "s", 1) },
-  { id: "read", label: "Opus reviews the code", seconds: t.testing.read.seconds[1], shown: range(t.testing.read.seconds, "s"), reader: true },
+  { id: "read", label: "Opus reviews the server for 6 regressions (section 03)", seconds: t.testing.read.seconds[1], shown: range(t.testing.read.seconds, "s"), reader: true },
 ]
 export const cadenceSources = [
   { label: "test time per level", href: sourceHref(L3.unit.coldSource) },
@@ -102,7 +104,7 @@ export const literature = {
   },
   agents: [
     {
-      claim: "ACH at Meta: mutants from a concern, then tests that kill them",
+      claim: "ACH (Automated Compliance Hardening) at Meta: mutants from a concern, then tests that kill them",
       detail: `Mutants written from a plain-text description of a concern, such as privacy. On ${n(L.ach.classes)} Android Kotlin classes across seven Meta platforms: ${n(L.ach.mutants)} mutants and ${L.ach.tests} tests. Engineers accepted ${L.ach.acceptedPct}% of the ${L.ach.reviewed} tests they reviewed.`,
       ...cite(P.ach),
     },
@@ -113,7 +115,7 @@ export const literature = {
     },
     {
       claim: "Models that spot equivalent mutants",
-      detail: `Language models improved F1 by ${L.tian.f1GainPct}% on average over earlier equivalent-mutant detectors. At Meta, ACH's detector reached precision ${L.ach.precision} and recall ${L.ach.recall} after simple pre-processing.`,
+      detail: `Language models improved F1 by ${L.tian.f1GainPct}% on average over earlier equivalent-mutant detectors. At Meta, ACH's detector reached precision ${L.ach.precision} and recall ${L.ach.recall} after simple pre-processing. Precision is the share of mutants it called equivalent that really were; recall is the share of the truly equivalent mutants it found; F1 combines the two into one number.`,
       ...cite(P.tian),
     },
   ],

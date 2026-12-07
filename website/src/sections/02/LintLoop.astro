@@ -10,8 +10,8 @@ const t = trials.lint
 const [r0, r1] = t.read.seconds
 const c = t.check.seconds[1]
 const ratio = [Math.round(r0 / c), Math.round(r1 / c)] as const
-const readSource = { label: "the AI-review experiment, linting row", href: sourceHref(t.read.source) }
-const checkSource = { label: "lint timings on TypeScript 7.0.2, linting row", href: sourceHref(t.check.source) }
+const readSource = { label: "the AI-review experiment, the linting row of the opening page's scoreboard", href: sourceHref(t.read.source) }
+const checkSource = { label: "lint timings on TypeScript 7.0.2, the same row", href: sourceHref(t.check.source) }
 const loops = [
   { id: "lint", who: "check", title: "Lint as a hook", steps: ["The agent edits a file", `Lint runs: ${range(t.check.seconds, "s", 1)}, no tokens`, "The message goes back", "The agent fixes the line"] },
   { id: "read", who: "reader", title: "An AI agent reviews", steps: ["The agent edits a file", `A model reviews the code: ${range(t.read.seconds, "s")}, ${thousands(t.read.tokens)} tokens`, "The coding agent receives the review", "The agent fixes what the review named"] },
@@ -33,7 +33,7 @@ const loops = [
 
   <ChartFrame kind="measured" title={`Seconds to check the same ${words(t.planted)} inserted lint bugs, per review or lint run`} sources={[readSource, checkSource]}>
     <BarChart
-      label="Seconds per check"
+      label="Seconds per review or lint run"
       log
       domain={[0.5, 200]}
       ticks={[1, 10, 100]}
@@ -46,7 +46,7 @@ const loops = [
     />
     <dl class="loop-facts">
       <div><dt>Found</dt><dd><span class="key key-reader" />{t.read.found.join(", ")} of {t.planted}<span class="key key-check" />{t.check.found} of {t.planted}</dd></div>
-      <div><dt>Tokens per check</dt><dd><span class="key key-reader" />{thousands(t.read.tokens)}<span class="key key-check" />none</dd></div>
+      <div><dt>Tokens per review or run</dt><dd><span class="key key-reader" />{thousands(t.read.tokens)}<span class="key key-check" />none</dd></div>
       <div><dt>AI review time ÷ lint time</dt><dd>{ratio[0]}–{ratio[1]}× <span class="prov prov-computed">computed: review seconds ÷ {c} s</span></dd></div>
     </dl>
   </ChartFrame>

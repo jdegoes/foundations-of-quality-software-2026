@@ -70,7 +70,7 @@ const s = section("04")
 
   <Beat id="hardened" title="What a stronger score caught" kicker="Measured" core wide>
     <p slot="lead">The page now leaves <code>canRenew</code> for a measured experiment on the full polling server, the workshop's application, which came with its own test suite. One agent added tests to that suite until mutation testing left no surviving mutant except ones it judged equivalent: mutants that behave exactly like the original, so no test can kill them (the part of this page titled "Kill it, mark it, or let it go" shows one). It worked only from the code, its comments and its API, with a mutation tool it wrote for this server rather than StrykerJS.</p>
-    <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite, and did not change it again, before running any regression against it. Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
+    <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite before running any regression against it, and did not change it to fit them. (Two tests were added later, after the measurement; section 03 explains. The result below is for the suite as committed.) Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
     <PredictReveal client:visible prompt={`The original suite caught ${hardening.original.caught} of the ${hardening.regressions} regressions. How many did the improved suite catch?`} label="Show the results">
       <p class="m4-answer"><strong>{hardening.answer}</strong></p>
       <ChartFrame kind="measured" title="The polling server's test suite, before and after tests were added with mutation testing" sources={hardening.sources} note={hardening.note}>
@@ -126,7 +126,7 @@ const s = section("04")
         <li><strong>Ignored</strong> mutants, marked with a <code>Stryker disable</code> comment, are left out of both sides.</li>
         <li><strong>total</strong> is that score. <strong>covered</strong> counts only the mutants some test ran; with these settings every test runs for every mutant, so the two agree.</li>
         <li><strong># no cov</strong>: mutants no test ran. <strong># errors</strong>: mutants that broke the code so badly it could not load.</li>
-        <li>The TAP runner counts each test file as one test, so "Ran 1.00 tests per mutant" means one file.</li>
+        <li>StrykerJS runs Node's own test runner through a plugin called the TAP runner, which counts each test file as one test, so "Ran 1.00 tests per mutant" means one file.</li>
       </ul>
     </details>
   </Beat>
@@ -147,7 +147,7 @@ const s = section("04")
         <article class="card m4-mark">
           <p class="eyebrow">Mark it</p>
           <CodePanel snippet="04/renew-loan-marked" region="mark" title="renew-loan.ts" static />
-          <p>StrykerJS lists the mutant as <strong>{marked.ignored.status}</strong> and records the reason. It excludes that mutant from the score calculation. Before the mark, {marked.before.detected} of the {marked.before.valid} mutants were killed: {marked.beforePct}. With one marked equivalent, {marked.after.detected} of {marked.after.valid} count: {marked.afterPct}.</p>
+          <p>StrykerJS lists the mutant as <strong>{marked.ignored.status}</strong> and records the reason. It excludes that mutant from the score calculation. Before the mark, {marked.before.detected} of the {marked.before.valid} mutants were killed: {marked.beforePct}. With one marked equivalent, {marked.after.detected} of {marked.after.valid} count: {marked.afterPct}. This example marks only one of the two equivalent mutants from the sorting above; marking the other the same way leaves {marked.after.detected} of {marked.after.valid - 1}: {(100 * marked.after.detected / (marked.after.valid - 1)).toFixed(2)}%.</p>
         </article>
       </div>
     </PredictReveal>
@@ -157,10 +157,11 @@ const s = section("04")
   <Beat id="cost" title="What it costs" wide>
     <p slot="lead">With the workshop's settings, StrykerJS runs the whole suite once per mutant. The cost grows with the number of mutants, so the usual answer is to run fewer of them.</p>
     <CostChart client:visible {...cost} />
-    <p class="caption">Google mutates only the lines a change touched, at most one mutant per line, and shows the survivors in code review. StrykerJS can do the first part: <code>mutate</code> names the changed files, or line ranges in them, and <code>--incremental</code> reuses the last run's results. On this module the per-line cap saves little; mutating only the changed lines saves the most.</p>
+    <p class="caption">Google mutates only the lines a change touched, at most one mutant per line, and shows the survivors in code review. StrykerJS can do the first part: its <code>mutate</code> setting (see the Reference at the end of this page) lists the files to change, or line ranges in them, and its <code>--incremental</code> option reuses the last run's results. On this module the per-line cap saves little; mutating only the changed lines saves the most.</p>
   </Beat>
 
   <Beat id="when-to-run" title="When to run it" kicker="Try it" wide>
+    <p slot="lead">This is the cadence board from section 03's "When to run what", with one new check: StrykerJS on this section's exercise module, {cost.exerciseSeconds} (five runs at eight workers; the cost chart above used a separate set of runs, {cost.eightWorkers}). The other times are the same cold-start timings from section 03, and "Opus reviews the server for 6 regressions" is section 03's standard-testing review. Drag a check, or click it and then click a row, and watch the bar for the checks you run on every edit.</p>
     <Cadence client:visible items={cadenceItems} sources={cadenceSources} />
     <p class="caption">Compare the measured cost of StrykerJS on this module with the whole test suite, then try different schedules. For a larger change, use the cost chart above to estimate mutation testing on the changed code before choosing a schedule.</p>
   </Beat>

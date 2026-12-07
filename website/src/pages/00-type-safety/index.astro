@@ -179,11 +179,11 @@ const s = section("00")
       tscSeconds={siteMeasurements.beTheCompilerTsc.seconds}
       tscSource={sourceHref(siteMeasurements.beTheCompilerTsc.source)}
     />
-    <p class="caption">Predict the count first. Stop the clock when the room runs out of ideas, then compare with the compiler. Count bugs, not messages: tsc reports some mistakes once, at the first place it notices them.</p>
+    <p class="caption">Predict the count first. Stop the clock when the room runs out of ideas, then compare with the compiler. Count bugs, not messages: one mistake can involve two wrong values but produce one message, because tsc stops at the first place it notices. For example, two arguments passed in the wrong order count as one bug.</p>
   </Beat>
 
   <Beat id="agent-versus-compiler" title="Opus review compared with the compiler" kicker="Measured" wide>
-    <p slot="lead">This is a separate experiment, on the full polling server (about 4,500 lines) rather than the small file above. We inserted {t.planted} type errors on purpose into an agent-written change (a new feature that coding agents had added to the server; we put the bugs inside it), so we knew exactly how many there were to find. Opus (Anthropic's Claude Opus model, working as a coding agent) reviewed a JavaScript copy with the types removed, twice, each time in a fresh session; <code>tsc</code>, the TypeScript compiler, checked the TypeScript version. Both found all {t.planted} errors every time.</p>
+    <p slot="lead">This is a separate experiment, on the full polling server (about 4,500 lines) rather than the small file above. We inserted {t.planted} type errors on purpose into an agent-written change (a new feature that coding agents had added to the server; we put the bugs inside it), so we knew exactly how many there were to find. Opus (Anthropic's Claude Opus model, working as a coding agent) reviewed a JavaScript copy with the types removed, twice, each time in a fresh session; <code>tsc</code>, the TypeScript compiler, checked the TypeScript version. Without the types, a type error shows up as a value used where the names and the surrounding code expect something else, such as an id passed where a count belongs; Opus had to infer the intended types from that. Both found all {t.planted} errors every time.</p>
     <AgentVsCompiler
       client:visible
       planted={t.planted}
@@ -192,10 +192,10 @@ const s = section("00")
       readTokens={t.read.tokens}
       checkFound={t.check.found}
       checkSeconds={t.check.seconds}
-      readSource={{ label: "the AI-review experiment, type-safety row", href: sourceHref(t.read.source) }}
-      checkSource={{ label: "compiler timings on TypeScript 7.0.2, type-safety row", href: sourceHref(t.check.source) }}
+      readSource={{ label: "the AI-review experiment, the type-safety row of the opening page's scoreboard", href: sourceHref(t.read.source) }}
+      checkSource={{ label: "compiler timings on TypeScript 7.0.2, the same row", href: sourceHref(t.check.source) }}
     />
-    <p class="caption">Opus and tsc found the same type errors, but Opus took longer and used model tokens. Set the slider to your team's number of code changes per day to compare daily costs.</p>
+    <p class="caption">Opus and tsc found the same type errors, but Opus took longer and used model tokens. Set the slider to your team's number of code changes per day to compare daily costs. The calculator multiplies one measured review of the whole server by each change: it assumes every change is reviewed the way the experiment did it, in one fresh session reading the whole server (about 4,500 lines). Reviewing only a change's diff costs less, and may find less: section 02 shows a smaller model missing bugs in a diff.</p>
   </Beat>
 
   <Beat id="propositions-and-proofs" title="Types as propositions, programs as proofs" wide>
@@ -221,14 +221,14 @@ const s = section("00")
   </Beat>
 
   <Beat id="escape-hatches" title="Four ways to make it compile" wide>
-    <p slot="lead">The compiler rejects this access because <code>user.address</code> is optional and may be missing. Below are four ways to suppress that error. Each version is then run on two users, one after the other: Ada, whose record has an address in Livorno, and Grace, whose record has no address.</p>
+    <p slot="lead">A user has a name and, optionally, an address: <code>type User = {"{"} name: string; address?: Address {"}"}</code>, where <code>Address</code> is <code>{"{"} city: string {"}"}</code>. The compiler rejects this access because <code>user.address</code> is optional and may be missing. Below are four ways to suppress that error. Each version is then run on two users, one after the other: Ada, whose record has an address in Livorno, and Grace, whose record has no address.</p>
     <CodePanel snippet="00/hatch-none" region="fn" title="city.ts" compilerOn marks={false} />
     <ForgedProofs client:visible hatches={hatches} />
     <p class="caption">Predict whether suppressing the error also prevents the runtime failure. The displayed output was captured from Node when the site was built.</p>
   </Beat>
 
   <Beat id="precision" title="Say more in the type" kicker="Try it" wide>
-    <p slot="lead">Compare four TypeScript types for a support ticket. Assigned tickets need assignees; open tickets have no closing date; user and ticket IDs are distinct. <code>assign</code> assigns a ticket to a user id, and <code>findTicket</code> looks up a ticket by its id; their signatures, and the <code>ticket</code> and <code>user</code> the examples use, are shown under each type. Predict which invalid examples the compiler rejects for each type.</p>
+    <p slot="lead">Compare four TypeScript types for a support ticket. A ticket's status is exactly one of <code>open</code>, <code>assigned</code> or <code>closed</code>, in lowercase. Assigned tickets need assignees; open tickets have no closing date; user and ticket IDs are distinct. <code>assign</code> assigns a ticket to a user id, and <code>findTicket</code> looks up a ticket by its id; their signatures, and the <code>ticket</code> and <code>user</code> the examples use, are shown under each type. Predict which invalid examples the compiler rejects for each type.</p>
     <p>The last type uses <em>brands</em>. A brand is a tag that exists only for the compiler: <code>string &amp; {"{"} readonly [brand]: "TicketId" {"}"}</code> is still an ordinary string when the program runs, but the compiler will not accept it where a <code>UserId</code>, branded <code>"UserId"</code>, is expected. <code>declare const brand: unique symbol</code> makes a property key that no other code can write, so the only way to make a <code>TicketId</code> is the one cast in <code>ticketId</code>.</p>
     <PrecisionLadder client:visible steps={steps} programs={programs} meanings={meanings} />
     <p class="caption">At each step, predict how many invalid examples still compile. The final step uses brands to distinguish IDs, with one trusted cast at construction; the displayed diagnostics come from tsc at build time.</p>
@@ -253,16 +253,16 @@ const s = section("00")
   <Beat id="strict-settings" title="Settings that make the compiler stricter" kicker="Reference" wide>
     <p slot="lead">TypeScript 7 turns <code>strict</code> on by default. The rest are off until you ask. Rows tagged <em>tsconfig</em> are compiler settings. Rows tagged <em>lint</em> are rules of a linter, a separate tool that checks code against rules about how it should be written; section 02 introduces it. Pick a row and switch it on.</p>
     <StrictSettings client:visible settings={settings} />
-    <p class="caption">Every message is the real one, from tsc 7.0.2 or from the type-aware linter the exercises use. A linter checks code against rules about how it should be written; the "lint" rows are its rules, and section 02 introduces it properly.</p>
+    <p class="caption">Every message is the real one, from tsc 7.0.2 or from the type-aware linter the exercises use.</p>
   </Beat>
 
   <Beat id="favor-avoid" title="Favour and avoid" kicker="Reference" wide>
+    <p slot="lead">Habits to favour and habits to avoid when you write TypeScript. Click a card to turn it over and see the code it means.</p>
     <FavorAvoid client:visible favor={favor} avoid={avoid} />
-    <p class="caption">Click a card to turn it over.</p>
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise">
-    <p slot="lead">The polling app prints an incorrect closing report without crashing. Convert the exercise to TypeScript and use distinct ID types so the compiler can detect values passed to the wrong operations.</p>
+    <p slot="lead">The polling app prints an incorrect closing report without crashing. The exercise is written in plain JavaScript (<code>src/main.js</code> and <code>src/room.js</code>). Convert it to TypeScript and use distinct ID types so the compiler can detect values passed to the wrong operations.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>
 </SectionLayout>

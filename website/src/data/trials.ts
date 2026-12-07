@@ -226,7 +226,7 @@ export const testLevels = {
   integration: {
     level: "Integration",
     file: "RoomChanges.test.ts",
-    what: "one real service and its migrations, on in-memory SQLite",
+    what: "one real service and its migrations (the scripts that create its database tables), on in-memory SQLite",
     tests: 3,
     perTestMs: 3.09,
     fileMs: 16.1,

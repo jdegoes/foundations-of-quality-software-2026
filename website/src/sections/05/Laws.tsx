@@ -44,9 +44,9 @@ export default function Laws({ examplesHtml, lawHtml, propertyHtml }: LawsProps)
           )}
         </div>
       </div>
-      <p class="laws-margin">
-        Laws like this come from algebra: identity (<code>x + 0 = x</code>), inverses (<code>decode(encode(s)) = s</code>), commutativity (<code>a + b = b + a</code>) and associativity. <code>reverse</code> is an involution: a function that undoes itself. The upside-down A, ∀, is the quantifier "for all".
-      </p>
+      {step >= 1 && <p class="laws-margin">
+        The law in step 2, <code>reverse(reverse(xs)) = xs</code>, is one of a family that comes from algebra: identity (<code>x + 0 = x</code>), inverses (<code>decode(encode(s)) = s</code>), commutativity (<code>a + b = b + a</code>) and associativity. <code>reverse</code> is an involution: a function that undoes itself. The upside-down A, ∀, is the quantifier "for all".
+      </p>}
     </div>
   )
 }

@@ -103,7 +103,7 @@ export default function DeciderFold() {
           {done === 0 ? (
             <>
               <p class="df-narrate">
-                Worked first. The seat is free and Ana asks to hold it. <code>decide</code> checks the rules and returns one event, <code>SeatHeld(Ana)</code>. <code>evolve</code> folds it into the seat.
+                The first row is worked for you. The seat is free and Ana asks to hold it. <code>decide</code> checks the rules and returns one event, <code>SeatHeld(Ana)</code>. <code>evolve</code> folds it into the seat.
               </p>
               <button type="button" class="btn btn-primary" onClick={reveal}>
                 <Icon name="step" />

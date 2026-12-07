@@ -20,9 +20,11 @@ assert.deepEqual(chunk(["a", "b", "c"], 1), [["a"], ["b"], ["c"]])
 console.log("✔ 3 examples pass")
 
 // #region property
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const lists = Arbitrary.array(Arbitrary.schema(Schema.Int))
+// Joined back together, the groups are the input: every element, in order.
 const result = await Effect.runPromise(
-  Arbitrary.checkEffect(lists, (xs) => chunk(xs, 2).flat().length === xs.length, { seed: 3 })
+  Arbitrary.checkEffect(lists, (xs) => same(chunk(xs, 2).flat(), xs), { seed: 3 })
 )
 console.log(Arbitrary.formatCheckFailure(result) ?? "held")
 // #endregion

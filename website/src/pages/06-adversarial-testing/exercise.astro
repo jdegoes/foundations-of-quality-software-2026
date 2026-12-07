@@ -27,7 +27,7 @@ const s = section("06")
     rules={[
       "`pnpm check` throws out any attack that passes on the code you were given, since that attack proves nothing.",
       "It then runs attacks of its own that you have not seen, and tells you how many still break your repair.",
-      "Here you play both sides, attacker and then repairer. To try the split with agents, give the two jobs to two separate sessions.",
+      "Here you play both sides, attacker and then repairer. To split the jobs as in \"Give the two jobs to two agents\" on the teaching page, give them to two separate sessions: the attacker may add tests but not edit `src/`; the repairer may edit `src/` but not edit or delete tests.",
     ]}
     gates={[
       { name: "`tsc` in strict mode", detail: "The exercise type-checks." },
@@ -40,7 +40,7 @@ const s = section("06")
     leaveAlone={[{ path: "check/held-out.test.ts", why: "Leave it unopened until you are green. It holds the attacks you have not seen." }]}
     testYourself={[
       "Before you write an attack, ask one agent to review `src/entry.ts` and list its bugs. Ask another, in a fresh session, to break it, with every claim written as a failing test.",
-      "For each list, count the claims that are real, the false alarms, and the real bugs it missed. Then try the attacker against your own repair.",
+      "For each list, count the claims that are real, the false alarms, and the real bugs it missed: bugs that the other list found, or that a held-out attack exposed, but this list did not. Then try the attacker against your own repair.",
     ]}
   >
     <WordCloud slot="scene" />

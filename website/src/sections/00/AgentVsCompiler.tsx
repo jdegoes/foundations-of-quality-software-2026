@@ -34,7 +34,7 @@ export default function AgentVsCompiler(p: AgentVsCompilerProps) {
     <div class="avc">
       <ChartFrame kind="measured" title={`Seconds to find the same ${p.planted} type errors in a copy of the full polling server (about 4,500 lines) made for this experiment`} sources={[p.readSource, p.checkSource]}>
         <BarChart
-          label="Seconds per check"
+          label="Seconds per review or run"
           log
           domain={[0.5, 200]}
           ticks={[1, 10, 100]}
@@ -46,11 +46,11 @@ export default function AgentVsCompiler(p: AgentVsCompilerProps) {
         />
         <dl class="avc-facts">
           <div><dt>Found</dt><dd><span class="key key-reader" />Opus: {p.readFound.map((f) => `${f} of ${p.planted}`).join(", ")}<span class="avc-sep"> · </span><span class="key key-check" />tsc: {p.checkFound} of {p.planted}</dd></div>
-          <div><dt>Tokens per check</dt><dd><span class="key key-reader" />Opus: {millions(t0)} and {millions(t1)}<span class="avc-sep"> · </span><span class="key key-check" />tsc: none</dd></div>
+          <div><dt>Tokens per review or run</dt><dd><span class="key key-reader" />Opus: {millions(t0)} and {millions(t1)}<span class="avc-sep"> · </span><span class="key key-check" />tsc: none</dd></div>
         </dl>
       </ChartFrame>
 
-      <ChartFrame kind="computed" title="Estimated daily checking cost" formula="changes per day × the measured cost of one check">
+      <ChartFrame kind="computed" title="Estimated daily checking cost" formula="changes per day × the measured cost of one whole-server review, or of one tsc run" note="Assumes each change is reviewed the way the experiment did it: one fresh session reading the whole server, about 4,500 lines. Reviewing only a diff costs less, and may find less.">
         <label class="slider">
           <span class="slider-label">Changes per day</span>
           <input type="range" min={1} max={200} value={changes} onInput={(e) => setChanges(Number(e.currentTarget.value))} />

@@ -22,15 +22,15 @@ import "../../styles/sections/08.css"
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Write the rules, and only the rules, in `src/machine.ts`, as the three functions below. `src/model.ts` has the types, including `Decision`. A `Room` is the state of the polling session everyone has joined; its rules are under “The rules of the room”.",
+      "Write the rules, and only the rules, in `src/machine.ts`, as the three functions below. `src/model.ts` has the types, including `Decision` and `Result`, the reply the server sends back to the phone for an `Event` (`Idle`, `Rejected` or `Updated`). A `Room` is the state of the polling session everyone has joined; its rules are under “The rules of the room”.",
       "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Event`s (commands, in the words of this section's main page) through `step`.",
       "Then it overlaps `Event`s on the server, and asks whether your machine, running the same `Event`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
-      "Rebuild the server around `step`, and keep the trips to the database. `makeServer` receives `io`, an effect that stands for one trip to the database or the network; keep running it where the server needs that trip. How you make it safe is up to you. Each way has a cost.",
+      "Rebuild the server around `step`, and keep the trips to the database. `makeServer` receives `io`, an `Effect` value (section 01) that stands for one trip to the database or the network; keep running it where the server needs that trip. How you make it safe is up to you. Each way has a cost.",
       "Compare the two times the check prints.",
     ]}
     rules={[
       "`src/machine.ts`: no Effect, no waiting, no mutation.",
-      "In event-sourcing writing, what this exercise calls an `Event` is a command, and a `Decision` is an event. The table under the signatures maps them.",
+      "In the Decider pattern from this section's main page (it comes from event sourcing, a way of storing what happened as a list of events), what this exercise calls an `Event` is a command, and a `Decision` is an event. The table under the signatures maps them.",
       "The Effect 4 names the exercises use are in `workshop/effect-4.md`.",
       "`src/server.ts` must use your machine.",
     ]}
@@ -39,7 +39,7 @@ import "../../styles/sections/08.css"
       { name: "Lint", detail: "The type-aware linter accepts `src/`." },
       { name: "The examples still pass", detail: "`test/examples.test.ts` is green." },
       { name: "The machine follows the rules", detail: "`src/machine.ts` exists. `decide`, `evolve` and `step` hold on thousands of generated cases and whole sequences. Prints a time per case and per sequence." },
-      { name: "The server does nothing the machine would not", detail: "`src/server.ts` imports `./machine.ts`, and every overlap matches the machine running the same events in some order. Prints a time per overlap." },
+      { name: "The server does nothing the machine would not", detail: "`src/server.ts` imports `./machine.ts`, and every overlap matches the machine running the same `Event`s (commands) one at a time, in some order. Prints a time per overlap." },
     ]}
     testYourself={[
       "Before you start, ask an agent to find the races in `src/server.ts` from the rules alone. Compare what it finds with what the checker finds.",

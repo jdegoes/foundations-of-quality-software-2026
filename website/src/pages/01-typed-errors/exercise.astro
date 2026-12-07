@@ -24,7 +24,7 @@ const s = section("01")
       "`cast`, the function in `src/vote.ts` that stores one vote, fails with `ParticipantRemoved` (the voter was removed from the session), `PollNotActive` (the poll is not open) or `InvalidResponse` (the answer is not one of the poll's options), and nothing else.",
       "`reply`, also in `src/vote.ts`, calls `cast` and turns the outcome into the sentence the voter's phone shows. Make it an `Effect.Effect<string>`: no `E`, so it cannot fail. Say so in its type, start by handling only the closed poll, and let the compiler tell you what is left. Without that annotation, an unhandled failure would quietly widen the inferred `E`, and nothing would object.",
       "A broken database is not on that list, because no voter can repair it. Leave it a defect: an exception thrown inside `Effect.sync` already is one.",
-      "The sentences are in `say`, an object in `src/vote.ts`. Then run `pnpm check`.",
+      "Write each voter's sentence in `say`, an object in `src/vote.ts`, so that every failure has its own. Then run `pnpm check`.",
     ]}
     gates={[
       { name: "The error channel names every failure, and `reply` answers them all", detail: "`tsc` accepts `src/` and `check/types.ts`: `cast` fails with exactly the three errors, and `reply` cannot fail." },

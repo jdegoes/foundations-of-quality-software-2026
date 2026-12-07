@@ -54,6 +54,7 @@ export default function LintRules({ rules }: { rules: ReadonlyArray<LintRule> })
           ))}
         </div>
       </div>
+      <p class="rules-note">The Group column: <strong>Correctness</strong>, code that is wrong; <strong>Antipattern</strong>, code that works but invites bugs; <strong>Style</strong> and <strong>Effect-native</strong>, a different way to write the same thing (Effect-native means the Effect library's own way); <strong>TypeScript</strong>, a TypeScript rule we chose because it catches bugs, so the "Correctness and antipattern" filter includes it; <strong>Text only</strong>, a rule that does not need types.</p>
       <div class="rules-scroll" tabIndex={0} aria-label="Rules">
         <table class="rules-table">
           <thead>

@@ -42,7 +42,7 @@ import ThreeScreens from "../../components/illustrations/ThreeScreens.astro"
     leaveAlone={[{ path: "check/", why: "It holds the check's copy of the code you were given and the bug it inserts. Reading it tells you what the check looks for." }]}
     testYourself={[
       "Before you write your tests, ask an agent to find the bugs by reading. Afterwards, think about which approach you would trust on the next change, and the hundredth.",
-      "`pnpm trial testing`, from `workshop/`, copies the full polling server (about 4,500 lines) into your system's temporary folder, with regressions inserted on purpose (changes that break behaviour that used to work) and its tests set aside, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial testing --check`, which runs the server's test suite on the same regressions in seconds, and compare.",
+      "`pnpm trial testing`, from `workshop/`, copies the full polling server (about 4,500 lines) into your system's temporary folder, with regressions inserted on purpose (changes that break behaviour that used to work) and its tests set aside, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial testing --check`, which runs the improved test suite (the one mutation testing added tests to, which found every one of these regressions on the opening page's scoreboard) on the same regressions in seconds, and compare.",
     ]}
   >
     <ThreeScreens slot="scene" />

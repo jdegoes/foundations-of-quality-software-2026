@@ -8,16 +8,16 @@ const quantity = Arbitrary.schema(Schema.Int)
 // #endregion
 
 // #region combine
-// all: several machines side by side, one value each, into a record.
+// all: several generators side by side, one value each, into a record.
 const line = Arbitrary.all({ sku, quantity })
 
-// array: a machine that runs another one 0 or more times.
+// array: a generator that runs another one 0 or more times.
 const lines = Arbitrary.array(line, { maxLength: 3 })
 
 // map: change every value, and every value tried while shrinking.
 const total = Arbitrary.map(lines, (ls) => ls.reduce((n, l) => n + l.quantity, 0))
 
-// flatMap: let one value choose the next machine.
+// flatMap: let one value choose the next generator.
 const sized = Arbitrary.flatMap(Arbitrary.schema(Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 3 }))), (n) =>
   Arbitrary.array(quantity, { minLength: n, maxLength: n })
 )

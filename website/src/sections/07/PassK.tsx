@@ -29,7 +29,7 @@ export default function PassK({ source, example }: PassKProps) {
   return (
     <div class="pk">
       {!shown ? (
-        <PredictButton prompt="An agent passes 80% of single runs. What share of five-run batches pass every run?" label="Show the curves" onReveal={() => setShown(true)} />
+        <PredictButton prompt="An agent passes 80% of single trials. What share of groups of five trials pass every trial?" label="Show the curves" onReveal={() => setShown(true)} />
       ) : (
         <ChartFrame
           kind="computed"
@@ -39,7 +39,7 @@ export default function PassK({ source, example }: PassKProps) {
           sources={[source]}
         >
           <p class="pk-answer">
-            <strong>About a third: at 80% per run, {pct(0.8 ** 5)} of five-run batches pass every run</strong> (0.8<sup>5</sup>), while {pct(1 - 0.2 ** 5)} have at least one run that passes. Move p and k to see how fast the two curves separate.
+            <strong>About a third: at 80% per trial, {pct(0.8 ** 5)} of groups of five trials pass every trial</strong> (0.8<sup>5</sup>), while {pct(1 - 0.2 ** 5)} have at least one trial that passes. Move p and k to see how fast the two curves separate.
           </p>
           <div class="pk-knobs">
             <label class="slider">

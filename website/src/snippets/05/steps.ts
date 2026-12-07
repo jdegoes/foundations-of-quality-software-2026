@@ -4,6 +4,16 @@ type Step =
   | { readonly _tag: "View"; readonly item: string }
   | { readonly _tag: "Clear" }
 
+/** A list, and the function that applies one step to it: realApply or modelApply, below. */
+interface Recent {
+  apply(step: Step): void
+  items(): ReadonlyArray<string>
+}
+function recent(fn: (items: ReadonlyArray<string>, step: Step) => Array<string>): Recent {
+  let list: ReadonlyArray<string> = []
+  return { apply: (step) => { list = fn(list, step) }, items: () => list }
+}
+
 /** Run the same steps through the real code and a model, and compare after each one. */
 function play(steps: ReadonlyArray<Step>, real: Recent, model: Recent): number | undefined {
   for (const [i, step] of steps.entries()) {
@@ -14,11 +24,6 @@ function play(steps: ReadonlyArray<Step>, real: Recent, model: Recent): number |
   return undefined
 }
 // #endregion
-
-interface Recent {
-  apply(step: Step): void
-  items(): ReadonlyArray<string>
-}
 
 // #region real
 /** The real code: the three most recent distinct items, newest first. */
@@ -37,4 +42,4 @@ function modelApply(items: ReadonlyArray<string>, step: Step): Array<string> {
 }
 // #endregion
 
-export { play, realApply, modelApply }
+export { play, realApply, modelApply, recent }

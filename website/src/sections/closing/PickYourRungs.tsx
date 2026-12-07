@@ -57,7 +57,8 @@ export default function PickYourRungs() {
   return (
     <div class="pick">
       <div class="pick-costlist card">
-        <p class="eyebrow">What one run of each check cost, where it was measured</p>
+        <p class="eyebrow">What one run of each check cost, and the code it was timed on</p>
+        <p class="pick-what">These times come from different code, so they do not rank the checks against each other on the same code. Types, typed errors, lint, tests and properties were timed on the full polling server; the others on the exercise or task named.</p>
         <ol>
           {costs.map((c) => (
             <li key={c.rung}>
@@ -65,7 +66,7 @@ export default function PickYourRungs() {
               {c.rung === 0
                 ? <span class="pick-what">a person or an AI agent reading; AI reviews took a minute or more each, with model tokens</span>
                 : c.check
-                  ? <span>{c.check.text}, {c.check.tokens}</span>
+                  ? <span>{c.check.text}, {c.check.tokens}{c.where && <span class="pick-what">: {c.where}</span>}</span>
                   : <span class="pick-what">{c.short ?? "not timed"}</span>}
             </li>
           ))}

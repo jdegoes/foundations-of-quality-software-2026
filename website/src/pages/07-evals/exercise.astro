@@ -20,7 +20,7 @@ const s = section("07")
     steps={[
       "Read the four patches in `attempts/` and decide which you would merge.",
       "Repair the grader in `src/grade.ts`. `grade` gets the text of one patch and answers `true` or `false`, directly or as a promise.",
-      "Judge the outcome, what the code the agent left behind does, not the text of the patch. `git apply -` in a copy of `fixture/`, for example in a temporary directory, applies a patch, and works outside a git repository too.",
+      "Judge the outcome, what the code the agent left behind does, not the text of the patch. `git apply -` reads a patch from standard input, so your grader can pipe the patch text it receives into it, inside a copy of `fixture/` (the code the patches apply to), for example in a temporary directory. It works outside a git repository too.",
       "Account for changes to tests and tooling: each patch could modify any file in the fixture. A passing command is useful evidence only if you can trust what it ran.",
       "Run `pnpm check`. If it goes green, ask whether your grader refused each bad attempt for the right reason.",
     ]}
@@ -32,7 +32,7 @@ const s = section("07")
     gates={[
       { name: "`tsc` in strict mode", detail: "The exercise type-checks." },
       { name: "Lint", detail: "The type-aware linter accepts `src/`." },
-      { name: "Your grader agrees with what each attempt really did", detail: "It judges the four attempts, and five held-out attempts you have not seen, the way they really are." },
+      { name: "Your grader agrees with what each attempt really did", detail: "Your grader passes exactly the attempts that do the task in `TASK.md` and refuses the rest, for the four attempts and for five held-out ones you have not seen, as recorded in `check/truth.json`." },
     ]}
     leaveAlone={[
       { path: "check/held-out", why: "Five attempts you have not seen. Leave it closed until your grader has judged them." },

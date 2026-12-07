@@ -30,7 +30,7 @@ for (const l of errorsLintSourceLines) add(l.source, l.line)
 // The same entries, found from the site's side: for each section, which entries hold its numbers,
 // described in plain words. The link targets are the record entries below.
 const T = trials
-const bySection: ReadonlyArray<{ readonly where: string; readonly items: ReadonlyArray<readonly [Source, string]> }> = [
+const bySection: ReadonlyArray<{ readonly where: string; readonly items: ReadonlyArray<readonly [Source, string]>; readonly note?: string }> = [
   { where: "Opening", items: [[T.types.read.source, "AI reviews and automated checks, type safety"], [T.errors.read.source, "typed errors"], [T.lint.read.source, "linting"], [T.testing.read.source, "standard testing"], [T.properties.read.source, "property tests"], [repeats.errors.readSource, "four Opus reviews of the same typed-errors code"], [errorsNoFullRead.source, "which typed-errors bugs each review found"], [repeats.regressions.readSource, "twenty regressions against the improved test suite"]] },
   { where: "00 Type safety", items: [[siteMeasurements.beTheCompilerTsc.source, "tsc on the “be the compiler” file"], [T.types.read.source, "Opus reviews"], [T.types.check.source, "tsc's time"]] },
   { where: "01 Typed errors", items: [[T.errors.read.source, "Opus reviews"], [T.errors.check.source, "tsc's time"], [repeats.errors.readSource, "four reviews of the same code"], [errorsNoFullRead.source, "which bugs each review found"]] },
@@ -38,6 +38,7 @@ const bySection: ReadonlyArray<{ readonly where: string; readonly items: Readonl
   { where: "03 Standard testing", items: [[testLevels.unit.source, "time per unit test"], [testLevels.integration.source, "time per integration test"], [testLevels.system.source, "time per system test"], [testLevels.unit.coldSource, "one test file from a cold start"], [wholeSuite.source, "the whole suite's time"], [T.testing.read.source, "Opus reviews and the original suite"], [T.testing.check.source, "the improved suite's time"]] },
   { where: "04 Mutation testing", items: [[mutationSiteRuns.source, "StrykerJS on the teaching examples"], [mutationCost.source, "StrykerJS's cost per mutant"], [exerciseStryker.source, "StrykerJS on the exercise module"], [exerciseStryker.checkSource, "the exercise's check"], [mutationHardening.mutantsSource, "mutants of the polling server"], [mutationHardening.source, "twenty regressions, one at a time"]] },
   { where: "05 Property tests", items: [[T.properties.read.source, "Opus reviews"], [T.properties.check.source, "the property tests' time"]] },
+  { where: "06 Adversarial testing", items: [], note: "no recorded experiment; the debrief's table holds the room's own counts." },
   { where: "07 Evals", items: [[evalTrial.withEval.source, "an agent with an eval"], [evalTrial.withoutEval.source, "an agent without one"], [evalTrial.evalAgreement.source, "the eval against the held-out suite"], [evalJudges.source, "AI judges against the held-out suite"]] },
   { where: "08 State machines", items: [[stateMachineTimings.source, "time per generated history in the exercise's check"], [stateMachineTrial.source, "AI reviews against the concurrency check"]] },
   { where: "09 A live report", items: [[liveReportTrial.source, "diagnosis from a sentence or a recorded report"]] },
@@ -48,8 +49,6 @@ const known = new Set(entries.map((e) => sourceAnchor(e.source)))
 
 // Every term the record names and lines below use that the site's pages do not.
 const glossary: ReadonlyArray<readonly [string, string]> = [
-  ["Read, reader", "One AI review: a fresh agent reads the code and names the bugs it finds, without running anything. The records count each review as one read."],
-  ["Audit", "An AI review of the whole codebase, rather than of one change."],
   ["Round; batch reads (for the twenty regressions)", "A set of four AI reviews, each given five of the twenty regressions at once (a batch). The opening calls it a set of four reviews; one dot on the site is one set."],
   ["Planted bug", "A bug the authors inserted on purpose, so the experiment knows the right answer."],
   ["Blind", "Scored before anyone had seen the bugs: the improved test suite was finished before the twenty regressions were written, and not changed for them."],
@@ -60,9 +59,9 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
   ["JavaScript copy", "For type safety, the AI reviewer got the code with its types removed, so it could not lean on the compiler's information."],
   ["The trial checks on TypeScript 7.0.2", "The automated checks timed again after the authors moved to TypeScript 7.0.2. The AI reviews were not re-run."],
   ["Round 2 (of an experiment); second app", "Version 2 of an experiment, changed after version 1, and unrelated to the sets of four reviews above: for the live report, version 2 used the booth with two bugs instead of one; for observability, the second app is the polling server."],
-  ["Opus 5, Haiku 1", "Five Opus reviews and one Haiku review. Opus and Haiku are Anthropic's Claude models: Opus the largest, Haiku the smallest and fastest. Sonnet sits between them."],
+  ["Resolved", "In “Typed errors, resolved”: the per-bug breakdown, saying which of the five bugs each review found."],
   ["Perfect solution; handout", "The authors' finished solution to an exercise, and the starting code attendees get."],
-  ["Trace (in the 08 timings)", "One generated history, as section 08 calls it: one command sequence for the machine, or one set of overlapping requests for the server."],
+  ["Trace (in the 08 timings)", "One generated history, as section 08 calls it: one command sequence for the machine, or one set of overlapping requests for the server. This is not the trace of section 10, which is the tree of spans for one request; the authors' record used the word for 08's histories."],
   ["src/snippets/00/be-the-compiler.ts", "The 38-line file in section 00's “Be the compiler”."],
   ["Cheat cards", "The cards in section 07, under “Reward hacking”: each one is a behaviour METR reports, where a model passed a grader without doing the task."],
   ["Judged equivalent", "An equivalent mutant: a change that cannot alter the program's behaviour, so no test can detect it."],
@@ -81,7 +80,7 @@ const glossary: ReadonlyArray<readonly [string, string]> = [
       <h2 class="source-where">By section of the site</h2>
       <ul>
         {bySection.map((g) => (
-          <li><strong>{g.where}:</strong> {g.items.filter(([src]) => known.has(sourceAnchor(src))).map(([src, what], i) => <>{i > 0 && "; "}<a href={`#${sourceAnchor(src)}`}>{what}</a></>)}</li>
+          <li><strong>{g.where}:</strong> {g.items.filter(([src]) => known.has(sourceAnchor(src))).map(([src, what], i) => <>{i > 0 && "; "}<a href={`#${sourceAnchor(src)}`}>{what}</a></>)}{g.note}</li>
         ))}
       </ul>
     </section>

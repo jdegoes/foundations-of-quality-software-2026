@@ -3,6 +3,7 @@ import SectionLayout from "../../layouts/SectionLayout.astro"
 import ExerciseScreen from "../../components/ExerciseScreen.astro"
 import { section } from "../../data/sections.ts"
 import ClosingReport from "../../components/illustrations/ClosingReport.astro"
+import CodePanel from "../../components/CodePanel.astro"
 ---
 <SectionLayout num="00" page="exercise" description="Type safety exercise: a closing report that is wrong, and no crash.">
   <ExerciseScreen
@@ -20,7 +21,7 @@ import ClosingReport from "../../components/illustrations/ClosingReport.astro"
       "Rename the files in `src/` to `.ts`, and their imports with them.",
       "Make a poll id, a presenter token id and an option id three different types to the compiler, even when all three are `1`. (A presenter token is what lets one device, such as the stage screen or a phone, run the session as the presenter; the report revokes the token of a lost phone.) A brand exists only for the compiler: the running program still sees `1`.",
       "Use `Brand` from `effect` (see \"The words you need\"). Make each id in one place, with `Brand.nominal` or a single cast there. Either works.",
-      "An option belongs to one poll. Give the poll a type parameter and use it in the brand of its options. Without `NoInfer` (see \"The words you need\"), TypeScript can infer the poll's type from the option too, widen it to both polls, and accept the mistake. With it, the option must belong to this poll.",
+      "An option belongs to one poll. Give the poll a type parameter and use it in the brand of its options. The step is about the function in `src/room.ts` that takes a poll and one of its options. With `NoInfer` on the option's type, TypeScript takes the poll's name from the poll alone, so an option from another poll is refused and the error points at that option, which is the real mistake. Without `NoInfer`, TypeScript also infers the name from the option. With Effect's `Brand` the call is still refused, but the error lands on the poll argument instead. With a hand-written string brand, TypeScript widens the name to both polls and accepts the mistake. \"A brand that names its owner\", under \"The words you need\", shows the same pattern with orders and their lines.",
       "Run `pnpm exec tsc` and fix what it names. Then run `pnpm check`.",
     ]}
     rules={[
@@ -37,7 +38,7 @@ import ClosingReport from "../../components/illustrations/ClosingReport.astro"
     ]}
     testYourself={[
       "Before you add types, ask your agent whether this code is right, without running anything. Compare what it finds, and what that costs, with what `tsc` finds.",
-      "To try the same at the size of a real server, run `pnpm trial types` from `workshop/`. It copies the full polling server (about 4,500 lines) into your system's temporary folder, with type errors inserted on purpose and the types removed, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial types --check`, which runs `tsc` on the same bugs in seconds, and compare.",
+      "To try the same at the size of a real server, run `pnpm trial types` from `workshop/`. It copies the full polling server (about 4,500 lines) into your system's temporary folder, with type errors inserted on purpose and the types removed, and prints where the copy is. Ask your agent to review that copy in a fresh session, and write down what it reports, how long it took and what it cost; a review is one long agent session. Then run `pnpm trial types --check`, which runs `tsc` on the TypeScript version of the same code, with the same bugs, in seconds, and compare.",
     ]}
   >
     <ClosingReport slot="scene" />
@@ -54,6 +55,9 @@ type OrderId = Brand.Branded<number, "OrderId">
 const OrderId = Brand.nominal<OrderId>()
 const id: OrderId = OrderId(7) // still the number 7 at run time`}</code></pre>
       <p>This example uses orders, not the exercise's ids.</p>
+      <h4 class="ex-words-sub">A brand that names its owner</h4>
+      <p>A type parameter can go inside a brand. Here each order has a name, and its line ids carry that name, so a line from the dinner order is a different type from a line of the lunch order. <code>refund</code> takes an order and one of its lines; <code>NoInfer</code> makes TypeScript take the order's name from the order alone, so the line must match it. The compiler's message is shown under the code.</p>
+      <CodePanel snippet="00/owned-brand" region="example" title="orders.ts" compilerOn marks={false} />
     </div>
   </ExerciseScreen>
 </SectionLayout>

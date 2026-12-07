@@ -43,7 +43,7 @@ const names: ReadonlyArray<[string, string, string]> = [
   ["http.route", "OpenTelemetry", "`/checkout`, the route template, never the raw path"],
   ["http.response.status_code", "OpenTelemetry", "`402`, `500`"],
   ["error.type", "OpenTelemetry", "A short class of error: `500`, `TypeError`, `card_declined`"],
-  ["service.version", "OpenTelemetry", "`2.4.1`, a resource attribute: set once for the service, not per span"],
+  ["service.version", "OpenTelemetry", "`2.4.1`, a resource attribute: your code sets it once, when the tracer starts. Backends then show it on every span, as the inspector above does"],
   ["exception.type, exception.message", "OpenTelemetry", "On the `exception` event of a span"],
   ["payment.method", "The shop's own", "`card`, `wallet`, `gift_card`"],
   ["cart.coupon", "The shop's own", "`SPRING10`, or `none`"],
@@ -75,7 +75,7 @@ const options = [
   </Beat>
 
   <Beat id="several-causes" title="One symptom, several causes" wide>
-    <p slot="lead">Today the dashboard shows fewer orders than checkouts, and fewer than usual. Here are three possible causes. Some checkouts fail on an ordinary day too, so more than one of these can be present at once. Other ordinary refusals, such as expired coupons, also happen every day; they are not among the suspects. The question is which one is <strong>new today</strong>: the one that explains why today is worse than usual.</p>
+    <p slot="lead">Today the dashboard shows fewer orders than checkouts, and fewer than usual: in this teaching example, about 34 of 250 checkouts fail on an ordinary day (declined cards, sold-out items, expired coupons), and today {sum.failed} did. Here are three possible causes. Some checkouts fail on an ordinary day too, so more than one of these can be present at once. Other ordinary refusals, such as expired coupons, also happen every day; they are not among the suspects. The question is which one is <strong>new today</strong>: the one that explains why today is worse than usual.</p>
     <OneSymptom />
     <VoteCause client:visible />
     <p class="caption">Which of the three is new today? The number alone cannot tell you, so this vote is a hunch: pick the one you would bet on, and save the room's answer. “Ask the traces”, below, settles it with the recorded checkouts.</p>
@@ -87,7 +87,7 @@ const options = [
       <p><strong>None.</strong> Without telemetry, {inc.without.right} of {inc.without.of} reviews named the actual cause. With telemetry, {inc.with.right} of {inc.with.of} did, and each took less than half as long.</p>
       <TelemetryTrial which="incidents" />
       <p class="caption">Every review without telemetry said the evidence could not decide between the causes, and guessed by which seemed most likely. The same models, given telemetry, named the actual cause in every review.</p>
-      <p class="tt-intro">A second, smaller experiment used the full polling server from the earlier sections (about 4,500 lines), with spans added to its code. A span is one timed step of a request, with facts about it attached; “What a trace is”, just below, shows some. In that app a host can remove a participant from a session. Three bugs were inserted on purpose, and each can leave a removed participant's vote in the totals; the incident triggered only one of them. Every reviewer had the code and the incident report, a written account of what people saw go wrong in the previous day's session. One group also had the spans the app recorded during that session; the other did not.</p>
+      <p class="tt-intro">A second, smaller experiment used the full polling server from the earlier sections (about 4,500 lines), with spans added to its code. A span is one timed step of a request, with facts about it attached; “What a trace is”, just below, shows some. In that app the presenter, who hosts the session, can remove a participant, a feature not used elsewhere on this site. Three bugs were inserted on purpose, and each can leave a removed participant's vote in the totals; the incident triggered only one of them. Every reviewer had the code and the incident report, a written account of what people saw go wrong in the previous day's session. One group also had the spans the app recorded during that session; the other did not.</p>
       <TelemetryTrial which="secondApp" />
     </PredictReveal>
   </Beat>
@@ -116,7 +116,7 @@ const options = [
       <CodePanel snippet="10/attributes" region="fn" title="checkout.ts" static />
       <RunPanel client:load title="checkout.ts" lines={runLines} prompt="Which spans will print, and with which attributes?" note="The same cart as the trace above: 3 items, a total of 6,564 cents, coupon SPRING10, paid by card. Output captured from Node when this site was built." />
     </div>
-    <p class="cardinality card"><strong>Ids belong on spans, not on metrics.</strong> A span is one event, so <code>user.id</code> costs one field. As a metric label, every new user makes a new time series to store.</p>
+    <p class="cardinality card"><strong>Ids belong on spans, not on metrics.</strong> A span records one step of one request, so <code>user.id</code> costs one field on it. As a metric label, every new user makes a new time series to store: a separate stored line of numbers for each value of the label.</p>
     <p class="caption">Compare the trace with and without attributes such as payment method and coupon. These fields let you distinguish requests whose timings and HTTP status look alike.</p>
   </Beat>
 
@@ -140,7 +140,7 @@ const options = [
   <Beat id="error-not-bug" title="An error is not always a bug" wide>
     <p slot="lead">Every failed checkout ended with an error on one of its spans. Most of them are the shop following its own rules.</p>
     <ErrorKinds client:visible />
-    <p class="caption">OpenTelemetry's HTTP conventions leave a server span's status unset on a 4xx for the same reason: the server did its job. Whether a failure is a bug depends on the rules, not on the status.</p>
+    <p class="caption">OpenTelemetry's HTTP conventions leave a server span's status unset on a 4xx reply (a status from 400 to 499: the client's request was refused) for the same reason: the server did its job. Whether a failure is a bug depends on the rules, not on the status.</p>
   </Beat>
 
   <Beat id="pipeline" title="Where the spans go" wide>
@@ -184,7 +184,7 @@ const options = [
   </Beat>
 
   <Beat id="your-turn" title="Your turn" kicker="Exercise">
-    <p slot="lead">Return to the polling app for the exercise. Some submitted votes are missing from the displayed totals, although no crash or error is reported. Compare the uninstrumented app with a version containing recorded traces, then diagnose and repair the failure.</p>
+    <p slot="lead">The exercise uses a small version of the polling app, written for this exercise; it is not the full server the experiments above use. Some submitted votes are missing from the displayed totals, although no crash or error is reported. Compare the uninstrumented app with a version containing recorded traces, then diagnose and repair the failure.</p>
     <p><a class="btn btn-primary btn-lg" href={sectionHref(s, "exercise")}>Open the exercise</a></p>
   </Beat>
 </SectionLayout>

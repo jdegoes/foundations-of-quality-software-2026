@@ -104,7 +104,7 @@ export default function Cadence({ items, sources }: CadenceProps) {
           </div>
           <p class="cad-read">
             <strong>{perEdit.toFixed(perEdit < 10 ? 1 : 0)} s</strong> of checks in a loop of <strong>{loop.toFixed(0)} s</strong>:{" "}
-            <strong class={over ? "cad-bad" : ""}>{Math.round(share * 100)}%</strong> of every edit.
+            <strong class={over ? "cad-bad" : ""}>{Math.round(share * 100)}%</strong> of the time between two edits.
             {over && " The checks now slow the agent down."}
           </p>
         </div>

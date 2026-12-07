@@ -18,7 +18,7 @@ const r = repeats.errors
     <ChartFrame
       kind="measured"
       title={`Bugs found in each of ${r.reads.length} Opus reviews of the same code, out of ${r.planted}`}
-      sources={[{ label: "the AI-review experiment, repeated typed-errors reviews", href: sourceHref(r.readSource) }, { label: "the AI-review experiment, typed-errors row", href: sourceHref(r.checkSource) }]}
+      sources={[{ label: "the AI-review experiment, the four reviews of these bugs", href: sourceHref(r.readSource) }, { label: "the AI-review experiment, the typed-errors row of the opening page's scoreboard", href: sourceHref(r.checkSource) }]}
     >
       <DotPlot
         label={`Bugs found per review, out of ${r.planted}`}

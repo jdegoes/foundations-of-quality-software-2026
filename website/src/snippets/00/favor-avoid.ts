@@ -104,6 +104,7 @@ function isEmail(input: string): boolean {
 // #region parse-after
 type Email = string & { readonly [brand]: "Email" }
 function parseEmail(input: string): Email | undefined {
+  // the one trusted cast, after the check
   return input.includes("@") ? (input as Email) : undefined
 }
 // #endregion

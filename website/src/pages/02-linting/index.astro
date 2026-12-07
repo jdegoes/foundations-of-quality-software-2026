@@ -98,7 +98,7 @@ const options = [
         <div><dt>Oxlint</dt><dd>The linter. It runs the rules and prints the messages.</dd></div>
         <div><dt><code>tsrs</code></dt><dd>A port of TypeScript 7.1 to Rust. Oxlint asks it for the types its type-aware rules need.</dd></div>
         <div><dt>Effect Language Service</dt><dd>Effect's own rules, named <code>effecttsgo/…</code>. They run in your editor, and inside Oxlint.</dd></div>
-        <div><dt><code>@effect/tsgo</code></dt><dd>The npm package that ships the Effect Language Service. Its command <code>effect-tsgo oxlint</code> runs Oxlint with Effect's rules added, which is what <code>pnpm lint</code> does.</dd></div>
+        <div><dt><code>@effect/tsgo</code></dt><dd>The npm package that ships the Effect Language Service. Its command <code>effect-tsgo oxlint</code> runs Oxlint with Effect's rules added, which is what <code>pnpm lint</code> does in this section's exercise.</dd></div>
       </dl>
     </div>
   </Beat>
@@ -122,7 +122,7 @@ const options = [
   </Beat>
 
   <Beat id="concept-question" title="Bug or style?" kicker="Vote" wide>
-    <p slot="lead">Four lines, each flagged by the linter. The messages are its own.</p>
+    <p slot="lead">Four lines, each flagged by a rule from the linter's TypeScript rule set. Two of these rules are not in the table above: <code>array-type</code>, a style rule that the workshop's shared configuration turns on, and <code>require-array-sort-compare</code>, a bug rule that the exercises do not run. They are here to show a bug rule and a style rule side by side. The messages are the linter's own.</p>
     <ol class="cq-lines">
       {lines.map((l) => (
         <li>

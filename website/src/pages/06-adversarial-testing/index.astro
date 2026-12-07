@@ -125,7 +125,7 @@ const options = [
       <p>An agent at Anthropic wrote and ran property tests on over {agenticPbt.packages} Python packages and wrote {agenticPbt.reports} bug reports, each after a test of its own failed. Of {agenticPbt.reviewed} checked by hand, {agenticPbt.validPct}% were real bugs, and {agenticPbt.reportablePct}% were worth sending to maintainers.</p>
       <p class="tb-src">Source: <a href={agenticPbt.source.url}>{agenticPbt.source.title}</a>, {agenticPbt.source.date}; <a href={agenticPbt.paper.url}>the paper</a>.</p>
     </div>
-    <p class="caption">Move the sliders to your team's numbers. The right-hand total assumes every claim arrives as a test, and still counts the minutes to read each one, because a failing test can be wrong, as the note shows.</p>
+    <p class="caption">Move the sliders to your team's numbers. The total "Running and reading every claim as a failing test" assumes every claim arrives as a test, and still counts the minutes to read each one, because a failing test can be wrong, as the note shows.</p>
   </Beat>
 
   <Beat id="anatomy" title="An attack is a test that fails" wide>

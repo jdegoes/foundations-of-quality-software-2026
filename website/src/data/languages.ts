@@ -105,7 +105,7 @@ export const errorModels: ReadonlyArray<ErrorModel> = [
     docs: [{ label: "TSConfig reference: useUnknownInCatchVariables", href: "https://www.typescriptlang.org/tsconfig/#useUnknownInCatchVariables" }],
   },
   {
-    id: "effect", language: "Effect (TypeScript)", expected: "the `E` in `Effect<A, E>`", defects: "defects: `Effect.die`, or a throw inside `Effect.sync`", forced: "yes",
+    id: "effect", language: "TypeScript with Effect (a library)", expected: "the `E` in `Effect<A, E>`", defects: "defects: `Effect.die`, or a throw inside `Effect.sync`", forced: "yes",
     forcedText: "Wherever a type states the `E` it allows, an error left unhandled is a type error.",
     docs: [{ label: "Effect documentation: Two Types of Errors", href: "https://effect.website/docs/error-management/two-error-types/" }],
   },

@@ -80,15 +80,15 @@ const s = section("05")
         <RunPanel client:visible title="chunk.test.ts" lines={exampleLines} label="Run the examples" note="Output captured from Node when the site was built." />
       </div>
       <div>
+        <p class="caption">"Ask for every list instead" opens a second panel: a property that checks <code>chunk</code> on every list the generator produces.</p>
         <PredictReveal client:visible prompt="The three examples pass. Is chunk right for every list? If it is not, which list would a fourth example need, to make it fail?" label="Ask for every list instead">
           <CodePanel snippet="05/chunk" region="property" title="chunk.property.ts" static />
           <RunPanel client:visible title="chunk.property.ts" lines={propertyLines} label="Run the property" note="Effect's property checker, run with Node when the site was built." />
-          <p class="caption">A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires every input element to appear in the output.</p>
+          <p class="caption">A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires the groups, joined back together, to be the input itself: every element, in the same order. Its helper <code>same(a, b)</code> compares two values by their JSON.</p>
           <p class="caption">How to read the output: a <strong>run</strong> is one generated input checked against the property, so the eighth input failed. <strong>Shrinking</strong> is the checker's search for a smaller input that still fails; here the first failing input, <code>[0]</code>, was already as small as it could be, so it took 0 shrinks and the shrunk input is that same <code>[0]</code>. The <strong>Replay</strong> line is a token that reruns exactly this case. Both come back, with more detail, in "Shrink and reproduce a failing input" below.</p>
         </PredictReveal>
       </div>
     </div>
-    <p class="caption">Guess before you press "Ask for every list instead", which opens a second panel with a property that checks every generated list: would a fourth example of your own have found anything?</p>
   </Beat>
 
   <Beat id="examples-to-laws" title="From examples to a law" wide>
@@ -115,7 +115,7 @@ const s = section("05")
         </li>
       ))}
     </ul>
-    <p class="caption">The laws you tested above fit these: sorting twice is idempotence, decode after encode is there and back again.</p>
+    <p class="caption">The laws you tested above fit these cards: sorting twice is the same as sorting once, which is card 4 (mathematicians call it idempotence); decode after encode is card 2, there and back again.</p>
   </Beat>
 
   <Beat id="generate-a-record" title="A generator explores corners" kicker="Try it" wide>
@@ -126,7 +126,7 @@ const s = section("05")
   </Beat>
 
   <Beat id="generators" title="Generators are built from smaller ones" wide>
-    <p slot="lead">A generator produces test inputs. A size parameter can limit their complexity, and combinators build generators for larger structures from generators for individual values. The code below calls each generator a <strong>machine</strong>: <code>sku</code> and <code>quantity</code> are small generators made from schemas, and the combinators build a line and lists of lines from them.</p>
+    <p slot="lead">A generator produces test inputs. A size parameter can limit their complexity, and combinators build generators for larger structures from generators for individual values. In the code below, <code>sku</code> and <code>quantity</code> are small generators made from schemas, and the combinators build a line and lists of lines from them.</p>
     <div class="p4-machines" aria-label="Small generators feed combinators, which build bigger generators">
       <div class="p4-col">
         <p class="p4-col-head">Value generators</p>
@@ -152,7 +152,7 @@ const s = section("05")
     <div class="p4-pair">
       <CodePanel snippet="05/machines" region="combine" title="machines.ts" static />
       <div>
-        <CodePanel snippet="05/machines" region="small" title="the small generators (machines)" static />
+        <CodePanel snippet="05/machines" region="small" title="the small generators" static />
         <p class="caption"><code>Schema.String</code> says only "a string": it puts no limit on which characters, or how many.</p>
         <PredictReveal client:visible prompt="The script prints three values from each combined generator, with seed 4 and size 6. Will the skus look like real product codes?" label="Show the output">
           <RunPanel client:visible title="machines.ts" lines={machineLines} note="Output captured from Node when the site was built. Press Run to play it." />
@@ -160,7 +160,7 @@ const s = section("05")
         </PredictReveal>
       </div>
     </div>
-    <p class="caption"><code>Arbitrary.schema</code> does this for you from a schema. The combinators are there for what a schema cannot say. <code>Arbitrary</code> is marked unstable in Effect 4.2, so pin the version.</p>
+    <p class="caption"><code>Arbitrary.schema</code> builds this whole combination for you from a schema: <code>all</code> for a struct, <code>array</code> for an array, and so on. Write the combinators yourself only for what a schema cannot say, such as a length that depends on another value. <code>Arbitrary</code> is marked unstable in Effect 4.2, so pin the version.</p>
   </Beat>
 
   <Beat id="shrinking" title="Shrink and reproduce a failing input" kicker="Try it" wide>
@@ -202,11 +202,11 @@ const s = section("05")
   <Beat id="scoreboard" title="Properties compared with Opus review" kicker="Measured" wide>
     <p slot="lead">The page now leaves the teaching examples for a measured experiment on the full polling server, the workshop's application. We inserted {word[t.planted]} bugs on purpose into its code; every one still passes the compiler and the linter. Then three separate Opus sessions (Opus is Anthropic's Claude Opus model) were each asked to review the code and name its bugs, without running anything, and without being told how many bugs there were or what kind. Separately, two property tests ran on the same code. This expands the property-tests row from the opening page's table.</p>
     <Scoreboard trial="properties" />
-    <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three reviews missed the same two bugs. The two property tests found all {word[t.planted]} on every run. A reviewer checks the cases it thinks to check; a property is checked on every input its generator produces, including inputs nobody thought of. We do not describe the bugs here, because the exercise page shows how to rerun this experiment yourself on the same code. The command named in the scoreboard, <code>pnpm trial properties --check</code>, is that script: it lives in the workshop folder and rebuilds this experiment on your machine.</p>
+    <p class="caption">Each Opus review found 2 of the {word[t.planted]}, and all three reviews missed the same two bugs. The two property tests found all {word[t.planted]} on every run. A reviewer checks the cases it thinks to check; a property is checked on every input its generator produces, including inputs nobody thought of. We do not describe the bugs here, because the exercise page shows how to rerun this experiment yourself on the same code. The command named in the card above, under its timing, <code>pnpm trial properties --check</code>, is that script: it lives in the workshop folder and rebuilds this experiment on your machine.</p>
   </Beat>
 
   <Beat id="steps" title="Steps as data" kicker="Comes back in 08" wide>
-    <p slot="lead">For code with state, represent operations as data and generate sequences of them. This example tests a list of recently viewed items: it keeps at most three items, newest first, and viewing an item again should move it to the front. There are two steps: <code>View(item)</code> views an item, and <code>Clear</code> empties the list. The harness applies each generated sequence to the real code and to a <strong>model</strong>, a slow but obviously correct version, and compares the two lists after every step.</p>
+    <p slot="lead">For code with state, represent operations as data and generate sequences of them. This example tests a list of recently viewed items: it keeps at most three items, newest first, and viewing an item again should move it to the front. There are two steps: <code>View(item)</code> views an item, and <code>Clear</code> empties the list. The harness applies each generated sequence to the real code and to a <strong>model</strong>, a slow but obviously correct version, and compares the two lists after every step: it runs <code>play(steps, recent(realApply), recent(modelApply))</code>, where <code>recent</code> wraps a list and one of the two functions.</p>
     <Steps client:visible typeHtml={stepsHtml} realHtml={realStepHtml} modelHtml={modelStepHtml} />
     <p class="caption">Compare the implementation and model after each operation, then shrink a sequence where they disagree. Section 08 applies this technique to state machines.</p>
   </Beat>

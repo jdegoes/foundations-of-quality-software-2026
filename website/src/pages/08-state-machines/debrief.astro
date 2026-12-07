@@ -11,6 +11,6 @@ import "../../styles/sections/08.css"
     <p class="caption">Opus and Sonnet found all three races; each of the three Haiku reviews found two. All three Haiku reviews noticed the third race and dismissed it as not a bug, because none of the written rules says that behaviour is wrong. Your machine has to decide that case explicitly, which is why the check catches it. If your agent missed a race the checker found, this may be the one.</p>
     <p class="rr-intro">A second group, one Opus review and one Haiku review, got the same server and rules plus one more fact: that requests can overlap. Both found all three:</p>
     <RaceReads group="toldOverlap" />
-    <p class="caption">Compare how much the result depended on what the reviewers were told with the check, whose rules are code, so its verdict does not depend on what it is told.</p>
+    <p class="caption">The AI reviews changed with what they were told: Haiku found 2 of 3 from the rules alone, and 3 of 3 once told that requests can overlap. The check found 3 of 3, because its rules are code and it is not told anything. Compare that with what your own agent found.</p>
   </Debrief>
 </SectionLayout>

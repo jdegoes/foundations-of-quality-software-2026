@@ -35,7 +35,7 @@ export default function Mutation({ originalHtml, mutantHtml, labels }: MutationP
         <div class="mut-left">
           <div class="code">
             <div class="code-head">
-              <span class="code-file">{showing ? `Mutant: ${showing.id}` : "late-fee.ts, the original"}</span>
+              <span class="code-file">{showing ? `Mutant: ${showing.id}` : "late-fee.ts, the original: the corrected version, with the cap, before any mutation"}</span>
               {showing && (
                 <button type="button" class="btn btn-quiet mut-back" onClick={() => setSelected(null)}>
                   Show the original

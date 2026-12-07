@@ -86,7 +86,7 @@ export default function ErrorModels({ rows, sourcesHref }: { rows: ReadonlyArray
         </p>
       )}
       <p class="models-note">
-        Each cell was checked against the language's own documentation. The links are on <a href={sourcesHref}>the sources page</a>.
+        Each row links to the documentation it was checked against; <a href={sourcesHref}>the sources page</a> lists them all.
       </p>
     </div>
   )

@@ -5,10 +5,10 @@ import TelemetryTrial from "../../sections/10/TelemetryTrial.astro"
 import "../../styles/sections/10.css"
 ---
 <SectionLayout num="10" page="debrief" description="Observability debrief.">
-  <Debrief question="How many deploys would `dark/` have needed to write down the same three things?">
+  <Debrief question="How many deploys would `dark/` have needed to write down the same three things: which polls lose votes, which step loses them, and which attribute value is wrong?">
     <p class="debrief-lead">The diagnosis experiments from the teaching page used two applications other than this exercise's small app. In the first, an app had three incidents with different causes that all ended in the same crash. Every AI reviewer got the source and the crash log; one group also got the telemetry recorded during the incident:</p>
     <TelemetryTrial which="incidents" />
-    <p class="tt-intro">In the second, the full polling server from the earlier sections (about 4,500 lines), with spans in its code; it is a different program from this exercise's app. A host can remove a participant from a session, and three bugs inserted on purpose could each leave that person's vote in the totals; the incident triggered one. Every reviewer had the code and the incident report; one group also had the app's spans:</p>
+    <p class="tt-intro">In the second, the full polling server from the earlier sections (about 4,500 lines), with spans in its code; it is a different program from this exercise's small app. In it the presenter, who hosts the session, can remove a participant, and three bugs inserted on purpose could each leave that person's vote in the totals; the incident triggered one. Every reviewer had the code and the incident report; one group also had the app's spans:</p>
     <TelemetryTrial which="secondApp" />
   </Debrief>
 </SectionLayout>

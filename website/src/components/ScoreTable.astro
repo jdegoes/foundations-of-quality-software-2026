@@ -33,7 +33,7 @@ const rows: ReadonlyArray<Trial> = [trials.types, trials.errors, trials.lint, tr
             <td data-label="Opus found"><a href={sourceHref(t.read.source)}>{t.read.found.join(", ")}</a> <span class="st-of">of {t.planted}</span></td>
             <td data-label="Time per AI review">{range(t.read.seconds, "s")}</td>
             <td data-label="Tokens">{thousands(t.read.tokens)}</td>
-            <td data-label="Automated check found"><a href={sourceHref(t.check.source)}>{t.check.found}</a> <span class="st-of">of {t.planted}</span></td>
+            <td data-label="Automated check found"><a href={sourceHref(t.check.source)}>{t.check.found}</a> <span class="st-of">of {t.planted}</span>{t.baseline && <span class="st-bugs">{t.check.name} (after mutation testing)</span>}</td>
             <td data-label="Check time">{range(t.check.seconds, "s", 1)}</td>
             <td data-label="AI review takes" class="st-ratio">{Math.round(t.read.seconds[0] / t.check.seconds[1])}–{Math.round(t.read.seconds[1] / t.check.seconds[0])}× longer</td>
           </tr>

@@ -2,6 +2,7 @@
 import assert from "node:assert/strict"
 import { DatabaseSync } from "node:sqlite"
 
+// #region interfaces
 interface Loan {
   readonly title: string
   readonly member: string
@@ -13,6 +14,7 @@ interface Loans {
 interface Mailer {
   send(to: string, text: string): void
 }
+// #endregion
 
 {
 // #region dummy

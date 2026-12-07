@@ -11,8 +11,8 @@ const about = (r: readonly [number, number]) => `about ${Math.round(r[1])}\u00a0
   <ExerciseScreen
     folder="04-mutation-testing"
     minutes={section("04").minutes}
-    question="The existing tests execute every line of this module. Do they detect incorrect behaviour? Use mutation testing to find weaknesses, then check whether a higher score also means better tests on independent faulty implementations."
-    situation="After a talk, the last slide asks how likely you are to recommend it, from 0 to 10. `src/feedback.ts` turns the answers into the card the speaker sees: the net promoter score (NPS: the percentage of promoters, who answer 9 or 10, minus the percentage of detractors, who answer 0 to 6, so it runs from −100 to +100; the exact rules, including rounding, are in the comment at the top of `src/feedback.ts`) and the average, and, until five attendees are counted, only how many more answers it needs. Its tests are green, and they run every line and every branch. `pnpm start` runs the tests, measures coverage, and runs StrykerJS. The exercise evaluates both your mutation score and whether your tests distinguish additional faulty implementations from another correct implementation."
+    question="The existing tests execute every line of this module. Do they detect incorrect behaviour? Use mutation testing to find weaknesses, then check whether a higher score also means better tests on buggy versions of the module that StrykerJS did not make and that the check keeps hidden from you."
+    situation="After a talk, the last slide asks how likely you are to recommend it, from 0 to 10. `src/feedback.ts` turns the answers into the card the speaker sees: the net promoter score (NPS: the percentage of promoters, who answer 9 or 10, minus the percentage of detractors, who answer 0 to 6, so it runs from −100 to +100; the exact rules, including rounding, are in the comment at the top of `src/feedback.ts`) and the average, and, until five attendees are counted, the score is hidden and the card shows only how many more answers it needs. Its tests are green, and they run every line and every branch. `pnpm start` runs the tests, measures coverage, and runs StrykerJS. The exercise evaluates both your mutation score and whether your tests distinguish additional faulty implementations from another correct implementation."
     commands={[
       { cmd: "pnpm start", does: `The tests, their coverage, and StrykerJS. Prints the score and three changes no test noticed, in ${about(x.startSeconds)}.` },
       { cmd: "pnpm test", does: "The tests you were given. Green." },
@@ -27,7 +27,7 @@ const about = (r: readonly [number, number]) => `about ${Math.round(r[1])}\u00a0
     rules={[
       "Change only the tests. `src/` must stay as you were given it. Every `test/*.test.ts` file counts; keeping your tests in `test/feedback.test.ts` is simplest, and that file must exist.",
       "The `// Stryker disable` comment in `src/` marks a mutant the author judged equivalent, with the reason. It does not count toward the score. Do not add any.",
-      "A `stryker.config.*` of yours is not read. The check uses its own settings and runs each mutant as an ordinary source file, without StrykerJS runtime instrumentation.",
+      "A `stryker.config.*` of yours is not read. The check uses its own settings and runs each mutant as an ordinary source file, not StrykerJS's single copy with every mutant built in (see \"When the score is the target\" on the teaching page), so tests that read `__STRYKER_ACTIVE_MUTANT__` gain nothing.",
     ]}
     gates={[
       { name: "`tsc` (strict)", detail: "The types check, in `src/` and `test/`." },

@@ -19,7 +19,7 @@ export const rungs: ReadonlyArray<Rung> = [
   { label: "Properties", catches: "Violations of a stated property among generated inputs.", section: "05" },
   { label: "Attacks", catches: "Deliberately chosen inputs that expose violations of the documented rules.", section: "06" },
   { label: "Evals", catches: "Agent attempts that fail the task requirements despite appearing complete.", section: "07" },
-  { label: "State machines", catches: "State transitions and operation histories that violate the model.", section: "08" },
+  { label: "State machines", catches: "State transitions and operation histories that violate a model of the allowed states, written as code.", section: "08" },
   { label: "Replay", catches: "Recorded inputs that reproduce a reported failure.", section: "09" },
   { label: "Telemetry", catches: "Recorded evidence for investigating failures in a running system.", section: "10" },
 ]

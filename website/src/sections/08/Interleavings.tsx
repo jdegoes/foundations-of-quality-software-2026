@@ -57,7 +57,7 @@ export default function Interleavings() {
         <PredictButton prompt="Two requests of three steps can interleave in 20 orders. How many for four requests of five steps?" label="Show the counts" onReveal={() => setShown(true)} />
       ) : (
         <>
-          <p class="il-answer"><strong>Four requests of five steps can interleave in {interleavings(4, 5).toLocaleString("en-US")} orders:</strong> reading them all takes {duration(interleavings(4, 5))} at one order a millisecond.</p>
+          <p class="il-answer"><strong>Four requests of five steps can interleave in {interleavings(4, 5).toLocaleString("en-US")} orders:</strong> running each order once, at one order a millisecond, would take {duration(interleavings(4, 5))}.</p>
           <ChartFrame kind="computed" title="Orders in which the steps can interleave" formula="(n·k)! / (k!)^n, for n requests of k steps each">
             <BarChart
               label="Number of interleavings"
@@ -89,7 +89,7 @@ export default function Interleavings() {
             <p class="il-big" aria-live="polite">{count >= 10n ** 21n ? `about ${power(count)}` : count.toLocaleString("en-US")}</p>
             <p class="il-sub">
               {count >= 10n ** 6n ? `${words(count)} orders. ` : "orders. "}
-              At one order a millisecond, reading them all takes {duration(count)}.
+              Running each order once, at one order a millisecond, would take {duration(count)}.
             </p>
           </div>
         </>

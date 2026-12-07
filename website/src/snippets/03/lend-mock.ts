@@ -2,16 +2,17 @@
 // @expect default 0
 import assert from "node:assert/strict"
 
+// #region lend
 interface Loan {
   readonly title: string
   readonly member: string
 }
+/** In this example the store needs only save. */
 interface Loans {
   /** The real store refuses a loan for a book that is already out. */
   save(loan: Loan): void
 }
 
-// #region lend
 /** Lend a book. If someone already has it, say so instead. */
 function lend(loans: Loans, title: string, member: string): string {
   loans.save({ title, member })
