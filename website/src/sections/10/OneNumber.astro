@@ -1,5 +1,5 @@
 ---
-// A dashboard that shows one number, and the questions it cannot answer.
+// A dashboard that shows one number, and a "Talk about it" prompt on the questions it cannot answer.
 import PredictReveal from "../../components/PredictReveal.tsx"
 import { summary } from "./traces.ts"
 
@@ -11,7 +11,8 @@ const questions = ["Which customers?", "Which step?", "Since when?"]
     <p class="one-dash-title">shop · today</p>
     <p class="one-dash-line"><span>checkouts</span> <strong>{s.total}</strong> <span class="one-dot" aria-hidden="true">·</span> <span>orders</span> <strong>{s.orders}</strong></p>
   </div>
-  <PredictReveal client:visible prompt="Before you open any code: what would you ask this number?" label="Show three questions">
+  <PredictReveal client:visible mode="discuss" prompt="Before you open any code, talk it over with your neighbour: what would you want to ask this number, and can the dashboard answer any of it?">
+    <p>Three questions we would ask first, each of which the rest of this section answers from recorded checkouts:</p>
     <ul class="one-qs">
       {questions.map((q) => <li class="card">{q}</li>)}
     </ul>

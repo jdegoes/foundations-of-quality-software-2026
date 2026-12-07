@@ -53,7 +53,7 @@ const conceptOptions = [
 <SectionLayout num="08" page="teach" description="State machines: a race is an interleaving, the rules as pure decide and evolve functions, property tests over whole histories, and linearizability.">
   <Beat id="recall" title="Steps as data" kicker="From last time">
     <p slot="lead">Thirty seconds, from memory. In section 05 you tested a list of recently viewed items by turning each call into a value. What did that let the test do?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour first." label="Show an answer">
+    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: once each call to the list was a value, what could the test do with those values that it could not do with plain calls?">
       <div class="sm-recall card">
         <p><code>View(item)</code> and <code>Clear</code> became a list of steps. The test generated lists, played each one into the real list and into a simple model, and shrank any list where the two disagreed.</p>
         <p>Now use pure functions to define the allowed state transitions. The tests can check both these rules and whether the server's overlapping requests obey them.</p>

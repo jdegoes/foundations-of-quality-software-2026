@@ -832,3 +832,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.pk-answer {
+  margin-bottom: var(--space-4);
+}

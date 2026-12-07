@@ -37,7 +37,7 @@ const conceptOptions = [
 <SectionLayout num="09" page="teach" description="Reproduce a reported failure by recording requests and external inputs, then replaying the program.">
   <Beat id="recall" title="What makes a run reproducible?" kicker="From last time">
     <p slot="lead">Thirty seconds. In section 08, a failing history came back exactly from its seed. What made that possible?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour first." label="Show an answer">
+    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: why did the same seed bring back the same failing history, and what would a server need for the same to hold?">
       <div class="lr-recall card">
         <p>The state machine was pure: the same commands and initial state produced the same results. The test seed reproduced the generated command sequence.</p>
         <p>A server also reads clocks, random values, and network responses. Reproducing its behaviour requires controlling or recording those inputs as well as the user's requests.</p>

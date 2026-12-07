@@ -83,7 +83,7 @@ const options = [
 <SectionLayout num="01" page="teach" description="Typed errors: expected failures in the type, defects at the edge, and the compiler checking the difference.">
   <Beat id="recall" title="What did the compiler prove?" kicker="From last time">
     <p slot="lead">Thirty seconds. Section 00's check was the type checker. What does it catch, and what does it leave open?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour, then check." label="Show">
+    <PredictReveal client:visible mode="discuss" prompt="Tell your neighbour what the type checker caught in section 00, and one mistake it let through. Then compare with our notes.">
       <div class="recall card">
         <p class="eyebrow">Section 00, {previous.label.toLowerCase()}, catches</p>
         <p class="recall-claim">{previous.catches}</p>

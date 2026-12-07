@@ -781,3 +781,7 @@
   margin-top: var(--space-3);
   font-weight: 600;
 }
+
+.tri-answer {
+  margin-top: var(--space-4);
+}

@@ -56,7 +56,7 @@ const options = [
 <SectionLayout num="02" page="teach" description="Linting: mistakes the compiler accepts, the rules that catch them, and lint inside the agent's loop.">
   <Beat id="recall" title="Does it compile, or is it right?" kicker="From last time">
     <p slot="lead">Thirty seconds. The last two sections ended with the compiler checking your code. If <code>tsc</code> passes in strict mode, what do you know, and what don't you?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour, then check." label="Show">
+    <PredictReveal client:visible mode="discuss" prompt="Tell your neighbour what a clean strict tsc run proves about your code, and one kind of mistake it does not rule out. Then compare with our notes.">
       <div class="recall card">
         <p class="recall-claim">The compiler proves the types fit. It does not check that you used the language and the library the way they are meant to be used.</p>
         <p class="recall-next">Last section, typed errors, added one more thing it proves: {previous.catches.charAt(0).toLowerCase() + previous.catches.slice(1)}</p>

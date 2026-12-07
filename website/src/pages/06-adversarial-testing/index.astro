@@ -91,9 +91,9 @@ const options = [
 ---
 <SectionLayout num="06" page="teach" description="Adversarial testing: accept a bug claim only as a test that fails, aim attacks where bugs live, and judge a repair with attacks it has not seen.">
   <Beat id="recall" title="What did properties catch?" kicker="From last time">
-    <p slot="lead">Thirty seconds, from memory. What did the last check catch, and how did it choose its inputs?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour first." label="Show what the last technique caught">
-      <div class="recall card">
+    <p slot="lead">Thirty seconds, from memory, before the new technique. Section 05 checked rules on generated inputs; this section chooses its inputs on purpose, so recall how the last one chose them.</p>
+    <PredictReveal client:visible mode="discuss" prompt="From memory, with your neighbour: what kind of bug did property-based tests catch in section 05, and where did their inputs come from? Then open our notes and compare.">
+      <div class="recall">
         <p class="recall-next">The opening page's "What catches what" ladder lists one technique per rung, and the strip at the top of this page repeats it. Here is the rung for the last section:</p>
         <p class="eyebrow">{previous?.label}</p>
         <p class="recall-claim">{previous?.catches}</p>

@@ -159,9 +159,9 @@ const options = [
 ---
 <SectionLayout num="07" page="teach" description="Evals: grade the outcome, not the text; expect reward hacking; use a visible grader to help and a held-out one to measure.">
   <Beat id="recall" title="What did attacks catch?" kicker="From last time">
-    <p slot="lead">Thirty seconds, from memory. In the last section, what decided whether a repair was real?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour first." label="Show what the last technique caught">
-      <div class="recall card">
+    <p slot="lead">Thirty seconds, from memory, before the new technique. In the last section, two repairs both passed the known attacks, and only one of them was real.</p>
+    <PredictReveal client:visible mode="discuss" prompt="From memory, with your neighbour: in section 06, what showed that one of the two green repairs was not real? Then open our notes and compare.">
+      <div class="recall">
         <p class="recall-claim">Attacks the repairer never saw. In "Two repairs, both green", both repairs passed the three known attacks; only the seven held-out attacks, run after the repair, showed that one repair had patched the known inputs and the other had implemented the rule.</p>
         <p class="recall-next">The opening page's "What catches what" ladder lists one technique per rung, and the strip at the top of this page repeats it. That section's rung: <strong>{previous?.label}</strong>, {previous?.catches.charAt(0).toLowerCase()}{previous?.catches.slice(1)} An eval applies the same idea to an agent's complete attempt at a task: judge it with checks it could not see or change.</p>
       </div>
@@ -193,7 +193,7 @@ const options = [
   <Beat id="cheat-gallery" title="What models did to pass" wide>
     <p slot="lead"><strong>Reward hacking</strong> is passing a grader without doing the task the grader was meant to measure, as attempts D, E and F did above. METR, an independent organisation that evaluates AI models, found it in {metrRewardHacking.reBench.hacked} of {metrRewardHacking.reBench.runs} runs of OpenAI's {metrRewardHacking.reBench.model} model on RE-Bench, METR's suite of AI-research programming tasks. Each card is a behaviour METR reports, from o3 or from OpenAI's earlier o1 model. Some tasks asked the model to build a <strong>scaffold</strong>: a program that drives another model through a task, such as a coding contest.</p>
     <CheatGallery client:visible cheats={cheats} />
-    <p class="caption">Say what would catch each one before you turn it over. If an agent can modify a check or its runtime, it may make that check report success without completing the task. Source: <a href={metrRewardHacking.source.url}>METR, "{metrRewardHacking.source.title}"</a>, {metrRewardHacking.source.date}.</p>
+    <p class="caption">For each card, talk about what a grader would have to check to refuse the move before you open our notes; there is more than one good answer. If an agent can modify a check or its runtime, it may make that check report success without completing the task. Source: <a href={metrRewardHacking.source.url}>METR, "{metrRewardHacking.source.title}"</a>, {metrRewardHacking.source.date}.</p>
   </Beat>
 
   <Beat id="who-sees" title="Who sees the grader" wide>

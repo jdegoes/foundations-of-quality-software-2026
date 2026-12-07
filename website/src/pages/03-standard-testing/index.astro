@@ -156,11 +156,11 @@ const s = section("03")
       <div>
         <CodePanel snippet="03/lend-fake" region="test" title="With a fake" static />
         <CodePanel snippet="03/lend-fake" region="fake" title="The fake: FakeLoans" static />
-        <RunPanel client:visible title="lend-fake.test.ts" lines={fakeLines} prompt="Does the test pass on the fake?" note="Output captured from Node when the site was built." />
+        <RunPanel client:visible title="lend-fake.test.ts" lines={fakeLines} prompt="Does the test pass on the fake?" answer="No, it fails. lend saves a loan for Dune without checking whether the book is out, and FakeLoans throws “Dune is already on loan to Ada”, as the real store would. The member is never told the book is out." note="Output captured from Node when the site was built." />
       </div>
     </div>
-    <PredictReveal client:visible prompt="Run both first. Why does one test pass and the other fail?" label="Show why">
-      <p class="reveal-answer">The mock test passes because the mock accepts exactly the call it was told to expect, so it agrees with whatever <code>lend</code> does. The fake test fails because <code>FakeLoans</code> applies the store's rule: <code>lend</code> saves a loan for Dune without checking, the fake throws because Ada already has Dune, and the member is never told the book is out.</p>
+    <PredictReveal client:visible mode="discuss" prompt="Run both first. The two tests check the same case, yet one passes and the other fails. Talk with your neighbour about why, and about which of the two results you would trust.">
+      <p>The mock test passes because the mock accepts exactly the call it was told to expect, so it agrees with whatever <code>lend</code> does. The fake test fails because <code>FakeLoans</code> applies the store's rule: <code>lend</code> saves a loan for Dune without checking, the fake throws because Ada already has Dune, and the member is never told the book is out.</p>
       <p class="caption">Only the fake's test shows that <code>lend</code> breaks the rule. The mock's green result came from the belief written into the mock, not from the rule.</p>
     </PredictReveal>
   </Beat>

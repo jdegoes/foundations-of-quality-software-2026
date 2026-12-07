@@ -1,5 +1,6 @@
 // "Something went wrong." A phone sends one sentence to the agent's inbox. The second path, a
-// report bundle, stays greyed out until the room has said what an agent can do with the sentence.
+// report bundle, stays greyed out while the room talks about what an agent can do with the sentence.
+// There is no measured result here, so the prompt is "Talk about it", not a guess.
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
@@ -37,7 +38,7 @@ export default function SentenceInbox({ sentence }: { sentence: string }) {
               </ul>
                 </>
               ) : (
-                <p class="si-hidden">Hidden until you guess.</p>
+                <p class="si-hidden">Hidden for now. Talk about the sentence first.</p>
               )}
             </div>
           </div>
@@ -45,9 +46,9 @@ export default function SentenceInbox({ sentence }: { sentence: string }) {
       </div>
       <div class="code-controls">
         {!shown ? (
-          <PredictButton prompt="What can an agent do with that one sentence? Can it reproduce the problem?" label="Show the other inbox" onReveal={() => setShown(true)} />
+          <PredictButton mode="discuss" prompt="Talk it over with your neighbour: what could an agent do with that one sentence, and what would it need to know before it could reproduce the problem?" label="Show the other inbox and our notes" onReveal={() => setShown(true)} />
         ) : (
-          <p class="si-note"><Icon name="check" /> <span><strong>With the sentence alone, an agent can only guess, and it cannot reproduce the problem.</strong> The sentence does not say which book, which member, when it happened, or what else was going on at the desk. The report adds exactly those facts: the program version, the desk's state at 13:00, every request since then with its reply, and the external inputs. With them, an agent can replay the recorded activity and find the first request that got a wrong reply.</span></p>
+          <p class="si-note"><Icon name="chat" /> <span><span class="predict-notes-tag">Our notes</span> <strong>With the sentence alone, an agent can only guess, and it cannot reproduce the problem.</strong> The sentence does not say which book, which member, when it happened, or what else was going on at the desk. The report adds exactly those facts: the program version, the desk's state at 13:00, every request since then with its reply, and the external inputs. With them, an agent can replay the recorded activity and find the first request that got a wrong reply.</span></p>
         )}
       </div>
     </div>

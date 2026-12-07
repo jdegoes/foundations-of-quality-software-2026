@@ -63,7 +63,7 @@ function FilterDemo({ filteredHtml, builtHtml, effectReport }: GotchasProps) {
       <div class="got-meter-wrap">
         <p class="got-sub">Rejected values, this page's generator, seed 7</p>
         <div class="got-meter" role="img" aria-label={`${discards} of ${MAX_DISCARDS} discards`}><span style={{ width: `${(discards / MAX_DISCARDS) * 100}%` }} /></div>
-        <p class="got-count"><strong>{discards}</strong> of {MAX_DISCARDS} discards · 0 inputs reached the property</p>
+        <p class="got-count"><strong>{discards}</strong> of {MAX_DISCARDS} discards{done ? " · 0 inputs reached the property" : ""}</p>
         {!done && !running && <PredictButton prompt="How many values get through before the property gives up?" label="Run it" onReveal={() => setRunning(true)} />}
         {done && (
           <>

@@ -38,6 +38,9 @@ export default function PassK({ source, example }: PassKProps) {
           note={`Trials are taken as independent. The guide's own example: ${pct(example.p)} per trial, ${example.k} trials, all pass ${pct(example.p ** example.k)} of the time.`}
           sources={[source]}
         >
+          <p class="pk-answer">
+            <strong>About a third: at 80% per run, {pct(0.8 ** 5)} of five-run batches pass every run</strong> (0.8<sup>5</sup>), while {pct(1 - 0.2 ** 5)} have at least one run that passes. Move p and k to see how fast the two curves separate.
+          </p>
           <div class="pk-knobs">
             <label class="slider">
               <span class="slider-label">Per-trial success, p</span>

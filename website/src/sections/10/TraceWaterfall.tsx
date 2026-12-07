@@ -16,6 +16,8 @@ const questions = [
   { text: "How did they pay?", key: "payment.method" },
 ] as const
 
+const key = (s: Span, name: string) => name in s.attributes
+
 const show = (v: Value) => (typeof v === "string" ? `"${v}"` : String(v))
 
 export default function TraceWaterfall({ domainSwitch = false }: TraceWaterfallProps) {
@@ -27,6 +29,11 @@ export default function TraceWaterfall({ domainSwitch = false }: TraceWaterfallP
   const span = trace.spans.find((s) => s.id === selected) ?? trace.spans[0]!
   const visible = (s: Span) => Object.entries(s.attributes).filter(([k]) => domain || !isDomain(k))
   const answered = (key: string) => domain && trace.spans.some((s) => key in s.attributes)
+  // The result for the guess, computed from the trace: how many of the questions each view answers.
+  const answeredBy = (withDomain: boolean) =>
+    questions.filter((q) => trace.spans.some((s) => key(s, q.key) && (withDomain || !isDomain(q.key)))).length
+  const httpOnly = answeredBy(false)
+  const withShop = answeredBy(true)
   const ticks = [0, 50, 100, 150].filter((t) => t <= total)
 
   return (
@@ -50,11 +57,19 @@ export default function TraceWaterfall({ domainSwitch = false }: TraceWaterfallP
                 <li key={q.key} class={ok ? "is-ok" : ""}>
                   <span class="tw-q-mark" aria-hidden="true">{ok ? "✓" : "?"}</span>
                   <span>{q.text}</span>
-                  <span class="visually-hidden">{ok ? "answered" : "not answered"}</span>
+                  <span class="visually-hidden">{ok ? "answered" : predicted ? "not answered" : "not checked yet"}</span>
                 </li>
               )
             })}
           </ul>
+          {predicted && (
+            <p class="tw-answer" aria-live="polite">
+              <strong>
+                {httpOnly === 0 ? "None of the three questions can be answered" : `${httpOnly} of the three questions can be answered`} with only timings and HTTP fields.
+              </strong>{" "}
+              {httpOnly === 0 && "The timings and HTTP fields say how long each step took and what status it returned, but no span records the coupon, the number of items or the payment method. "}With the shop's own attributes on, the same trace answers {withShop === questions.length ? "all three" : `${withShop} of the three`}. Switch them off again to compare.
+            </p>
+          )}
         </div>
       )}
       <div class="tw-grid">

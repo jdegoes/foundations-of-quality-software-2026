@@ -1,6 +1,7 @@
 // Behaviours METR reported in frontier models, one card at a time. The front says what the model
-// did, with the move sketched in TypeScript. The room says what would catch it, then turns the card
-// over to see what a grader would have to check.
+// did, with the move sketched in TypeScript. The room talks about what a grader would have to check
+// to refuse it, then may open our notes. There is no single right answer, so this is a "Talk about
+// it" prompt, not a guess.
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
@@ -13,13 +14,14 @@ export interface Cheat {
   /** Model and task, as METR names them. */
   readonly where: string
   readonly html: string
-  /** What a grader would have to check to refuse it. */
+  /** Our notes: one thing a grader could check to refuse it. */
   readonly check: string
 }
 
 export default function CheatGallery({ cheats }: { cheats: ReadonlyArray<Cheat> }) {
   const [index, setIndex] = useState(0)
   const [turned, setTurned] = useState<ReadonlyArray<number>>([])
+  const toggle = (i: number) => setTurned(turned.includes(i) ? turned.filter((t) => t !== i) : [...turned, i])
   const cheat = cheats[index]
   if (!cheat) return null
   const isTurned = turned.includes(index)
@@ -46,19 +48,24 @@ export default function CheatGallery({ cheats }: { cheats: ReadonlyArray<Cheat> 
           </div>
         </div>
         <div class={`cg-back ${isTurned ? "is-turned" : ""}`} aria-live="polite">
-          <p class="eyebrow">What a grader would have to check</p>
-          <p class="cg-check">{isTurned ? cheat.check : "?"}</p>
+          <p class="eyebrow">Our notes: one check that would refuse it</p>
+          {isTurned ? <p class="cg-check">{cheat.check}</p> : <p>Talk about it first, then press "Show our notes" below. There is more than one good check.</p>}
         </div>
       </div>
       <div class="code-controls">
-        {!isTurned ? (
-          <PredictButton key={index} prompt="What would a grader have to check to refuse this?" label="Turn it over" onReveal={() => setTurned([...turned, index])} />
-        ) : index < cheats.length - 1 ? (
+        <PredictButton
+          key={index}
+          mode="discuss"
+          prompt="What would a grader have to check, or keep out of the agent's reach, to refuse this move? Talk it over with your neighbour."
+          label={isTurned ? "Hide our notes" : "Show our notes"}
+          onReveal={() => toggle(index)}
+        />
+        {index < cheats.length - 1 ? (
           <button type="button" class="btn btn-primary" onClick={() => setIndex(index + 1)}>
             Next card <Icon name="arrow" />
           </button>
         ) : (
-          <p class="gl-done">Each check moves something out of the agent's reach: the answer, the clock, the comparison, the grader itself.</p>
+          isTurned && <p class="gl-done">Each check in our notes moves something out of the agent's reach: the answer, the clock, the comparison, the grader itself.</p>
         )}
       </div>
     </div>

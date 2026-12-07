@@ -173,6 +173,7 @@ export default function DeterminismDial() {
       {named && (
         <div class="dd-switches card" role="group" aria-label="Edges to record and replay">
           <p class="eyebrow">Record and replay</p>
+          <p class="dd-answer"><strong>{EDGES.length} edges: {EDGES.map((e) => e.label.toLowerCase()).join(", ")}.</strong> Each is a value the program reads from outside its own code, and each can come out different on a second run. Switch all {EDGES.length} on and run 2 reuses every recorded value, so the verdict above turns to “The two runs match exactly.” Switch them one at a time to see which cells each edge changes.</p>
           <p class="dd-note">The clock, random numbers, ids and the arrival order (which shopper's request finishes first) are your browser's own. The exchange rate comes from a stand-in, because this page makes no network requests, and run 2 pretends to be a laptop set to New York.</p>
           <div class="dd-grid">
             {EDGES.map((e) => (

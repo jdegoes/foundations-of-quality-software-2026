@@ -80,7 +80,7 @@ const s = section("05")
         <RunPanel client:visible title="chunk.test.ts" lines={exampleLines} label="Run the examples" note="Output captured from Node when the site was built." />
       </div>
       <div>
-        <PredictReveal client:visible prompt="Would a fourth example find anything? Which one would you write?" label="Ask for every list instead">
+        <PredictReveal client:visible prompt="The three examples pass. Is chunk right for every list? If it is not, which list would a fourth example need, to make it fail?" label="Ask for every list instead">
           <CodePanel snippet="05/chunk" region="property" title="chunk.property.ts" static />
           <RunPanel client:visible title="chunk.property.ts" lines={propertyLines} label="Run the property" note="Effect's property checker, run with Node when the site was built." />
           <p class="caption">A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires every input element to appear in the output.</p>

@@ -136,7 +136,11 @@
   width: 1.1em;
   height: 1.1em;
   margin-top: 0.2em;
-  color: var(--good);
+  color: var(--ink-3);
+}
+
+.si-note .predict-notes-tag {
+  display: block;
 }
 
 @media (max-width: 640px) {
@@ -305,6 +309,11 @@
 
 .dd-switches {
   padding: var(--space-4) var(--space-5);
+}
+
+.dd-answer {
+  margin-bottom: var(--space-3);
+  color: var(--ink-2);
 }
 
 .dd-grid {

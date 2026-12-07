@@ -100,6 +100,23 @@ export default function Triage({ cards }: { cards: ReadonlyArray<TriageCard> }) 
     <div class="tri">
       {(unplaced.length > 0 || !shown) && zone("tray", unplaced.length > 0 ? "Survivors to sort: click one, then a bin, or drag it" : "All sorted")}
       <div class="tri-bins">{BINS.map((b) => zone(b.id, b.label, b.def))}</div>
+      {shown && (() => {
+        const count = (bin: BinId) => cards.filter((c) => c.answer === bin).length
+        const lines = (bin: BinId) => {
+          const ls = cards.filter((c) => c.answer === bin).map((c) => c.line)
+          return `${ls.length === 1 ? "line" : "lines"} ${ls.join(" and ")}`
+        }
+        const n = (k: number) => ["no", "one", "two", "three", "four", "five"][k] ?? String(k)
+        const matched = cards.filter((c) => place[c.id] === c.answer).length
+        return (
+          <p class="tri-answer" aria-live="polite">
+            <strong>
+              {n(count("test")).replace(/^./, (x) => x.toUpperCase())} of the {cards.length} need{count("test") === 1 ? "s" : ""} a test ({lines("test")}): {count("test") === 1 ? "it breaks" : "they break"} a rule of <code>renewLoan</code> and no test says so.
+            </strong>{" "}
+            {n(count("mark")).replace(/^./, (x) => x.toUpperCase())} {count("mark") === 1 ? "is" : "are"} equivalent ({lines("mark")}): no input gets a different answer, so mark {count("mark") === 1 ? "it" : "them"} in the code. {n(count("let-go")).replace(/^./, (x) => x.toUpperCase())} {count("let-go") === 1 ? "is" : "are"} not worth a test ({lines("let-go")}).{Object.keys(place).length > 0 ? ` You put ${matched} of ${cards.length} in the same bin as we did.` : ""}
+          </p>
+        )
+      })()}
       {!shown && (
         <div class="code-controls">
           <PredictButton prompt="Sort all four. Which of them need a test?" label="Turn the cards over" onReveal={() => setShown(true)} />

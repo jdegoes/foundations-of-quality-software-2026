@@ -60,7 +60,7 @@ const options = [
 <SectionLayout num="10" page="teach" description="Observability: one symptom with several causes, how to read a trace, which attributes to record, and how to slice traces until the cause stands out.">
   <Beat id="recall" title="What did the replay record?" kicker="From last time">
     <p slot="lead">Thirty seconds. In section 09, which inputs did the report need to reproduce a failure, and how would you investigate failures across many requests?</p>
-    <PredictReveal client:visible prompt="Say it to your neighbour first." label="Show an answer">
+    <PredictReveal client:visible mode="discuss" prompt="Turn to your neighbour for thirty seconds: what did the report have to carry to replay one failure, and what would you want when the same failure hits many requests?">
       <div class="recall card">
         <p>The report recorded enough shared activity and external inputs to reproduce a reported failure. It could include several people's requests, even though one person reported the problem.</p>
         <p>Observability adds a way to investigate patterns across recorded requests. Logs, metrics, and traces can provide evidence collected before anyone reports a problem.</p>
