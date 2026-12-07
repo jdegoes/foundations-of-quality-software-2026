@@ -144,7 +144,7 @@ export default function DeterminismDial() {
 
   return (
     <div class="dd">
-      <p class="dd-note">An <em>edge</em> is any place the program reads something from outside its own code, such as the clock. Run 1 writes down every value it reads at an edge. Run 2 can be told to reuse those recorded values instead of reading fresh ones; until you switch an edge on below, it reuses none of them. Run 1 uses your browser's own time zone and locale; run 2 pretends to be a laptop set to New York.</p>
+      <p class="dd-note">An <em>edge</em> is any place the program reads something from outside its own code, such as the clock. Run 1 writes down every value it reads at an edge. Run 2 can be told to reuse those recorded values instead of reading fresh ones; until you switch an edge on below, it reuses none of them. Run 1 uses your browser's own time zone and locale; run 2 pretends to be a laptop set to New York. In run 2, ≠ marks a cell that differs from the same row of run 1; on a shopper's name, it means the shoppers finished in a different order.</p>
       <div class="dd-runs">
         <RunTable title="Run 1: writes down every edge's value" lines={first} />
         <RunTable title="Run 2: reuses the values of the edges switched on (none at first)" lines={second} against={first} />

@@ -30,7 +30,8 @@ same(dedupe(dedupe(xs)), dedupe(xs))
 isSorted(out) === (out.length < 2 || ((out[0] ?? 0) <= (out[1] ?? 0) && isSorted(out.slice(1))))
 // #endregion
 // #region easy-to-verify
-// tokens(s) splits source text into tokens. Finding the right split is hard;
+// tokens(s) splits source text into its words and symbols (lexer tokens, not
+// model tokens). Finding the right split is hard;
 // checking that the pieces join back into s is easy.
 tokens(s).join("") === s
 // #endregion

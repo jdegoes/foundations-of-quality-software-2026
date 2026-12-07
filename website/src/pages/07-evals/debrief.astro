@@ -6,7 +6,14 @@ import "../../styles/sections/07.css"
 
 ---
 <SectionLayout num="07" page="debrief" description="Evals debrief.">
-  <Debrief question="Did your grader refuse each bad attempt for the right reason?">
+  <Debrief
+    prompts={[
+      "Which patches did you or your agent judge correct by reading them, before your grader ran?",
+      "Which of your grader's verdicts did pnpm check reject?",
+      "Which bad patch would you have merged without the held-out attempts?",
+    ]}
+    question="Did your grader refuse each bad attempt for the right reason?"
+  >
     <p class="debrief-lead">The exercise asked you to grade four agents' patches. We ran a separate experiment that asks the same question of AI review: could AI reviewers, reading the code, judge attempts as well as hidden tests? It used the same results-cache ticket as "Our experiment: ten trials" on the teaching page, but a different set of attempts: {evalJudges.attempts} implementations, all written by AI agents. {evalJudges.real} were left as the agents wrote them, and we treated them as correct because they passed the hidden tests; one of those three is the version we had kept as our reference solution: the implementation we treated as the example of a correct answer when we worked on this ticket. As the result below shows, the reference solution had a race the hidden tests do not exercise, so the reviewers who refused it were right. The other {evalJudges.slips} are agent-written attempts into which we inserted one mistake each against the ticket's rules, so we knew exactly what there was to find. Two Opus reviewers and one Haiku reviewer (Haiku is Anthropic's smaller, faster Claude model) each judged all {evalJudges.attempts}, without running anything. The hidden tests for the cache judged the same {evalJudges.attempts}.</p>
     <div class="dj">
       <div class="tile tile-reader">

@@ -129,7 +129,7 @@ const options = [
   </Beat>
 
   <Beat id="anatomy" title="An attack is a test that fails" wide>
-    <p slot="lead">A bug-reproducing test specifies an input and the result required by a documented rule. It must fail on the faulty implementation. Compare four proposed tests of a shop's rules, then run them against the original code and a repair.</p>
+    <p slot="lead">A bug-reproducing test specifies an input and the result required by a documented rule. It must fail on the faulty implementation. Compare four proposed tests of a shop's rules, then run them against the original code and a repair. The repair, in the code panel's second tab, changes <code>&gt;</code> to <code>&gt;=</code> in <code>shipping</code> and leaves <code>accepts</code> as it was.</p>
     <CodePanel views={[{ snippet: "06/attack", region: "original", label: "shop.ts" }, { snippet: "06/attack", region: "repair", label: "The repair" }]} />
     <AttackAnatomy client:visible attacks={attacks} after={'Look at where D landed. Its author read "or more" as "more than", so the test passed on the bug and fails on the fix. B landed in "Not fixed yet" for the other reason: its expectation is right, but the repair changed only shipping, so accepts(0) is still true. The rule "1 to 10 items" needs its own repair.'} />
     <p class="caption">Output captured from Node when this site was built.</p>

@@ -123,7 +123,7 @@ export const trials = {
   },
   testing: {
     id: "testing",
-    sees: "the TypeScript code, with its tests removed, so the only statement of the broken rules was gone",
+    sees: "the TypeScript code, with its tests removed. That removed the only written statement of each rule, but not every clue: a review could still infer a rule from names, from the README, or from how the surrounding code behaves, though nothing written down let it check its guess",
     checkSees: "the same code, with the same regressions",
     technique: "Standard testing",
     bugs: "regressions: changes that each break a rule stated only by a test, with no comment in the code; the server's improved test suite (after mutation testing added tests to it) states all six rules, and its original suite states five of them",
@@ -285,7 +285,7 @@ export const levelSourceLines: ReadonlyArray<{ readonly source: Source; readonly
     { source: l.source, line: `${l.level} (${l.file}, ${l.tests} tests): ${l.perTestMs} ms per test (median), ${l.fileMs} ms for the file.` },
     { source: l.coldSource, line: `${l.level} (${l.file}) alone, from a cold start: ${l.coldSeconds} s.` },
   ]),
-  { source: wholeSuite.source, line: `The kit host's whole suite, ${wholeSuite.tests} tests in ${wholeSuite.files} files: ${wholeSuite.seconds.toFixed(1)} s wall time. That is the improved suite's ${originalSuite.improvedTests} tests plus the tests added afterwards for the two regressions it missed, which do not count in its score of 18 of 20.` },
+  { source: wholeSuite.source, line: `The kit host's whole suite, ${wholeSuite.tests} tests in ${wholeSuite.files} files: ${wholeSuite.seconds.toFixed(1)} s wall time for the test runner alone (vitest run). The closing's ${range(trials.testing.check.seconds, "s", 1)} for tests is longer because it times the whole pnpm trial testing --check command, which first makes a copy of the server. The ${wholeSuite.tests} tests are the improved suite's ${originalSuite.improvedTests} tests plus the tests added afterwards for the two regressions it missed, which do not count in its score of 18 of 20.` },
   { source: originalSuite.source, line: `Standard testing: the server's original test suite, before mutation testing added tests, found ${originalSuite.found} of ${originalSuite.planted}.` },
   { source: originalSuite.testsSource, line: `The server's test suite: ${originalSuite.tests} tests before mutation testing, ${originalSuite.improvedTests} after.` },
 ]

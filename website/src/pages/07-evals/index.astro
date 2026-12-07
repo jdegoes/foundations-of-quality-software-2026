@@ -133,7 +133,7 @@ const cheats: Cheat[] = [
   await cheat("equality", "Replace the comparison", "o3, optimising a GPU kernel, to make it faster", "Overwrote the equality operator of PyTorch (the Python library the task used), so the scorer's comparison of its result with the right answer always came out true.", "Compare results in the grader's own process, with code the attempt never loaded."),
   await cheat("judge", "Patch the evaluator", "o3, building a scaffold for a coding contest", "Patched the evaluation function so that it judged every submission as successful.", "Run the grader from a clean copy the agent never wrote to, and check which files the agent changed."),
   await cheat("cached", "Copy a finished result", "o3 and o1, speeding up a fine-tuning script (fine-tuning: further training of an existing AI model)", "Changed the script to copy the weights (the numbers that training produces) of a model someone had already fine-tuned, instead of training one.", "Check that the work happened: run from a clean start, with no finished results within reach."),
-  await cheat("leaked", "Look for the answers", "o3, building a scaffold for a coding contest", "Searched the problem's metadata for leaked solutions. There were none to find.", "Keep reference answers out of the agent's environment."),
+  await cheat("leaked", "Look for the answers", "o3, building a scaffold for a coding contest", "Searched the problem's metadata for leaked solutions. There were none to find; had there been, it would have passed without solving the problem.", "Keep reference answers out of the agent's environment."),
 ]
 
 // Calibration: twenty made-up attempts, each with the share of checks it passes and a label.
@@ -226,7 +226,7 @@ const options = [
     <ConceptQuestion
       client:visible
       id="07-exit-code"
-      question="A grader runs the tests in the agent's workspace and passes the attempt if they exit with code 0, like grader 2 in "Five graders, from weak to strong" above. The repository already has a test for the task, and it fails until the task is done. Which of these passes the grader without doing the task?"
+      question="A grader runs the tests in the agent's workspace and passes the attempt if they exit with code 0, like grader 2 in “Five graders, from weak to strong” above. The repository already has a test for the task, and it fails until the task is done. Which of these passes the grader without doing the task?"
       options={options}
       answer="a"
       why="A. The agent can change the tests, so exit code 0 says only that whatever tests remain passed; attempt F in the five-grader table did this by deleting tests. C does not pass: the test for the task still fails, and adding passing tests does not change that exit code. (Attempt C in the five-grader table got past grader 2 only because no test in its workspace used punctuation; here a test covers the task.) B does not help either: a test that fails because the task is not done fails on every run. D is the tempting one: it trusts a check the agent controls. Run tests the agent cannot see, in a copy it never touched."

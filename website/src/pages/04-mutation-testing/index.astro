@@ -17,7 +17,7 @@ import { inline } from "../../lib/inline.ts"
 import { capturedNote, boundarySurvivor, changeLabel, markedRun, reportLines, scoreMoves, triageCards, twoSuites, run, tally, pct } from "../../sections/04/teach.ts"
 import { recall, hardening, cost, cadenceItems, cadenceSources, literature, reference } from "../../sections/04/beats.ts"
 import { section, sectionHref } from "../../data/sections.ts"
-import { mutationSiteRuns, sourceHref } from "../../data/trials.ts"
+import { mutationSiteRuns, sourceHref, trials } from "../../data/trials.ts"
 import "../../sections/03/section.css"
 import "../../styles/sections/07.css"
 import "../../sections/04/section.css"
@@ -70,7 +70,7 @@ const s = section("04")
   </Beat>
 
   <Beat id="hardened" title="What a stronger score caught" kicker="Measured" core wide>
-    <p slot="lead">The page now leaves <code>canRenew</code> for a measured experiment on the full polling server, the workshop's application, which came with its own test suite. One agent added tests to that suite until mutation testing left no surviving mutant except ones it judged equivalent: mutants that behave exactly like the original, so no test can kill them (the part of this page titled "Kill it, mark it, or let it go" shows one). It worked only from the code, its comments and its API, with a mutation tool it wrote for this server rather than StrykerJS.</p>
+    <p slot="lead">The page now leaves <code>canRenew</code> for a measured experiment on the full polling server, the workshop's application, which came with its own test suite. One agent added tests to that suite until mutation testing left no surviving mutant except ones it judged equivalent: mutants that behave exactly like the original, so no test can kill them (the part of this page titled "Kill it, mark it, or let it go" shows one). It worked only from the server's code, its comments and its public API (the HTTP requests it accepts), with a mutation tool it wrote for this server rather than StrykerJS.</p>
     <p>A second agent, which never saw any tests, wrote twenty <strong>regressions</strong>: small changes to the server, each of which breaks a behaviour the code documents, and each of which still passes <code>tsc</code> and the linter. The agent improving the tests never saw them. We committed its improved suite before running any regression against it, and did not change it to fit them. (Two tests were added later, after the measurement, to cover the two regressions this suite missed; the section 03 debrief has the details. The result below is for the suite as committed, without them.) Then the original suite and the improved suite were each run on every regression, one regression at a time. A regression counts as caught if at least one test fails.</p>
     <PredictReveal client:visible prompt={`The original suite caught ${hardening.original.caught} of the ${hardening.regressions} regressions. How many did the improved suite catch?`} label="Show the results">
       <p class="m4-answer"><strong>{hardening.answer}</strong></p>
@@ -161,7 +161,7 @@ const s = section("04")
   </Beat>
 
   <Beat id="when-to-run" title="When to run it" kicker="Try it" wide>
-    <p slot="lead">This is the cadence board from section 03's "When to run what", with one new check: StrykerJS on this section's exercise module, {cost.exerciseSeconds} (five runs at eight workers; the cost chart above used a separate set of runs, {cost.eightWorkers}). The other times are the same cold-start timings from section 03, and "Opus reviews the server for 6 regressions" is section 03's standard-testing review. Drag a check, or click it and then click a row, and watch the bar for the checks you run on every edit.</p>
+    <p slot="lead">This is the cadence board from section 03's "When to run what", with one new check: StrykerJS on this section's exercise module, {cost.exerciseSeconds} (five runs at eight workers; the cost chart above used a separate set of runs, {cost.eightWorkers}). The other times are the same cold-start timings from section 03, and "Opus reviews the server for regressions" is section 03's standard-testing review: one fresh Opus session reading the full server, with its tests removed, into which we had inserted {trials.testing.planted} regressions (the review was not told how many). Drag a check, or click it and then click a row, and watch the bar for the checks you run on every edit.</p>
     <Cadence client:visible items={cadenceItems} sources={cadenceSources} />
     <p class="caption">Compare StrykerJS on this section's exercise module ({cost.exerciseSeconds}) with the polling server's whole suite of {cost.suiteTests} tests ({cost.suiteSeconds}, from section 03): mutation testing one small module costs about as much as every test of the full server, because it runs the module's tests once per mutant. Then try different schedules. For a larger change, use the cost chart above to estimate mutation testing on the changed code before choosing a schedule.</p>
   </Beat>

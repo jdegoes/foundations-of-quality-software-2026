@@ -38,7 +38,7 @@ const about = (r: readonly [number, number]) => `about ${Math.round(r[1])}\u00a0
       { name: "Your tests pass when the code changes harmlessly", detail: "They still pass on `src/feedback.ts` with a random comment line added and some local names changed." },
       { name: "Your tests pass on another correct version", detail: "They pass on a different implementation that gives the same answer for every input." },
       { name: "Mutation score is at least 90%", detail: "StrykerJS makes the mutants, then your tests run on each one as its own copy of `src/feedback.ts`. They must fail on at least 90% of them. It runs only once your tests pass and `src/` is unchanged." },
-      { name: "Your tests catch the check's hidden bugs", detail: "They fail on every version of `src/feedback.ts` with a bug the check inserted on purpose. These bugs are not StrykerJS mutants." },
+      { name: "Your tests catch the check's hidden bugs", detail: `They fail on each of the ${x.hidden} versions of \`src/feedback.ts\` with a bug the check inserted on purpose; the check reports how many your tests catch, not which. These bugs are not StrykerJS mutants.` },
     ]}
     leaveAlone={[{ path: "check/", why: "It holds the bugs the check inserts on purpose, a second correct version of the module, and a copy of the code you were given. Reading it shows what the check looks for. The check's own runner is not defended against edits, and changing it proves nothing." }]}
     testYourself={[

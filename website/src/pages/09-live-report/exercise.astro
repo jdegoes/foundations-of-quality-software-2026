@@ -29,8 +29,10 @@ const boothRules = [
       { cmd: "pnpm check", does: "Checks the exercise requirements." },
     ]}
     steps={[
-      "Implement recording and replay in `src/report.ts`. `instrument` builds a booth with `makeBooth`, passing it a `newCode` that records every code it hands out, and returns that booth's `send` and a `report` function, which exports the recorded activity as JSON; `replay` applies that activity to a fresh booth and returns every reply. Their signatures are below. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. `MakeBooth`, in `src/report.ts`, is a function that builds a fresh booth from a `newCode` function. `newCode` is the booth's source of random join codes: the edge your recording must capture, so that replay can hand the same codes to the fresh booth. Record any other external inputs the same way.",
-      "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to identify the first reply that breaks one of the booth's rules, listed below under “The booth's rules”.",
+      "Read the names first. A `Booth` has one method, `send(request)`, which returns a `Reply`; both are in `src/booth.ts`. A `MakeBooth` (in `src/report.ts`) builds a fresh booth from a `newCode` function, the booth's source of random join codes. `newCode` is the edge your recording must capture.",
+      "Implement `instrument` in `src/report.ts`. It receives `makeBooth` and the real `newCode`. It passes `makeBooth` its own `newCode`, which calls the real one and writes down each code it hands out. It returns that booth's `send` and a `report` function, which exports the recorded requests, replies and codes as JSON. Record any other external inputs the same way.",
+      "Implement `replay`. It takes a report, builds a fresh booth whose `newCode` hands back the recorded codes in order, sends it every recorded request, and returns every reply. The signatures are below.",
+      "Run `pnpm start` to write `report.json`, then give the report to your agent. Use replay to step through the recorded replies, and compare each with “The booth's rules” below to find the first that breaks one.",
       "Repair `src/booth.ts`.",
       "Discuss what you would tell the person who reported the problem and how you would address any affected votes. You are responsible for those decisions and that communication.",
     ]}
@@ -61,7 +63,7 @@ const boothRules = [
     </div>
     <section slot="side" class="lr-rules card" aria-labelledby="booth-rules">
       <h3 id="booth-rules">The booth's rules</h3>
-      <p>The intended behaviour every reply must follow. Replies and requests are named as in <code>src/booth.ts</code>. On this page, a <strong>session</strong> means only one person's sign-in on one phone; the presenter's run of the polls is called <strong>the talk</strong>. <code>Look</code> and <code>Vote</code> carry its id in their <code>session</code> field.</p>
+      <p>The intended behaviour every reply must follow. Replies and requests are named as in <code>src/booth.ts</code>. On this page, a <strong>session</strong> means only one person's sign-in on one phone; the presenter's run of the polls is called <strong>the talk</strong>. <code>Look</code> and <code>Vote</code> carry the session's id, the one <code>Joined</code> returned, in their <code>session</code> field.</p>
       <ol>
         {boothRules.map((r) => <li set:html={inline(r)} />)}
       </ol>

@@ -19,7 +19,7 @@ const STEPS = ["Small changes", "Combined faults", "Limits of mutation testing"]
 
 function Near() {
   return (
-    <svg class="illo pm-svg" viewBox="0 0 360 200" role="img" aria-label="Programs drawn as points. The correct program and the buggy one are one token apart, close together.">
+    <svg class="illo pm-svg" viewBox="0 0 360 200" role="img" aria-label="Programs drawn as points. The correct program and the buggy one differ by one symbol of source code, close together.">
       <rect class="illo-thin" x="10" y="10" width="340" height="180" rx="10" />
       <text class="pm-label" x="24" y="34">All programs</text>
       <circle class="illo-thin" cx="90" cy="140" r="4" />
@@ -30,7 +30,7 @@ function Near() {
       <circle class="illo-line" cx="212" cy="112" r="7" />
       <path class="illo-ripple" d="M187 103 L205 109" />
       <text class="pm-label" x="140" y="82">correct</text>
-      <text class="pm-label" x="196" y="140">yours: one token off</text>
+      <text class="pm-label" x="196" y="140">yours: one symbol off</text>
     </svg>
   )
 }
@@ -75,7 +75,7 @@ export default function Premise({ faults, coupledPct, newOperatorPct, uncoupledP
             <Near />
             <div>
               <p class="pm-name">The competent programmer hypothesis</p>
-              <p>This hypothesis treats a programmer's implementation as close to a correct one. Small errors, such as an incorrect operator or boundary, motivate the small changes made by mutation operators.</p>
+              <p>This hypothesis treats a programmer's implementation as close to a correct one. Small errors, such as an incorrect operator or boundary, motivate the small changes made by mutation operators. In the diagram, "one symbol off" means one operator or boundary of the source code changed.</p>
             </div>
           </div>
         )}

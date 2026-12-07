@@ -16,7 +16,7 @@ export interface Section {
 }
 
 export const sections: ReadonlyArray<Section> = [
-  { num: "00", slug: "00-type-safety", title: "Type safety", minutes: 7, summary: "Give poll, option and presenter-token ids their own types, so the compiler detects one passed where another belongs, in the closing report the app prints when a session ends.", rung: 1, ready: true },
+  { num: "00", slug: "00-type-safety", title: "Type safety", minutes: 7, summary: "Give poll, option and presenter-token ids (a presenter token lets one device run the session as the presenter) their own types, so the compiler detects one passed where another belongs, in the closing report the app prints when a session ends.", rung: 1, ready: true },
   { num: "01", slug: "01-typed-errors", title: "Typed errors", minutes: 7, summary: "Represent expected voting failures in the type and handle each one.", rung: 2, ready: true },
   { num: "02", slug: "02-linting", title: "Linting", minutes: 6, summary: "Enable lint rules and fix mistakes accepted by the compiler.", rung: 3, ready: true },
   { num: "03", slug: "03-standard-testing", title: "Standard testing", minutes: 9, summary: "Test what happens when a voter changes her vote, at unit, integration and system levels.", rung: 4, ready: true },

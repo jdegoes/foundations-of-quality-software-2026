@@ -82,6 +82,7 @@ const s = section("05")
       <div>
         <p class="caption">"Ask for every list instead" opens a second panel: a property that checks <code>chunk</code> on every list the generator produces.</p>
         <PredictReveal client:visible prompt="The three examples pass. Is chunk right for every list? If it is not, which list would a fourth example need, to make it fail?" label="Ask for every list instead">
+          <p class="caption">How to read the code: <code>Arbitrary</code> is Effect's module of generators. <code>Arbitrary.schema(Schema.Int)</code> makes random integers, <code>Arbitrary.array</code> makes lists of them, and <code>Arbitrary.checkEffect</code> checks the property on each generated list. <code>Effect.runPromise</code> runs that check, like <code>Effect.runSync</code> from section 02, but it returns a promise, so it can wait for work that finishes later. <code>Arbitrary.formatCheckFailure</code> turns a failure into the text below.</p>
           <CodePanel snippet="05/chunk" region="property" title="chunk.property.ts" static />
           <RunPanel client:visible title="chunk.property.ts" lines={propertyLines} label="Run the property" note="Effect's property checker, run with Node when the site was built." />
           <p class="caption">A fourth example would find the bug only if you happened to pick an odd-length list. The property, which checks every list it generates, found a failure for <code>[0]</code>, an odd-length list the three examples did not cover: <code>chunk</code> drops a last group that is shorter than 2. The property requires the groups, joined back together, to be the input itself: every element, in the same order. Its helper <code>same(a, b)</code> compares two values by their JSON.</p>
@@ -98,7 +99,7 @@ const s = section("05")
 
   <Beat id="find-the-law" title="Find the law" kicker="Try it" wide>
     <p slot="lead">Pick a function and guess which of its laws hold. Then test all its laws at once, each on 100 generated inputs. Some laws only sound true.</p>
-    <p>The inputs are random, but repeatable. The <strong>seed</strong> is the number the random generator starts from: the same seed gives the same 100 inputs every time, and "New seed" draws a different set. The rest of this page, and Effect's checker, use seeds the same way.</p>
+    <p>The inputs are random, but repeatable. The <strong>seed</strong> is the number the random generator starts from: the same seed gives the same 100 inputs every time, and "New seed" draws a different set. The rest of this page, and Effect's checker, use seeds the same way. Unless you pass a seed, Effect's checker picks a new one on every run, so two runs try different inputs; the examples on this page pass a fixed seed so that their output stays the same.</p>
     <FindTheLaw client:visible />
     <p class="caption">Look hardest at the laws that fail. Each failure comes back shrunk: the smallest input the shrinker found that still breaks the law. This runs in your browser, with a small generator written for this site.</p>
   </Beat>

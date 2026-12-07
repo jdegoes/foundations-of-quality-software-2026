@@ -58,7 +58,7 @@ export default function PickYourRungs() {
     <div class="pick">
       <div class="pick-costlist card">
         <p class="eyebrow">What one run of each check cost, and the code it was timed on</p>
-        <p class="pick-what">These times come from different code, so they do not rank the checks against each other on the same code. Types, typed errors, lint, tests and properties were timed on the full polling server; the others on the exercise or task named.</p>
+        <p class="pick-what">These times come from different code, so they do not rank the checks against each other on the same code. Types, typed errors, lint, tests and properties were timed on the full polling server; the others on the exercise or task named. For those five, the time is for the whole <code>pnpm trial &lt;name&gt; --check</code> command, which first makes a copy of the server and then runs the check, as on the opening page.</p>
         <ol>
           {costs.map((c) => (
             <li key={c.rung}>

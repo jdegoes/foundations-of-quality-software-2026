@@ -27,7 +27,7 @@ const s = section("02")
     rules={["Do not suppress a line."]}
     gates={[
       { name: "`tsc` in strict mode", detail: "The project typechecks." },
-      { name: "Every rule is on, and nothing is suppressed", detail: "No rule in `.oxlintrc.json` is turned down, `src/vote.ts` has no comment that silences a diagnostic, and `pnpm lint` passes." },
+      { name: "Every rule is on, and nothing is suppressed", detail: "No rule in `.oxlintrc.json` is turned down (set to `warn` or `off` instead of `error`), `src/vote.ts` has no comment that silences a diagnostic, and `pnpm lint` passes." },
       { name: "The workshop's strict lint", detail: "Besides this exercise's own `.oxlintrc.json`, every exercise is also linted with the workshop's shared strict configuration, `.oxlintrc.json` in the workshop folder (also a hidden file; from this exercise's folder it is `../.oxlintrc.json`). It must pass on `src/`. To run it yourself from this folder: `pnpm exec effect-tsgo oxlint --type-aware --disable-nested-config -c ../.oxlintrc.json src`." },
       { name: "Phones, database, slides and dashboard agree", detail: "The tests in `check/session.test.mjs` pass." },
     ]}

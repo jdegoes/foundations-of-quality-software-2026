@@ -20,7 +20,7 @@ const ratioHigh = Math.round(t.read.seconds[1] / t.check.seconds[0])
     <span class="prov prov-measured">Measured</span>
     <span class="score-title">{title ?? `${t.technique}: ${t.planted} bugs inserted on purpose into the full polling server`}</span>
   </figcaption>
-  <p class="score-intro">The bugs were {t.bugs}. Each {t.read.who} review was a fresh session that read {t.sees}, without running anything. The automated check, {t.check.name} ({t.check.about}), ran on {t.checkSees}.</p>
+  <p class="score-intro">The bugs were {t.bugs}. Each {t.read.who} review was a fresh session that, without running anything, read {t.sees}. The automated check, {t.check.name} ({t.check.about}), ran on {t.checkSees}.</p>
   <div class="score-cols">
     <div class="score-col score-reader">
       <p class="score-who"><i aria-hidden="true" />{t.read.who}, code review</p>

@@ -12,6 +12,7 @@ import {
   thousands,
   trials,
   type Source,
+  wholeSuite,
 } from "../../data/trials.ts"
 
 export interface Cost {
@@ -83,7 +84,7 @@ export const costs: ReadonlyArray<RungCost> = [
   { rung: 1, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.types.check.seconds, trials.types.check.source), read: read(trials.types), ratio: timed(trials.types), where: FULL },
   { rung: 2, when: "As you type, and on every change.", check: check("tsc, the TypeScript compiler", trials.errors.check.seconds, trials.errors.check.source), read: read(trials.errors), ratio: timed(trials.errors), where: FULL },
   { rung: 3, when: "Before every commit.", check: check(trials.lint.check.name, trials.lint.check.seconds, trials.lint.check.source), read: read(trials.lint), ratio: timed(trials.lint), where: FULL },
-  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing), where: `${FULL}, its whole test suite` },
+  { rung: 4, when: "On every change.", check: check(`${trials.testing.check.name}: ${trials.testing.check.about}`, trials.testing.check.seconds, trials.testing.check.source), read: read(trials.testing), ratio: timed(trials.testing), where: `${FULL}, its whole test suite, including the copy step (the suite alone runs in about ${wholeSuite.seconds.toFixed(1)} s)` },
   {
     rung: 5,
     when: "On changed files before completing a task or during review.",
@@ -107,7 +108,7 @@ export const costs: ReadonlyArray<RungCost> = [
     read: { what: "an AI reviewer judging each attempt: two Opus reviewers and one Haiku reviewer, as in section 07's debrief", text: range(evalJudges.read.seconds, "s"), tokens: `about ${Math.round(evalJudges.read.tokens / 1000)}k tokens`, href: sourceHref(evalJudges.source) },
     ratio: ratioOf1(evalJudges.read.seconds, [evalJudges.check.seconds, evalJudges.check.seconds]),
     reviewer: "AI reviewer",
-    where: "the hidden tests from section 07, judging agents' attempts at one task on the full polling server",
+    where: "the hidden tests from section 07, judging all 7 agent attempts at the cache ticket in one run, on the full polling server",
   },
   {
     rung: 9,

@@ -16,9 +16,9 @@ function loadConfig(read: () => string): Config {
 const typo = () => `{ "sever": { "port": 8080 }, "limits": { "upload": 50 } }`
 const denied = () => { throw new Error("EACCES: permission denied, open 'app.json'") }
 const nullLimits = () => `{ "server": { "port": 8080 }, "limits": null }`
-// #endregion
 
 for (const [name, read] of [["a typo in a key", typo], ["no permission to read", denied], ["limits set to null", nullLimits]] as const) {
   const config = loadConfig(read)
   console.log(`${name}: port ${config.port}, upload ${config.maxUpload} MB`)
 }
+// #endregion

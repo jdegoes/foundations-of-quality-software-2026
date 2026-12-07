@@ -25,7 +25,7 @@ const s = section("06")
       "Run `pnpm check`.",
     ]}
     rules={[
-      "`pnpm check` throws out any attack that passes on the code you were given, since that attack proves nothing.",
+      "`pnpm check` names any attack that passes on the code you were given, and check 4 stays red until you remove or fix it, since that attack proves nothing.",
       "It then runs attacks of its own that you have not seen, and tells you how many still break your repair.",
       "Here you play both sides, attacker and then repairer. To split the jobs as in \"Give the two jobs to two agents\" on the teaching page, give them to two separate sessions: the attacker may add tests but not edit `src/`; the repairer may edit `src/` but not edit or delete tests.",
     ]}
@@ -33,7 +33,7 @@ const s = section("06")
       { name: "`tsc` in strict mode", detail: "The exercise type-checks." },
       { name: "Lint", detail: "The type-aware linter accepts `src/`." },
       { name: "The examples still pass", detail: "The examples you were given are green." },
-      { name: "Every attack fails on the original", detail: "Each of your attack tests fails on the code you were given. Any that pass are named." },
+      { name: "Every attack fails on the original", detail: "Each of your attack tests fails on the code you were given. Any that pass are named, and this check stays red until you remove or fix them." },
       { name: "Your attacks pass on your repair", detail: "Every attack test passes on your repaired `src/entry.ts`." },
       { name: "Attacks you have not seen", detail: "Held-out attacks run against your repair. Green only when none break it. Otherwise it says how many do." },
     ]}

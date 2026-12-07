@@ -64,7 +64,7 @@ export const cadenceItems: CadenceItem[] = [
   { id: "tsc", label: "tsc", seconds: t.types.check.seconds[1], shown: range(t.types.check.seconds, "s", 1) },
   { id: "lint", label: "Lint", seconds: t.lint.check.seconds[1], shown: range(t.lint.check.seconds, "s", 1) },
   { id: "stryker", label: "StrykerJS, one module", seconds: exerciseStryker.seconds[1], shown: range(exerciseStryker.seconds, "s", 1) },
-  { id: "read", label: "Opus reviews the server for 6 regressions (section 03)", seconds: t.testing.read.seconds[1], shown: range(t.testing.read.seconds, "s"), reader: true },
+  { id: "read", label: "Opus reviews the server for regressions (section 03)", seconds: t.testing.read.seconds[1], shown: range(t.testing.read.seconds, "s"), reader: true },
 ]
 export const cadenceSources = [
   { label: "test time per level", href: sourceHref(L3.unit.coldSource) },

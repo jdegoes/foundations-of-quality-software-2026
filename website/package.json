@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "node scripts/diagnostics.mjs && node scripts/bundle.mjs && tsc --noEmit -p tsconfig.json && astro build"
+    "check": "node scripts/diagnostics.mjs && node scripts/bundle.mjs && tsc --noEmit -p tsconfig.json && astro build && node scripts/check-attributes.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "6.1.6",

@@ -123,7 +123,7 @@ const options = [
   </Beat>
 
   <Beat id="concept-question" title="Bug or style?" kicker="Vote" wide>
-    <p slot="lead">Four lines, each flagged by a lint rule. Line 1 is flagged by Effect's <code>unnecessary-pipe</code>, which flags a <code>.pipe()</code> with nothing in it; it is in the table above under the Style filter, not in the short list. Lines 2 to 4 are flagged by rules from the linter's TypeScript rule set. Two of those rules are not in the table above: <code>array-type</code>, a style rule that the workshop's shared configuration turns on, and <code>require-array-sort-compare</code>, a bug rule that the exercises do not run. They are here to show a bug rule and a style rule side by side. The messages are the linter's own.</p>
+    <p slot="lead">Four lines, each flagged by a lint rule. Line 1 is flagged by Effect's <code>unnecessary-pipe</code>, which flags a <code>.pipe()</code> with nothing in it; it is in the table above under the Style filter, not in the short list. Lines 2 to 4 are flagged by rules from the linter's TypeScript rule set. Two of those rules are not in the table above: <code>array-type</code>, a style rule that the workshop's shared configuration turns on (a lint configuration in the workshop folder that every exercise is checked against, on top of its own; the exercise page shows it), and <code>require-array-sort-compare</code>, a bug rule that the exercises do not run. They are here to show a bug rule and a style rule side by side. The messages are the linter's own.</p>
     <ol class="cq-lines">
       {lines.map((l) => (
         <li>
