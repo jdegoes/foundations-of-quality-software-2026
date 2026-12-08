@@ -3,7 +3,7 @@
 import { useEffect, useState } from "preact/hooks"
 import { SEAT_STEP } from "./DeciderFold.tsx"
 import { Icon } from "../../components/Icon.tsx"
-import { initial, step, type Command, type Seat, type Who } from "../../snippets/08/seat.ts"
+import { decide, evolve, initial, type Command, type Seat, type Who } from "../../snippets/08/seat.ts"
 
 type Arrow = "hold" | "pay" | "release" | "cancel"
 
@@ -31,10 +31,10 @@ export default function SeatDiagram() {
   const last = log.at(-1)
 
   const play = (from: Seat, command: Command) => {
-    const { seat: after, events } = step(from, command)
-    const event = events[0]
+    const decision = decide(from, command)
+    const after = evolve(from, decision)
     const arrow: Arrow | null =
-      event === undefined ? null : event._tag === "SeatHeld" ? "hold" : event._tag === "SeatBooked" ? "pay" : from._tag === "Held" ? "release" : "cancel"
+      decision._tag === "Refused" ? null : decision._tag === "SeatHeld" ? "hold" : decision._tag === "SeatBooked" ? "pay" : from._tag === "Held" ? "release" : "cancel"
     setLog((l) => [...l.slice(-4), { command, before: from, after, arrow }])
     setSeat(after)
   }

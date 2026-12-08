@@ -4,7 +4,7 @@
 // the handlers are the page's own snippets, the store waits on real timers, and the checker is
 // `linearize` from src/snippets/08/linearizable.ts. Short histories are tried first, so the first
 // one the checker cannot explain is also the smallest it found.
-import { initial, step, type Command, type Seat, type Who } from "../../snippets/08/seat.ts"
+import { initial, type Result, step, type Command, type Seat, type Who } from "../../snippets/08/seat.ts"
 import type { Store } from "../../snippets/08/store.ts"
 import { linearize, type Model, type Op } from "../../snippets/08/linearizable.ts"
 import { handle as unsafe } from "../../snippets/08/unsafe.ts"
@@ -16,12 +16,12 @@ import { mulberry32 } from "./strategies.ts"
 
 export type HandlerId = "unsafe" | "lock" | "perSeat" | "optimistic" | "queue"
 
-type Handler = (store: Store, id: string, command: Command) => Promise<ReadonlyArray<unknown>>
+type Handler = (store: Store, id: string, command: Command) => Promise<Result>
 const handlers: Record<HandlerId, Handler> = { unsafe, lock, perSeat, optimistic, queue }
 let seatCounter = 0
 
 /** What the phone is told: did the command change the seat? */
-export type Reply = "ok" | "refused"
+export type Reply = Result
 
 /** One recorded request, with times in ms from the start of its history. */
 export type Recorded = Op<Command, Reply>
@@ -55,7 +55,7 @@ const model: Model<Seat, Command, Reply> = {
   init: initial,
   step: (seat, command) => {
     const next = step(seat, command)
-    return { state: next.seat, output: next.events.length > 0 ? "ok" : "refused" }
+    return { state: next.seat, output: next.result }
   },
 }
 
@@ -74,10 +74,10 @@ async function runOne(handler: Handler, size: number, random: () => number): Pro
     const _tag = kinds[Math.floor(random() * kinds.length)] ?? "Hold"
     const command: Command = { _tag, who }
     const call = performance.now() - start
-    started.push(handler(store, seat, command).then((events) => ({
+    started.push(handler(store, seat, command).then((result) => ({
       client: `${i + 1}`,
       input: command,
-      output: events.length > 0 ? "ok" : "refused",
+      output: result,
       call,
       ret: performance.now() - start,
     })))

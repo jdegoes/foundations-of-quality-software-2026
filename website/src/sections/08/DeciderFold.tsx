@@ -1,10 +1,10 @@
-// The Decider as a fold. Commands come in one at a time; `decide` turns each into events, and
-// `evolve` folds the events into the seat. The first step is worked; at every later step the room
+// The Decider as a fold. Commands come in one at a time; `decide` turns each into one decision, and
+// `evolve` applies it to the seat. The first step is worked; at every later step the room
 // predicts the next seat before it is shown. Every value comes from the real functions.
 import { useState } from "preact/hooks"
 import { Icon } from "../../components/Icon.tsx"
 import { PredictButton } from "../../components/PredictReveal.tsx"
-import { decide, evolve, initial, type Command, type Event, type Seat, type Who } from "../../snippets/08/seat.ts"
+import { decide, type Decision, evolve, initial, type Command, type Seat, type Who } from "../../snippets/08/seat.ts"
 
 const SCRIPT: ReadonlyArray<Command> = [
   { _tag: "Hold", who: "ana" },
@@ -18,7 +18,7 @@ const SCRIPT: ReadonlyArray<Command> = [
 
 const name = (who: Who) => (who === "ana" ? "Ana" : "Ben")
 const commandText = (c: Command) => `${c._tag}(${name(c.who)})`
-const eventText = (e: Event) => (e._tag === "SeatFreed" ? "SeatFreed" : `${e._tag}(${name(e.by)})`)
+const decisionText = (d: Decision) => (d._tag === "SeatFreed" || d._tag === "Refused" ? d._tag : `${d._tag}(${name(d.by)})`)
 const seatText = (s: Seat) => (s._tag === "Free" ? "Free" : `${s._tag}, ${name(s.by)}`)
 
 const CHOICES: ReadonlyArray<Seat> = [
@@ -35,16 +35,16 @@ export const SEAT_STEP = "workshop-08-seat-step"
 
 interface Row {
   readonly command: Command
-  readonly events: ReadonlyArray<Event>
+  readonly decision: Decision
   readonly after: Seat
 }
 
 const rows: ReadonlyArray<Row> = (() => {
   let seat = initial
   return SCRIPT.map((command) => {
-    const events = decide(seat, command)
-    seat = events.reduce(evolve, seat)
-    return { command, events, after: seat }
+    const decision = decide(seat, command)
+    seat = evolve(seat, decision)
+    return { command, decision, after: seat }
   })
 })()
 
@@ -69,7 +69,7 @@ export default function DeciderFold() {
         <thead>
           <tr>
             <th scope="col">Command</th>
-            <th scope="col"><code>decide</code> → events</th>
+            <th scope="col"><code>decide</code> → decision</th>
             <th scope="col"><code>evolve</code> → seat</th>
           </tr>
         </thead>
@@ -86,7 +86,7 @@ export default function DeciderFold() {
               <tr key={i} class={`${shown ? "is-shown" : ""} ${i === done ? "is-current" : ""}`}>
                 <td><code>{commandText(row.command)}</code></td>
                 <td class="df-events">
-                  {shown ? (row.events.length === 0 ? <em>none: refused</em> : row.events.map((e) => <code key={e._tag}>{eventText(e)}</code>)) : i === done ? "?" : ""}
+                  {shown ? <code>{decisionText(row.decision)}</code> : i === done ? "?" : ""}
                 </td>
                 <td>
                   <span class="df-seat">{shown ? seatText(row.after) : i === done ? "?" : ""}</span>
@@ -108,7 +108,7 @@ export default function DeciderFold() {
           {done === 0 ? (
             <>
               <p class="df-narrate">
-                The first row is worked for you. The seat is free and Ana asks to hold it. <code>decide</code> checks the rules and returns one event, <code>SeatHeld(Ana)</code>. <code>evolve</code> folds it into the seat.
+                The first row is worked for you. The seat is free and Ana asks to hold it. <code>decide</code> checks the rules and returns one decision, <code>SeatHeld(Ana)</code>. <code>evolve</code> applies it to the seat.
               </p>
               <button type="button" class="btn btn-primary" onClick={reveal}>
                 <Icon name="step" />

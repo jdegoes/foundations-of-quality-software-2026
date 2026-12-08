@@ -1,8 +1,8 @@
 import { Effect } from "effect"
-import { type Event, options, type ParticipantId, participants, type PollId, pollIds, type Result, type Status, type Tally, type View } from "./model.ts"
+import { type Command, options, type ParticipantId, participants, type PollId, pollIds, type Result, type Status, type Tally, type View } from "./model.ts"
 
 export interface Server {
-  readonly handle: (event: Event) => Effect.Effect<Result>
+  readonly handle: (command: Command) => Effect.Effect<Result>
   readonly screen: (who: ParticipantId) => View
   readonly results: (pollId: PollId) => Tally
 }
@@ -55,14 +55,14 @@ export function makeServer(io: Effect.Effect<void>): Server {
     return "Updated" as const
   })
 
-  const handle = Effect.fn("handle")(function*(event: Event) {
-    switch (event._tag) {
+  const handle = Effect.fn("handle")(function*(command: Command) {
+    switch (command._tag) {
       case "Activate":
-        return yield* activate(event.pollId)
+        return yield* activate(command.pollId)
       case "Close":
-        return yield* close(event.pollId)
+        return yield* close(command.pollId)
       case "Respond":
-        return yield* respond(event.participantId, event.pollId, event.option)
+        return yield* respond(command.participantId, command.pollId, command.option)
     }
   })
 

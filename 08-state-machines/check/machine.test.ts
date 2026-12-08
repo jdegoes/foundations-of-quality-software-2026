@@ -2,38 +2,38 @@ import { Arbitrary, Effect } from "effect"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { decide, evolve, step } from "../src/machine.ts"
-import { type Decision, type Event, initial, options, participants, pollIds, resultOf, type Room, tally, view } from "../src/model.ts"
+import { type Decision, type Command, initial, options, participants, pollIds, resultOf, type Room, tally, view } from "../src/model.ts"
 import { situation, trace } from "./arbitrary.ts"
 
 /** Every rule of the room, as a statement about one step. Returns the first one that is broken. */
-function broken(before: Room, event: Event): string | undefined {
-  const { result, room } = step(before, event)
-  const was = before.status[event.pollId]
-  const now = room.status[event.pollId]
-  const expected = event._tag === "Activate"
+function broken(before: Room, command: Command): string | undefined {
+  const { result, room } = step(before, command)
+  const was = before.status[command.pollId]
+  const now = room.status[command.pollId]
+  const expected = command._tag === "Activate"
     ? (was === "active" ? "Idle" : "Updated")
-    : event._tag === "Close"
+    : command._tag === "Close"
     ? (was === "active" ? "Updated" : "Idle")
-    : (was === "active" && options[event.pollId].includes(event.option) ? "Updated" : "Rejected")
-  if (result !== expected) return `${event._tag} on a poll that is ${was} must be ${expected}, not ${result}`
+    : (was === "active" && options[command.pollId].includes(command.option) ? "Updated" : "Rejected")
+  if (result !== expected) return `${command._tag} on a poll that is ${was} must be ${expected}, not ${result}`
   if (result !== "Updated") return assertEqual(room, before) ? undefined : `${result} must leave the room alone`
   if (room.revision !== before.revision + 1) return "every change adds one to the revision"
   if (pollIds.filter((id) => room.status[id] === "active").length > 1) return "at most one poll is active"
-  if (event._tag === "Activate" && now !== "active") return "an activated poll is active"
-  if (event._tag === "Close" && now !== "closed") return "a closed poll is closed"
-  if (event._tag !== "Respond" && !assertEqual(room.votes, before.votes)) return "only a response changes the votes"
-  if (event._tag === "Respond" && !assertEqual(room.status, before.status)) return "a response never changes a status"
+  if (command._tag === "Activate" && now !== "active") return "an activated poll is active"
+  if (command._tag === "Close" && now !== "closed") return "a closed poll is closed"
+  if (command._tag !== "Respond" && !assertEqual(room.votes, before.votes)) return "only a response changes the votes"
+  if (command._tag === "Respond" && !assertEqual(room.status, before.status)) return "a response never changes a status"
   for (const id of pollIds) {
-    if (event._tag === "Activate" && id !== event.pollId && before.status[id] === "draft" && room.status[id] !== "draft") return "a draft stays a draft"
-    if (event._tag === "Activate" && id !== event.pollId && before.status[id] !== "draft" && room.status[id] !== "closed") return "the other poll is closed"
-    if (event._tag === "Close" && id !== event.pollId && room.status[id] !== before.status[id]) return "closing one poll leaves the other alone"
+    if (command._tag === "Activate" && id !== command.pollId && before.status[id] === "draft" && room.status[id] !== "draft") return "a draft stays a draft"
+    if (command._tag === "Activate" && id !== command.pollId && before.status[id] !== "draft" && room.status[id] !== "closed") return "the other poll is closed"
+    if (command._tag === "Close" && id !== command.pollId && room.status[id] !== before.status[id]) return "closing one poll leaves the other alone"
     const { counts, total } = tally(room, id)
     if (total !== Object.values(counts).reduce((sum, count) => sum + count, 0)) return "the counts add up to the total"
   }
-  if (event._tag === "Respond") {
-    const votes = { ...before.votes, [`${event.pollId}:${event.participantId}`]: event.option }
+  if (command._tag === "Respond") {
+    const votes = { ...before.votes, [`${command.pollId}:${command.participantId}`]: command.option }
     if (!assertEqual(room.votes, votes)) return "a response sets that person's one vote on that poll, and no other"
-    if (view(room, event.participantId).option !== event.option) return "the phone shows the vote that was just counted"
+    if (view(room, command.participantId).option !== command.option) return "the phone shows the vote that was just counted"
   }
 }
 
@@ -46,22 +46,22 @@ function assertEqual(left: unknown, right: unknown): boolean {
   }
 }
 
-/** What the rules say an event means. Written from the rules, independently of your machine. */
-function meaning(room: Room, event: Event): Decision {
-  const active = room.status[event.pollId] === "active"
-  if (event._tag === "Activate") {
+/** What the rules say a command means. Written from the rules, independently of your machine. */
+function meaning(room: Room, command: Command): Decision {
+  const active = room.status[command.pollId] === "active"
+  if (command._tag === "Activate") {
     if (active) return { _tag: "Ignored" }
-    return { _tag: "Opened", pollId: event.pollId, closing: pollIds.filter((id) => id !== event.pollId && room.status[id] === "active") }
+    return { _tag: "Opened", pollId: command.pollId, closing: pollIds.filter((id) => id !== command.pollId && room.status[id] === "active") }
   }
-  if (event._tag === "Close") return active ? { _tag: "Closed", pollId: event.pollId } : { _tag: "Ignored" }
-  if (!active || !options[event.pollId].includes(event.option)) return { _tag: "Refused" }
-  return { _tag: "Voted", pollId: event.pollId, participantId: event.participantId, option: event.option }
+  if (command._tag === "Close") return active ? { _tag: "Closed", pollId: command.pollId } : { _tag: "Ignored" }
+  if (!active || !options[command.pollId].includes(command.option)) return { _tag: "Refused" }
+  return { _tag: "Voted", pollId: command.pollId, participantId: command.participantId, option: command.option }
 }
 
-/** The room the rules reach after these events, frozen so that nothing can change it in place. */
-function reach(history: ReadonlyArray<Event>): Room {
+/** The room the rules reach after these commands, frozen so that nothing can change it in place. */
+function reach(history: ReadonlyArray<Command>): Room {
   let room = initial
-  for (const event of history) room = apply(room, meaning(room, event))
+  for (const command of history) room = apply(room, meaning(room, command))
   return freeze(room)
 }
 
@@ -90,7 +90,7 @@ function freeze(room: Room): Room {
   return Object.freeze(room)
 }
 
-type Situation = { readonly history: ReadonlyArray<Event>; readonly next: Event }
+type Situation = { readonly history: ReadonlyArray<Command>; readonly next: Command }
 
 const timed = async (name: string, property: (situation: Situation) => Effect.Effect<boolean, string>) => {
   const runs = 2000
@@ -149,8 +149,8 @@ test("step is decide, then evolve", () =>
     const room = reach(history)
     const decision = decide(room, next)
     const stepped = step(room, next)
-    if (!assertEqual(stepped.room, evolve(room, decision))) return Effect.fail("step's room is not evolve(room, decide(room, event))")
-    if (stepped.result !== resultOf(decision)) return Effect.fail("step's result is not resultOf(decide(room, event))")
+    if (!assertEqual(stepped.room, evolve(room, decision))) return Effect.fail("step's room is not evolve(room, decide(room, command))")
+    if (stepped.result !== resultOf(decision)) return Effect.fail("step's result is not resultOf(decide(room, command))")
     return Effect.succeed(true)
   }))
 
@@ -158,12 +158,12 @@ test("every step follows the rules", async () => {
   assert.equal(participants.length, 2)
   const started = performance.now()
   const runs = 2000
-  const result = await Effect.runPromise(Arbitrary.checkEffect(trace, (events) => {
+  const result = await Effect.runPromise(Arbitrary.checkEffect(trace, (commands) => {
     let room: Room = initial
-    for (const event of events) {
-      const rule = broken(room, event)
+    for (const command of commands) {
+      const rule = broken(room, command)
       if (rule) return Effect.fail(rule)
-      room = step(room, event).room
+      room = step(room, command).room
     }
     return true
   }, { runs }))

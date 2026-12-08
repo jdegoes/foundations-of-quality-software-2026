@@ -17,50 +17,61 @@ export type Command =
   | { readonly _tag: "Release"; readonly who: Who }
   | { readonly _tag: "Cancel"; readonly who: Who }
 
-/** What happened, once the rules agreed. */
-export type Event =
+/** What the rules decided a command means. Refused is a decision too: the person still gets a reply. */
+export type Decision =
   | { readonly _tag: "SeatHeld"; readonly by: Who }
   | { readonly _tag: "SeatBooked"; readonly by: Who }
   | { readonly _tag: "SeatFreed" }
+  | { readonly _tag: "Refused" }
+
+/** The reply the person who sent the command gets. */
+export type Result = "ok" | "refused"
 
 export const initial: Seat = { _tag: "Free" }
 // #endregion
 
 // #region decide
-/** The rules: given the seat and a command, what happens. No events means refused. */
-export function decide(seat: Seat, command: Command): ReadonlyArray<Event> {
+/** The rules: given the seat and a command, what it means. Nothing changes here. */
+export function decide(seat: Seat, command: Command): Decision {
   const mine = seat._tag !== "Free" && seat.by === command.who
   switch (command._tag) {
     case "Hold":
-      return seat._tag === "Free" ? [{ _tag: "SeatHeld", by: command.who }] : []
+      return seat._tag === "Free" ? { _tag: "SeatHeld", by: command.who } : { _tag: "Refused" }
     case "Pay":
-      return seat._tag === "Held" && mine ? [{ _tag: "SeatBooked", by: command.who }] : []
+      return seat._tag === "Held" && mine ? { _tag: "SeatBooked", by: command.who } : { _tag: "Refused" }
     case "Release":
-      return seat._tag === "Held" && mine ? [{ _tag: "SeatFreed" }] : []
+      return seat._tag === "Held" && mine ? { _tag: "SeatFreed" } : { _tag: "Refused" }
     case "Cancel":
-      return seat._tag === "Booked" && mine ? [{ _tag: "SeatFreed" }] : []
+      return seat._tag === "Booked" && mine ? { _tag: "SeatFreed" } : { _tag: "Refused" }
   }
 }
 // #endregion
 
 // #region evolve
-/** The consequences: given the seat and an event, the next seat. */
-export function evolve(_seat: Seat, event: Event): Seat {
-  switch (event._tag) {
+/** The consequences: given the seat and a decision, the next seat. */
+export function evolve(seat: Seat, decision: Decision): Seat {
+  switch (decision._tag) {
     case "SeatHeld":
-      return { _tag: "Held", by: event.by }
+      return { _tag: "Held", by: decision.by }
     case "SeatBooked":
-      return { _tag: "Booked", by: event.by }
+      return { _tag: "Booked", by: decision.by }
     case "SeatFreed":
       return initial
+    case "Refused":
+      return seat
   }
 }
 // #endregion
 
 // #region step
-/** One command: decide, then fold its events into the seat. */
-export function step(seat: Seat, command: Command): { readonly seat: Seat; readonly events: ReadonlyArray<Event> } {
-  const events = decide(seat, command)
-  return { seat: events.reduce(evolve, seat), events }
+/** The reply, worked out from the decision alone. */
+export function resultOf(decision: Decision): Result {
+  return decision._tag === "Refused" ? "refused" : "ok"
+}
+
+/** One command, start to finish: decide, evolve, and reply. */
+export function step(seat: Seat, command: Command): { readonly seat: Seat; readonly result: Result } {
+  const decision = decide(seat, command)
+  return { seat: evolve(seat, decision), result: resultOf(decision) }
 }
 // #endregion

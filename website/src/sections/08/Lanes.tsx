@@ -38,7 +38,7 @@ export function play(ana: number, ben: number): Outcome {
     }
     // The bug: the decision is made from the seat as it was read, 10 ms ago.
     const next = step(reads[m.who], { _tag: "Hold", who: m.who })
-    if (next.events.length > 0) {
+    if (next.result === "ok") {
       seat = next.seat
       changes.push({ at: m.at, seat })
       replies[m.who] = "held"

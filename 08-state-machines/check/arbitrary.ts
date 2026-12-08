@@ -1,7 +1,7 @@
 import { Arbitrary, Schema } from "effect"
 
 const pollId = Schema.Literals([1, 2])
-const event = Schema.Union([
+const command = Schema.Union([
   Schema.TaggedStruct("Activate", { pollId }),
   Schema.TaggedStruct("Close", { pollId }),
   Schema.TaggedStruct("Respond", {
@@ -11,12 +11,12 @@ const event = Schema.Union([
   })
 ])
 
-export const trace = Arbitrary.array(Arbitrary.schema(event), { maxLength: 12 })
+export const trace = Arbitrary.array(Arbitrary.schema(command), { maxLength: 12 })
 
-/** A room reached by following the rules through `history`, and one more event to send it. */
+/** A room reached by following the rules through `history`, and one more command to send it. */
 export const situation = Arbitrary.schema(Schema.Struct({
-  history: Schema.Array(event).check(Schema.isMaxLength(12)),
-  next: event
+  history: Schema.Array(command).check(Schema.isMaxLength(12)),
+  next: command
 }))
 
 /** The busy room: poll 1 is open, and everyone is voting on it while the facilitator moves on. */
@@ -30,7 +30,7 @@ const busy = Schema.Union([
   })
 ])
 
-/** Some events one at a time, then a few at once, and the order in which their io finishes. */
+/** Some commands one at a time, then a few at once, and the order in which their io finishes. */
 export const overlap = Arbitrary.schema(Schema.Struct({
   before: Schema.Array(busy).check(Schema.isMaxLength(2)),
   together: Schema.Array(busy).check(Schema.isMinLength(2), Schema.isMaxLength(3)),

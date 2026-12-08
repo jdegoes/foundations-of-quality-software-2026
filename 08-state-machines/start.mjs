@@ -6,7 +6,7 @@ import { makeServer } from "./src/server.ts"
 const respond = (option) => ({ _tag: "Respond", participantId: "ada", pollId: 1, option })
 const room = async () => {
   const server = makeServer(Effect.sleep("50 millis"))
-  const send = (event) => Effect.runPromise(server.handle(event))
+  const send = (command) => Effect.runPromise(server.handle(command))
   await send({ _tag: "Activate", pollId: 1 })
   return { send, votes: () => server.results(1).total }
 }

@@ -1,15 +1,15 @@
 import { Effect } from "effect"
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import type { Event } from "../src/model.ts"
+import type { Command } from "../src/model.ts"
 import { makeServer } from "../src/server.ts"
 
-const respond = (participantId: "ada" | "ben", pollId: 1 | 2, option: number): Event => ({ _tag: "Respond", participantId, pollId, option })
+const respond = (participantId: "ada" | "ben", pollId: 1 | 2, option: number): Command => ({ _tag: "Respond", participantId, pollId, option })
 
-async function play(...events: Array<Event>) {
+async function play(...commands: Array<Command>) {
   const server = makeServer(Effect.yieldNow)
   const results = []
-  for (const event of events) results.push(await Effect.runPromise(server.handle(event)))
+  for (const command of commands) results.push(await Effect.runPromise(server.handle(command)))
   return { server, results }
 }
 

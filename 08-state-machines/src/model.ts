@@ -2,7 +2,7 @@ export type PollId = 1 | 2
 export type ParticipantId = "ada" | "ben"
 export type Status = "draft" | "active" | "closed"
 
-export type Event =
+export type Command =
   | { readonly _tag: "Activate"; readonly pollId: PollId }
   | { readonly _tag: "Close"; readonly pollId: PollId }
   | { readonly _tag: "Respond"; readonly participantId: ParticipantId; readonly pollId: PollId; readonly option: number }
@@ -11,17 +11,22 @@ export type Event =
 export type Result = "Idle" | "Rejected" | "Updated"
 
 /**
- * What the rules decide an event means, before anything changes. `decide` makes one from the room and an event.
+ * What the rules decide a command means, before anything changes. `decide` makes one from the room and a command.
  * `evolve` applies it.
  */
 export type Decision =
   | { readonly _tag: "Ignored" }
   | { readonly _tag: "Refused" }
-  | { readonly _tag: "Opened"; readonly pollId: PollId; readonly closing: ReadonlyArray<PollId> }
+  | {
+    readonly _tag: "Opened"
+    readonly pollId: PollId
+    /** The other polls that were active, which opening this one closes. */
+    readonly closing: ReadonlyArray<PollId>
+  }
   | { readonly _tag: "Closed"; readonly pollId: PollId }
   | { readonly _tag: "Voted"; readonly pollId: PollId; readonly participantId: ParticipantId; readonly option: number }
 
-/** What the person who sent the event is told. */
+/** What the person who sent the command is told. */
 export function resultOf(decision: Decision): Result {
   return decision._tag === "Ignored" ? "Idle" : decision._tag === "Refused" ? "Rejected" : "Updated"
 }

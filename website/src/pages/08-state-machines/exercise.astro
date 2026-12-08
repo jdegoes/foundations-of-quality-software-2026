@@ -3,7 +3,6 @@ import SectionLayout from "../../layouts/SectionLayout.astro"
 import ExerciseScreen from "../../components/ExerciseScreen.astro"
 import { section } from "../../data/sections.ts"
 import CodePanel from "../../components/CodePanel.astro"
-import NameMap from "../../sections/08/NameMap.astro"
 import RoomOverlap from "../../components/illustrations/RoomOverlap.astro"
 import { inline } from "../../lib/inline.ts"
 import { roomRules } from "../../sections/08/roomRules.ts"
@@ -23,10 +22,10 @@ import "../../styles/sections/08.css"
     ]}
     steps={[
       "Before you write anything, do “Test it yourself” below. Then write the rules, and only the rules, in `src/machine.ts`, as the three functions below. The comments above the signatures say what each type is.",
-      "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Event`s (commands, in the words of the teaching page, this section's main page) through `step`. This is check 4 under “What must pass”.",
-      "Then it overlaps `Event`s on the server, and asks whether your machine, running the same `Event`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check, check 5 under “What must pass”. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
+      "Run `pnpm check`. It puts `decide` and `evolve` through thousands of generated cases, each on its own, then whole sequences of `Command`s through `step`. This is check 4 under “What must pass”.",
+      "Then it overlaps `Command`s on the server, and asks whether your machine, running the same `Command`s one at a time in some order, could have given the same replies, the same final tallies and screens, and the same closing slides. That is a linearizability check, check 5 under “What must pass”. A closing slide is the tally shown for a poll at the moment it is closed. It prints the smallest overlap your machine cannot explain. Poll 1 is already active when the overlap starts.",
       "Rebuild the server around `step`, and keep the trips to the database. `makeServer` receives `io`, an `Effect` value (section 01) that stands for one trip to the database or the network; keep running it where the server needs that trip. How you make it safe is up to you. Each way has a cost.",
-      "Compare two of the times the check prints: the time per whole sequence from check 4 (one history of commands, on the teaching page) and the time per overlap from check 5 (one set of overlapping requests). These are the two times in “Same rules, two costs” on the teaching page.",
+      "Compare two of the times the check prints: the time per trace from check 4 (one whole sequence of commands, a history on the teaching page) and the time per overlap from check 5 (one set of overlapping requests). These are the two times in “Same rules, two costs” on the teaching page.",
     ]}
     rules={[
       "`src/machine.ts`: no Effect, no waiting, no mutation.",
@@ -37,8 +36,8 @@ import "../../styles/sections/08.css"
       { name: "`tsc` in strict mode", detail: "The project type-checks." },
       { name: "Lint", detail: "The type-aware linter accepts `src/`." },
       { name: "The examples still pass", detail: "`test/examples.test.ts`, the tests `pnpm test` runs, is still green." },
-      { name: "The machine follows the rules", detail: "`src/machine.ts` exists. `decide`, `evolve` and `step` hold on thousands of generated cases and whole sequences. Prints a time per case and per sequence." },
-      { name: "The server does nothing the machine would not", detail: "`src/server.ts` imports `./machine.ts`, and every overlap matches the machine running the same `Event`s (commands) one at a time, in some order. Prints a time per overlap." },
+      { name: "The machine follows the rules", detail: "`src/machine.ts` exists. `decide`, `evolve` and `step` hold on thousands of generated cases and whole sequences. Prints a time per case and per trace (one whole sequence)." },
+      { name: "The server does nothing the machine would not", detail: "`src/server.ts` imports `./machine.ts`, and every overlap matches the machine running the same `Command`s one at a time, in some order. Prints a time per overlap." },
     ]}
     testYourself={[
       "Before you start, ask an agent to find the races in `src/server.ts` from the rules alone. Compare what it finds with what the checker finds.",
@@ -47,7 +46,6 @@ import "../../styles/sections/08.css"
     <RoomOverlap slot="scene" />
     <div slot="code" class="sm-sig">
       <CodePanel snippet="08/exercise-signatures" region="signatures" title="src/machine.ts" static />
-      <NameMap title="This exercise's names, in the words of the teaching page" where="exercise" />
     </div>
     <section slot="side" class="sm-room card" aria-labelledby="room-rules">
       <h3 id="room-rules">The rules of the room</h3>

@@ -595,6 +595,18 @@ details.sm-rules[open] > summary {
   margin-right: var(--space-1);
 }
 
+/* A command or decision such as SeatBooked(Ana) stays on one line. */
+.df-table td code {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .df-table th,
+  .df-table td {
+    padding-right: var(--space-2);
+  }
+}
+
 .df-events em {
   color: var(--ink-3);
 }
@@ -1401,77 +1413,11 @@ tr.is-shown .df-seat {
   font-weight: 700;
 }
 
-/* ---------- 08: exercise names against Decider names ---------- */
-
-.nm {
-  margin: 0;
-  padding: var(--space-4) var(--space-5);
-  border-left: 4px solid var(--warn);
-}
-
-.nm-title {
-  margin-bottom: var(--space-2);
-  font-weight: 700;
-}
-
-.nm table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--step--1);
-}
-
-.nm th,
-.nm td {
-  padding: var(--space-2) var(--space-3) var(--space-2) 0;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-
-.nm th {
-  color: var(--ink-3);
-  font-weight: 600;
-}
-
-.nm td:nth-child(2) {
-  color: var(--ink-3);
-}
-
-/* Keep the arrow beside the exercise's name, and the two names in narrow columns. */
-.nm th:nth-child(1),
-.nm th:nth-child(3) {
-  width: 10rem;
-}
-
-.nm th:nth-child(2) {
-  width: 2rem;
-}
-
-.nm {
-  overflow-x: auto;
-}
-
-.nm td:first-child code {
-  font-size: var(--step-0);
-  font-weight: 700;
-}
-
-.nm td:nth-child(3) {
-  font-size: var(--step-0);
-}
-
 .sm-sig {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
-}
-
-.nm-note {
-  margin-top: var(--space-3);
-  color: var(--ink-2);
-  font-size: var(--step--1);
-  line-height: 1.5;
 }
 
 .lz-guide {

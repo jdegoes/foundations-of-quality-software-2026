@@ -1,15 +1,15 @@
 // A tiny property-based test for the seat machine, run in the browser: generate random command
 // sequences from a seed, fold them through decide and evolve, check three rules after every step,
 // and shrink a failing sequence by dropping commands while it still fails.
-import { evolve, initial, type Command, type Event, type Seat, type Who } from "../../snippets/08/seat.ts"
+import { evolve, initial, type Command, type Decision, type Seat, type Who } from "../../snippets/08/seat.ts"
 import { mulberry32 } from "./strategies.ts"
 
-export type Decide = (seat: Seat, command: Command) => ReadonlyArray<Event>
+export type Decide = (seat: Seat, command: Command) => Decision
 
 export interface Invariant {
   readonly id: string
   readonly text: string
-  readonly holds: (before: Seat, command: Command, events: ReadonlyArray<Event>, after: Seat) => boolean
+  readonly holds: (before: Seat, command: Command, decision: Decision, after: Seat) => boolean
 }
 
 const sameSeat = (a: Seat, b: Seat) => a._tag === b._tag && (a._tag === "Free" || (b._tag !== "Free" && a.by === b.by))
@@ -18,19 +18,19 @@ export const invariants: ReadonlyArray<Invariant> = [
   {
     id: "payer",
     text: "Only the person holding the seat can book it",
-    holds: (before, command, events) =>
-      events.every((e) => e._tag !== "SeatBooked" || (before._tag === "Held" && before.by === command.who && e.by === command.who)),
+    holds: (before, command, decision) =>
+      decision._tag !== "SeatBooked" || (before._tag === "Held" && before.by === command.who && decision.by === command.who),
   },
   {
     id: "owner",
     text: "A booked seat stays booked until its owner cancels",
-    holds: (before, command, _events, after) =>
+    holds: (before, command, _decision, after) =>
       before._tag !== "Booked" || sameSeat(before, after) || (command._tag === "Cancel" && command.who === before.by),
   },
   {
     id: "refused",
     text: "A refused command changes nothing",
-    holds: (before, _command, events, after) => events.length > 0 || sameSeat(before, after),
+    holds: (before, _command, decision, after) => decision._tag !== "Refused" || sameSeat(before, after),
   },
 ]
 
@@ -55,9 +55,9 @@ export interface Failure {
 export function check(decide: Decide, commands: ReadonlyArray<Command>): Failure | undefined {
   let seat = initial
   for (const [at, command] of commands.entries()) {
-    const events = decide(seat, command)
-    const after = events.reduce(evolve, seat)
-    const broken = invariants.find((inv) => !inv.holds(seat, command, events, after))
+    const decision = decide(seat, command)
+    const after = evolve(seat, decision)
+    const broken = invariants.find((inv) => !inv.holds(seat, command, decision, after))
     if (broken) return { commands, at, invariant: broken }
     seat = after
   }
