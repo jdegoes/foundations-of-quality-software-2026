@@ -1,0 +1,1 @@
+function e([e,t]){return n=>(n-e)/(t-e)*100}function t([e,t]){let n=Math.log10(e),r=Math.log10(t);return t=>(Math.log10(Math.max(t,e))-n)/(r-n)*100}function n([e,t]){let n=[];for(let r=Math.ceil(Math.log10(e));r<=Math.floor(Math.log10(t));r++)n.push(10**r);return n}export{e as n,t as r,n as t};

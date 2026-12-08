@@ -1,0 +1,1 @@
+var e=e=>e.replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`);function t(t){return t.split("`").map((t,n)=>n%2==1?`<code>${e(t)}</code>`:e(t)).join(``)}export{t};

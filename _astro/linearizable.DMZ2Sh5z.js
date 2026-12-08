@@ -1,0 +1,1 @@
+function e(t){return t.length===0?[[]]:t.flatMap((n,r)=>e(t.filter((e,t)=>t!==r)).map(e=>[n,...e]))}function t(e){return e.every((t,n)=>e.slice(n+1).every(e=>e.ret>=t.call))}function n(e,t){let n=t.init;for(let r of e){let e=t.step(n,r.input);if(e.output!==r.output)return!1;n=e.state}return!0}function r(r,i){return e(r).find(e=>t(e)&&n(e,i))}export{t as i,r as n,e as r,n as t};
